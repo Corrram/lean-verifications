@@ -2,14 +2,14 @@ import Papers.Rockel2026ExactBlest.Source.Compiled
 import Leanify.Readable
 import Leanify.Library.UnitSquareModel
 
-/-! # Readable definitions and claims of the compiled article
+/-! # The definitions and claims of `article.tex` as Lean
 
-Every definition and claim of `article.tex` as an ordinary Lean constant, tied to
-the compiled document by kernel-checked `rfl` theorems (`env`, `welldefI`,
-`holdsK`). The vocabulary's words (distribution function, probability measure,
-uniform marginals) mean what `Leanify.UnitSquare.model` says. -/
+For every definition, a Lean definition with the symbol's name, and for every
+claim `K`: `claimK` (what the sentence says), `meaningfulK` (every term in it is
+defined) and `obligationK` (its premises imply both). Each is tied to the
+compiled document by a kernel-checked `rfl` theorem. -/
 
 set_option maxRecDepth 100000
 set_option maxHeartbeats 0
 
-#leanify_semantics Papers.Rockel2026ExactBlest.Source "article.tex" with Leanify.UnitSquare.model
+#leanify_semantics Papers.Rockel2026ExactBlest.Source "article.tex"

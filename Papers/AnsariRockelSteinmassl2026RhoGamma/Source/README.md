@@ -27,8 +27,8 @@ The certificate (`Certified.lean`) and `article.leanify.json` give the following
 | proofs | 0 | 5 | 166 | 171 |
 | all | 14 | 9 | 397 | 420 |
 
-* **Definitions.** 11 definitions, each with a proof that it is well defined.
-* **Claims.** 8 claims (8 in statements of results, 0 proof steps, 0 in the running text), 8 verified: 8 proved through the bridges from the companion development.
+* **Definitions.** 12 definitions, each with a proof that it is well defined.
+* **Claims.** 9 claims (8 in statements of results, 1 proof step, 0 in the running text), 9 verified: 9 proved through the bridges from the companion development.
 * **Not compiled.** 9 sentences use a construction the grammar does not read yet. They assert nothing checked:
   * line 201 (theorem): undefined symbol: G
   * line 425 (text): undefined symbol: \delta

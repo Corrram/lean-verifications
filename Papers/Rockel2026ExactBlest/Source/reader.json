@@ -1,0 +1,17 @@
+{
+  "title": "Rank weighting and asymmetry in Blest's rank correlation, compiled from its source",
+  "sourceURL": "https://github.com/Corrram/lean-verifications/tree/main/Papers/Rockel2026ExactBlest/Source",
+  "sourceDate": "2026-12-02",
+  "note": "Revised manuscript (Fuzzy Sets and Systems, FSS-D-26-01641, revision R1).",
+  "marks": {
+    "wrappers": [
+      "rev"
+    ],
+    "dropped": [
+      "moved"
+    ],
+    "switches": [
+      "revon"
+    ]
+  }
+}

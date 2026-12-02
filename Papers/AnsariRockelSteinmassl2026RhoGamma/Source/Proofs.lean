@@ -25,13 +25,16 @@ theorem defined0 : wellDefined0 := trivial
 theorem defined1 : wellDefined1 := by
   intro F hF
   obtain ⟨K, rfl⟩ := exists_of_copulas hF
-  exact ⟨Papers.Common.integrable_section (Papers.Common.continuous_cdfOf K),
-    Papers.Common.integrable_integral (Papers.Common.continuous_cdfOf K)⟩
+  exact ⟨Papers.Common.integrable_integral (Papers.Common.continuous_cdfOf K),
+    Prelude.ae_of_forall fun _ _ =>
+      Papers.Common.integrable_section (Papers.Common.continuous_cdfOf K) _⟩
 
 theorem defined2 : wellDefined2 := by
   intro F hF
   obtain ⟨K, rfl⟩ := exists_of_copulas hF
-  refine ⟨fun x => ⟨by linarith [x.2.2], by linarith [x.2.1]⟩, ?_⟩
+  refine ⟨?_, Prelude.ae_of_forall fun x _ =>
+    ⟨by linarith [(Set.projIcc (0 : ℝ) 1 zero_le_one x).2.2],
+      by linarith [(Set.projIcc (0 : ℝ) 1 zero_le_one x).2.1]⟩⟩
   apply Papers.Common.integrable_of_continuous
   have hc := Papers.Common.continuous_cdfOf K
   have h1 : Continuous fun x : I => cdfOf K x x := hc.comp (continuous_id.prodMk continuous_id)
@@ -46,7 +49,7 @@ theorem defined3 : wellDefined3 := by unfold wellDefined3; definedness []
 
 theorem defined4 : wellDefined4 := by
   intro g hg
-  refine ⟨by definedness [], upperRho g, upperRho_isMax g hg, ?_⟩
+  refine ⟨upperRho g, upperRho_isMax g hg, ?_⟩
   rintro y ⟨hy, hmax⟩
   exact le_antisymm ((upperRho_isMax g hg).2 y hy) (hmax _ (upperRho_isMax g hg).1)
 
@@ -56,6 +59,7 @@ theorem defined7 : wellDefined7 := by unfold wellDefined7; norm_num
 theorem defined8 : wellDefined8 := by unfold wellDefined8; norm_num
 theorem defined9 : wellDefined9 := by unfold wellDefined9; norm_num
 theorem defined10 : wellDefined10 := by unfold wellDefined10; norm_num
+theorem defined11 : wellDefined11 := trivial
 
 /-! ## Theorem 1.1 -/
 
@@ -149,7 +153,7 @@ theorem discrepancy_isMax :
 theorem proof6 : obligation6 := by
   refine ⟨?_, ?_⟩
   · unfold meaningful6
-    refine ⟨by definedness [], Delta0, discrepancy_isMax, ?_⟩
+    refine ⟨Delta0, discrepancy_isMax, ?_⟩
     rintro y ⟨hy, hmax⟩
     exact le_antisymm (discrepancy_isMax.2 y hy) (hmax _ discrepancy_isMax.1)
   · refine epsilon_eq_of_unique ?_ ?_
@@ -179,5 +183,13 @@ theorem proof7 : obligation7 := by
       exact ⟨F, hF, hr, hg.symm⟩
     · rintro ⟨F, hF, hr, hg⟩
       exact ⟨F, ⟨hF, hr⟩, hg.symm⟩
+
+/-- The region is compact and convex. The article states this as a step of a proof
+whose preceding sentence is not read, so it is justified from the companion
+development and reported as such. -/
+theorem companion8 : obligation8 := by
+  refine ⟨trivial, ?_, ?_⟩
+  · unfold Prelude.compact2; rw [Omega_set]; exact region_compact
+  · unfold Prelude.convex2; rw [Omega_set]; exact region_convex
 
 end Papers.AnsariRockelSteinmassl2026RhoGamma.Source.Proofs

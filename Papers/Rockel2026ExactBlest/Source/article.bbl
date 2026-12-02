@@ -1,0 +1,116 @@
+\begin{thebibliography}{10}
+\expandafter\ifx\csname url\endcsname\relax
+  \def\url#1{\texttt{#1}}\fi
+\expandafter\ifx\csname urlprefix\endcsname\relax\def\urlprefix{URL }\fi
+\expandafter\ifx\csname href\endcsname\relax
+  \def\href#1#2{#2} \def\path#1{#1}\fi
+
+\bibitem{spearman1904proof}
+C.~Spearman, The proof and measurement of association between two things, Am.
+  J. Psychol. 15~(1) (1904) 72--101.
+\newblock \href {https://doi.org/10.2307/1412159} {\path{doi:10.2307/1412159}}.
+
+\bibitem{kendall1938new}
+M.~G. Kendall, A new measure of rank correlation, Biometrika 30~(1--2) (1938)
+  81--93.
+\newblock \href {https://doi.org/10.1093/biomet/30.1-2.81}
+  {\path{doi:10.1093/biomet/30.1-2.81}}.
+
+\bibitem{blest2000rank}
+D.~C. Blest, Rank correlation -- an alternative measure, Aust. N. Z. J. Stat.
+  42~(1) (2000) 101--111.
+
+\bibitem{genest2003blest}
+C.~Genest, J.-F. Plante, On {B}lest's measure of rank correlation, Can. J.
+  Stat. 31~(1) (2003) 35--52.
+
+\bibitem{nelsen2006introduction}
+R.~B. Nelsen, An introduction to copulas, 2nd Edition, Springer, New York,
+  2006.
+
+\bibitem{durante2016principles}
+F.~Durante, C.~Sempi, Principles of copula theory, CRC Press, Boca Raton, FL,
+  2016.
+
+\bibitem{scarsini1984measures}
+M.~Scarsini, On measures of concordance, Stochastica 8~(3) (1984) 201--218.
+
+\bibitem{durante2010measures}
+F.~Durante, E.~P. Klement, C.~Sempi, M.~{\'U}beda-Flores, Measures of
+  non-exchangeability for bivariate random vectors, Statist. Papers 51~(3)
+  (2010) 687--699.
+
+\bibitem{tschimpke2025exact}
+M.~Tschimpke, On the exact region determined by {S}pearman's $\rho$ and
+  {B}lest's measure of rank correlation $\nu$ for bivariate extreme-value
+  copulas, J. Multivariate Anal. 205 (2025) Paper No. 105377.
+
+\bibitem{rockel2026exact}
+M.~Rockel, The exact region between {C}hatterjee's and {B}lest's rank
+  correlations, Int. J. Approx. Reasoning 197 (2026) Paper No. 109744.
+
+\bibitem{rockel2026symmetrized}
+M.~Rockel, Exact regions for the symmetrized {B}lest coefficient,
+  arXiv:2611.08026 (2026).
+
+\bibitem{daniels1950rank}
+H.~E. Daniels, Rank correlation and population models, J. R. Stat. Soc., Ser. B
+  12~(2) (1950) 171--181.
+\newblock \href {https://doi.org/10.1111/j.2517-6161.1950.tb00054.x}
+  {\path{doi:10.1111/j.2517-6161.1950.tb00054.x}}.
+
+\bibitem{durbin1951inversions}
+J.~Durbin, A.~Stuart, Inversions and rank correlation coefficients, J. R. Stat.
+  Soc., Ser. B 13~(2) (1951) 303--309.
+\newblock \href {https://doi.org/10.1111/j.2517-6161.1951.tb00095.x}
+  {\path{doi:10.1111/j.2517-6161.1951.tb00095.x}}.
+
+\bibitem{schreyer2017exact}
+M.~Schreyer, R.~Paulin, W.~Trutschnig, On the exact region determined by
+  {K}endall's $\tau$ and {S}pearman's $\rho$, J. R. Stat. Soc., Ser. B, Stat.
+  Methodol. 79~(2) (2017) 613--633.
+
+\bibitem{kokolbukovsek2021spearman}
+D.~Kokol~Bukov{\v{s}}ek, T.~Ko{\v{s}}ir, B.~Moj{\v{s}}kerc, M.~Omladi{\v{c}},
+  Spearman's footrule and {G}ini's gamma: local bounds for bivariate copulas
+  and the exact region with respect to {B}lomqvist's beta, J. Comput. Appl.
+  Math. 390 (2021) Paper No. 113385.
+
+\bibitem{kokolbukovsek2022exact}
+D.~Kokol~Bukov{\v{s}}ek, B.~Moj{\v{s}}kerc, On the exact region determined by
+  {S}pearman's footrule and {G}ini's gamma, J. Comput. Appl. Math. 410 (2022)
+  Paper No. 114212.
+
+\bibitem{kokolbukovsek2023exact}
+D.~Kokol~Bukov{\v{s}}ek, N.~Stopar, On the exact regions determined by
+  {K}endall's tau and other concordance measures, Mediterr. J. Math. 20~(3)
+  (2023) Paper No. 147.
+
+\bibitem{kokolbukovsek2024exact}
+D.~Kokol~Bukov{\v{s}}ek, N.~Stopar, On the exact region determined by
+  {S}pearman's rho and {S}pearman's footrule, J. Comput. Appl. Math. 437 (2024)
+  Paper No. 115463.
+
+\bibitem{tschimpke2025revisiting}
+M.~Tschimpke, M.~Schreyer, W.~Trutschnig, Revisiting the region determined by
+  {S}pearman's $\rho$ and {S}pearman's footrule $\phi$, J. Comput. Appl. Math.
+  457 (2025) Paper No. 116259.
+
+\bibitem{ansari2026rhofootrule}
+J.~Ansari, M.~Rockel, The exact {S}pearman rho-footrule region via optimal
+  transport with applications to finite rankings, mixability, and
+  {C}hatterjee's rank correlation, arXiv:2608.20176 (2026).
+
+\bibitem{dolati2006measures}
+A.~Dolati, M.~{\'U}beda-Flores, On measures of multivariate concordance, J.
+  Probab. Stat. Sci. 4~(2) (2006) 147--163.
+
+\bibitem{hardy1952inequalities}
+G.~H. Hardy, J.~E. Littlewood, G.~P{\'o}lya, Inequalities, 2nd Edition,
+  Cambridge University Press, Cambridge, 1952.
+
+\bibitem{villani2009optimal}
+C.~Villani, Optimal transport: old and new, Vol. 338 of Grundlehren der
+  mathematischen Wissenschaften, Springer, Berlin, 2009.
+
+\end{thebibliography}

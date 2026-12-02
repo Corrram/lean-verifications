@@ -4,11 +4,18 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
+import {createHash} from 'node:crypto';
 
 /**
  * Build the reader of `Papers/<paperId>/Source/article.tex` at `<route>compiled/`.
  * `example` is the folder with the article's pinned bibliography and figure map
  * (`article-map.json`); `evidence.assets` are the pinned figure renderings.
+ *
+ * A source folder that is complete in itself takes none of these: with `article.bbl`
+ * beside `article.tex`, the bibliography, the figures (`images/`, as the article
+ * includes them) and the title, address and date of the source (`reader.json`) are
+ * those of the folder, and the page is the article that was certified, whatever
+ * version the companion page beside it shows.
  */
 export async function buildCompiledReader({root, out, url, api, route, evidence, paperId = 'Rockel2026ExactBlest',
     example = 'examples/paper-bridge', bibliography = 'source/exact-blest-regions.bbl',
@@ -25,19 +32,41 @@ export async function buildCompiledReader({root, out, url, api, route, evidence,
     return null;
   }
   const load = name => import(pathToFileURL(path.join(reader, name)).href);
-  const {parseArticle} = await load('article.mjs');
+  const {parseArticle, lenient} = await load('article.mjs');
   const {resolveFigureAssets} = await load('figures.mjs');
   const {renderCompiledReader} = await load('reader.mjs');
   const source = fs.readFileSync(path.join(dir, 'article.tex'), 'utf8');
   const report = JSON.parse(fs.readFileSync(reportPath, 'utf8'));
-  const bbl = fs.readFileSync(path.join(root, example, bibliography), 'utf8');
-  const config = JSON.parse(fs.readFileSync(path.join(root, example, 'article-map.json'), 'utf8'));
-  const figures = resolveFigureAssets(parseArticle(source, bbl, {referenceChoices: config.referenceChoices}),
-    config.figureAssets, evidence.assets);
+  const own = fs.existsSync(path.join(dir, 'article.bbl'));
   const page = route + 'compiled/';
+  let bbl, config, figures, figureURL;
+  if (own) {
+    // (an article in a journal's class: what the reader does not render is shown as source)
+    lenient(true);
+    bbl = fs.readFileSync(path.join(dir, 'article.bbl'), 'utf8');
+    const meta = fs.existsSync(path.join(dir, 'reader.json')) ? JSON.parse(fs.readFileSync(path.join(dir, 'reader.json'), 'utf8')) : {};
+    // (`marks`: the article's own marking macros, blanked for display: `reader/reader.mjs`)
+    config = {sourceDate: meta.sourceDate ?? '', marks: meta.marks ?? {}};
+    title = meta.title ?? title;
+    sourceURL = meta.sourceURL ?? '';
+    // the figures of the folder, each pinned by the digest of the file that is published
+    const images = path.join(dir, 'images');
+    const assets = {};
+    if (fs.existsSync(images))
+      for (const name of fs.readdirSync(images).sort())
+        assets['source/images/' + name] = createHash('sha256').update(fs.readFileSync(path.join(images, name))).digest('hex');
+    figures = resolveFigureAssets(parseArticle(source, bbl, {}), {}, assets);
+    figureURL = image => url(page + 'images/' + figures[image].filename);
+  } else {
+    bbl = fs.readFileSync(path.join(root, example, bibliography), 'utf8');
+    config = JSON.parse(fs.readFileSync(path.join(root, example, 'article-map.json'), 'utf8'));
+    figures = resolveFigureAssets(parseArticle(source, bbl, {referenceChoices: config.referenceChoices}),
+      config.figureAssets, evidence.assets);
+    figureURL = image => url(route + 'images/' + figures[image].filename);
+  }
   const html = renderCompiledReader({
     title, source, bibliography: bbl, report, config,
-    figureURL: image => url(route + 'images/' + figures[image].filename),
+    figureURL,
     sourceURL, sourceDate: config.sourceDate ?? '',
     assets: {icon: url('assets/favicon.svg'), styles: [url('assets/katex/katex.min.css'), url('assets/style.css'), url('assets/leanify-reader.css')],
       script: url('assets/leanify-reader.js')},
@@ -48,11 +77,22 @@ export async function buildCompiledReader({root, out, url, api, route, evidence,
       'Every symbol it uses is defined earlier in the article. Each marker reports what the certificate checked for its sentence: ' +
       'a green sentence follows in Lean from exactly the results it cites; a blue one is a cited result, proved through the companion development.',
   });
+  if (own) {
+    if (lenient.skipped.length) console.warn(`${paperId}: shown as source, not rendered: ${[...new Set(lenient.skipped)].join(', ')}`);
+    lenient(false);
+  }
   const destination = path.join(out, page);
   fs.mkdirSync(destination, {recursive: true});
   fs.writeFileSync(path.join(destination, 'index.html'), html);
   fs.copyFileSync(path.join(dir, 'article.tex'), path.join(destination, 'article.tex'));
   fs.copyFileSync(reportPath, path.join(destination, 'article.leanify.json'));
+  if (fs.existsSync(path.join(dir, 'article.leanify.md')))
+    fs.copyFileSync(path.join(dir, 'article.leanify.md'), path.join(destination, 'article.leanify.md'));
+  if (own) {
+    fs.mkdirSync(path.join(destination, 'images'), {recursive: true});
+    for (const figure of Object.values(figures))
+      fs.copyFileSync(path.join(dir, figure.source.replace(/^source\//, '')), path.join(destination, 'images', figure.filename));
+  }
   fs.mkdirSync(path.join(out, 'assets'), {recursive: true});
   fs.copyFileSync(path.join(reader, 'reader.css'), path.join(out, 'assets/leanify-reader.css'));
   fs.copyFileSync(path.join(reader, 'reader.js'), path.join(out, 'assets/leanify-reader.js'));

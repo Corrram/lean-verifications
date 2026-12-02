@@ -1,22 +1,17 @@
 import Leanify.Meta
 import Leanify.Library.UnitSquare
-import Papers.Rockel2026ExactBlest.Source.LexCache
 
-/-! # The article, compiled by the kernel
+/-! # `article.tex`, compiled
 
-`compiled : compileArticle vocab source = some doc` is checked by the kernel from
-the contents of `article.tex`, with the core vocabulary and the vocabulary of
-probability on the unit square. The pin (the last string) is the hash of the
-article. After editing the article, run
+`Papers.Rockel2026ExactBlest.Source.doc` is the compilation of `Papers.Rockel2026ExactBlest.Source.source`, the contents of `article.tex`, by
+`compileArticle Papers.Rockel2026ExactBlest.Source.vocab` (`leanify audit` has the kernel evaluate it). The last
+string pins those contents: after editing the article, run
 
-    lake exe leanify prepare article.tex --lean Compiled.lean --cache LexCache \
-      --module Papers.Rockel2026ExactBlest.Source.LexCache
+    lake exe leanify prepare article.tex --lean Papers/Rockel2026ExactBlest/Source/Compiled.lean
 
-in this folder: it updates the pin, so that Lake recompiles the article, and
-writes the lexing certificates of the changed sections (`LexCache/`, one module
-per section, named after its content), so that only those are relexed. -/
+and then `lake build`. -/
 
 set_option maxRecDepth 100000
 set_option maxHeartbeats 0
 
-#leanify_article Papers.Rockel2026ExactBlest.Source "article.tex" "fnv1a64:9b0e656a044666b9" with Leanify.UnitSquare.withCore
+#leanify_article Papers.Rockel2026ExactBlest.Source "article.tex" "fnv1a64:f28dcb766edd9ec8" with Leanify.UnitSquare.withCore

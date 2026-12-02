@@ -1,17 +1,18 @@
-\documentclass[11pt,a4paper]{article}
+\documentclass[preprint,12pt,a4paper]{elsarticle}
 
-\usepackage[paper=a4paper,left=30mm,right=30mm,top=25mm,bottom=25mm]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
 \usepackage{amsmath,amssymb,amsthm,mathtools}
 \usepackage{microtype}
 \usepackage{enumitem}
 \usepackage{graphicx}
+\usepackage{booktabs}
 \usepackage[font=small,labelfont=bf,labelsep=period,skip=7pt]{caption}
 \usepackage[section]{placeins}
 \usepackage{flafter}
 \usepackage{needspace}
 \usepackage{etoolbox}
+\usepackage{leanify}
 \usepackage{xcolor}
 \definecolor{linkblue}{RGB}{30,65,105}
 \frenchspacing
@@ -20,21 +21,33 @@
 \clubpenalty=10000
 \widowpenalty=10000
 \displaywidowpenalty=10000
-\relpenalty=10000
-\binoppenalty=10000
 \setlength{\textfloatsep}{16pt plus 3pt minus 4pt}
 \setlength{\intextsep}{14pt plus 3pt minus 3pt}
 \renewcommand{\topfraction}{0.85}
 \renewcommand{\bottomfraction}{0.75}
 \renewcommand{\textfraction}{0.12}
 \renewcommand{\floatpagefraction}{0.70}
-\usepackage[numbers,sort&compress]{natbib}
+\biboptions{sort&compress}
 \usepackage[colorlinks=true,linkcolor=linkblue,citecolor=linkblue,urlcolor=linkblue]{hyperref}
 \hypersetup{
-  pdftitle={Rank weighting and asymmetry in Blest's rank correlation: two exact regions},
+  pdftitle={Rank weighting and asymmetry in Blest's rank correlation: exact regions with Spearman's rho and with the symmetrized coefficient},
   pdfauthor={Marcus Rockel},
-  pdfkeywords={Copula, Spearman's rho, Symmetrized Blest coefficient, Measure of association, Sharp inequality, Asymmetry, Rearrangement inequality, Kantorovich duality}
+  pdfkeywords={Copula, Spearman's rho, Symmetrized Blest coefficient, Sharp inequality, Asymmetry, Rearrangement inequality, Kantorovich duality}
 }
+
+% ---------------------------------------------------------------------------
+% Revision markup (R1). Every change relative to the first submission is set
+% in magenta. Blocks that were only relocated carry a magenta note in the
+% margin instead. For the clean version, compile with
+%   pdflatex "\def\cleanversion{}\input{exact-blest-regions-fss-R1}"
+% or replace \markedtrue by \markedfalse below.
+% ---------------------------------------------------------------------------
+\newif\ifmarked
+\ifdefined\cleanversion\markedfalse\else\markedtrue\fi
+\newcommand{\rev}[1]{\ifmarked{\color{magenta}#1}\else#1\fi}
+\newcommand{\revon}{\ifmarked\color{magenta}\fi}
+\setlength{\marginparwidth}{21mm}
+\newcommand{\moved}[1]{\ifmarked\marginpar{\raggedright\scriptsize\color{magenta}#1}\fi}
 
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{lemma}[theorem]{Lemma}
@@ -43,6 +56,7 @@
 \theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
 
+% Keep headings and theorem openings with enough following text.
 \AddToHook{cmd/section/before}{\Needspace{6\baselineskip}}
 \AddToHook{cmd/subsection/before}{\Needspace{5\baselineskip}}
 \BeforeBeginEnvironment{theorem}{\Needspace{5\baselineskip}}
@@ -58,38 +72,52 @@
 \newcommand{\1}{\mathbf{1}}
 \newcommand{\CC}{\mathcal{C}}
 \newcommand{\Gam}{\Gamma}
-\newcommand{\keywords}[1]{\par\smallskip{\small\noindent\textbf{Keywords:} #1\par}}
+% Reflections of a copula in the first and in the second argument.
+\newcommand{\rone}[1]{#1_{1}^{*}}
+\newcommand{\rtwo}[1]{#1_{2}^{*}}
 
-\title{Rank weighting and asymmetry in Blest's rank correlation: two exact regions}
-\author{Marcus Rockel}
-\date{\today}
+\journal{Fuzzy Sets and Systems}
 
 \begin{document}
 
-\maketitle
-\begin{center}
-\small\itshape
-Department of Quantitative Finance, Institute for Economics, University of Freiburg,\\
-Rempartstr.~16, 79098 Freiburg, Germany\\
-\upshape\href{mailto:marcus.rockel@finance.uni-freiburg.de}{\nolinkurl{marcus.rockel@finance.uni-freiburg.de}}
-\end{center}
+\begin{frontmatter}
+
+\title{\rev{Rank weighting and asymmetry in Blest's rank correlation: exact regions with Spearman's rho and with the symmetrized coefficient}}
+
+\author{Marcus Rockel}
+\ead{marcus.rockel@finance.uni-freiburg.de}
+
+\affiliation{organization={Department of Quantitative Finance, Institute for Economics, University of Freiburg},
+  addressline={Rempartstr.~16},
+  postcode={79098},
+  city={Freiburg},
+  country={Germany}}
 
 \begin{abstract}
-Blest's rank correlation $\nu$ is a variant of Spearman's rho $\rho$ that weights the leading ranks of one variable more heavily, at the price that $\nu$ is not symmetric in its arguments.
-We quantify both features by determining the exact region of $(\rho,\nu)$ over all bivariate copulas, as well as that of $(\eta,\nu)$, where $\eta$ is the symmetrized Blest coefficient of Genest and Plante.
-The latter region is a linear image of the set of all pairs $(\nu(C),\nu(C^\top))$ formed by a copula $C$ and its transpose.
-Consequently, Blest's coefficient differs from Spearman's rho by at most $1/4$, and interchanging the two variables changes it by at most $27/64$, improving on the bound $1/2$ implied by the first inequality.
-For every given value of $\rho$ or $\eta$, each corresponding extreme value of $\nu$ is attained by exactly one copula, given in closed form and supported on finitely many line segments.
-Near countermonotonicity, the upper extremizers of the $(\eta,\nu)$-region are supported on the graph of a function of the second coordinate, yet their conditional laws given the first coordinate carry two atoms.
-The proofs rest on a rearrangement inequality with equality case and on explicit Kantorovich potentials.
+\rev{Blest's rank correlation is a variant of Spearman's rho that gives more weight to the leading ranks of one variable, at the price that it is not symmetric in its two arguments.
+We quantify both features by determining two exact regions over the class of all bivariate copulas: the region of Blest's coefficient paired with Spearman's rho, and the region of Blest's coefficient paired with its symmetrized version.
+The second region also describes all pairs of values that Blest's coefficient can take before and after the two variables are interchanged.
+Consequently, Blest's coefficient differs from Spearman's rho by at most $1/4$, and interchanging the two variables changes it by at most $27/64$, which improves on the bound $1/2$ implied by the first inequality.
+As a by-product, the symmetrized coefficient differs from Spearman's rho by at most $27/128$.
+Each of the three bounds is sharp.
+For every given value of Spearman's rho or of the symmetrized coefficient, each extreme value of Blest's coefficient is attained by exactly one copula, given in closed form and supported on finitely many line segments.
+Near countermonotonicity, the upper extremal copulas of the second region are supported on the graph of a function of the second coordinate, yet their conditional laws given the first coordinate carry two atoms.
+The proofs rest on a rearrangement inequality with equality case and on explicit Kantorovich potentials.}
 \end{abstract}
 
-\keywords{Copula; Spearman's rho; Symmetrized Blest coefficient; Measure of association; Sharp inequality; Asymmetry; Rearrangement inequality; Kantorovich duality}
-\par\smallskip{\small\noindent\textbf{MSC 2020:} 62H05; 62H20; 60E15; 49Q22\par}
+\begin{keyword}
+Copula \sep Spearman's rho \sep Symmetrized Blest coefficient \sep Sharp inequality \sep Asymmetry \sep Rearrangement inequality \sep Kantorovich duality
+\MSC[2020] 62H05 \sep 62H20 \sep 60E15 \sep 49Q22
+\end{keyword}
+
+\end{frontmatter}
 
 \section{Introduction}
 
-Spearman's rho \cite{spearman1904proof} and Kendall's tau \cite{kendall1938new} measure the agreement between two rankings of the same items, irrespective of the scales on which the underlying quantities are measured, and both treat every position in a ranking alike: exchanging the two leading items costs exactly as much as exchanging the two trailing ones.
+Spearman's rho \cite{spearman1904proof} and Kendall's tau \cite{kendall1938new} measure the agreement between two rankings of the same items, irrespective of the scales on which the underlying quantities are measured.
+\rev{Both coefficients distinguish between kinds of disagreement, for instance, exchanging two distant items costs more than exchanging two neighbouring ones.
+They do not, however, distinguish between positions: starting from two identical rankings, exchanging two items lowers either coefficient by an amount that depends on how far apart the two items are, but not on where in the ranking they stand.
+In particular, exchanging the two leading items costs exactly as much as exchanging the two trailing ones.}
 Often, however, the importance of a disagreement depends on where in the ranking it occurs.
 When judges rank competitors, agreement on the leading places counts for more than agreement near the bottom of the field, and it was subjectively judged Olympic events that led Blest \cite{blest2000rank} to a coefficient giving greater weight to the first ranks.
 His coefficient adapts Spearman's rho so that a disagreement about the leading places changes the value more than the same disagreement further down.
@@ -107,36 +135,44 @@ We call its vertical sections \emph{fibres}, so that the fibre over a given valu
 From the boundary of an exact region one reads off the sharp inequalities between the two coefficients, and the dependence structures sitting on the boundary reveal what drives the coefficients furthest apart.
 In this paper, we determine two exact regions for Blest's coefficient, one for each question.
 
-To make this precise, let $\CC$ denote the class of bivariate copulas, that is, distribution functions on $[0,1]^2$ with uniform marginals.
-We refer to \cite{nelsen2006introduction,durante2016principles} for background.
+To make this precise, let $\CC$ denote the class of bivariate copulas, that is, distribution functions on $[0,1]^2$ with uniform marginals, and we refer to \cite{nelsen2006introduction,durante2016principles} for background.
 The copulas $M(u,v)\coloneqq\min\{u,v\}$, $W(u,v)\coloneqq\max\{u+v-1,0\}$, and $\Pi(u,v)\coloneqq uv$ describe comonotonicity, countermonotonicity, and independence, respectively.
 For a copula $C$, the population version of Blest's rank correlation is
 \begin{equation}
   \label{eq:nu-def}
-  \nu(C)\coloneqq24\int_0^1\!\int_0^1(1-u)\,C(u,v)\de u\de v-2,
+  \nu(C)=24\int_0^1\!\int_0^1(1-u)\,C(u,v)\de u\de v-2,
 \end{equation}
-as given in \cite[Sec.~3]{genest2003blest}.
-This normalization makes $\nu(M)=1$, $\nu(W)=-1$, and $\nu(\Pi)=0$.
-For a copula $C$, Spearman's rho is
+as given in \cite[Sec.~3]{genest2003blest}, a normalization that makes $\nu(M)=1$, $\nu(W)=-1$, and $\nu(\Pi)=0$.
+Up to its additive normalizing constant, $\nu$ arises from Spearman's rho,
 \begin{equation}
   \label{eq:rho-def}
-  \rho(C)\coloneqq12\int_0^1\!\int_0^1 C(u,v)\de u\de v-3,
+  \rho(C)=12\int_0^1\!\int_0^1 C(u,v)\de u\de v-3,
 \end{equation}
-see \cite[Sec.~5.1.2]{nelsen2006introduction}.
-Up to its additive normalizing constant, $\nu$ arises from $\rho$ by replacing the uniform weight on the unit square with the density $2(1-u)$.
-This density is largest for small $u$, that is, for the leading ranks of the first variable.
-For a copula $C$, the transpose of $C$ is $C^\top(u,v)\coloneqq C(v,u)$, and the survival copula of $C$ is $\widehat C(u,v)\coloneqq u+v-1+C(1-u,1-v)$.
-Consequently, $\nu(C)$ generally differs from $\nu(C^\top)$, and $\nu$ is not a measure of concordance in the sense of Scarsini \cite{scarsini1984measures}.
+see \cite[Sec.~5.1.2]{nelsen2006introduction}, by replacing the uniform weight on the unit square with the density $2(1-u)$.
+\rev{Here and throughout, we follow the convention of Blest \cite{blest2000rank} and of Genest and Plante \cite{genest2003blest} that rank one is the top place.
+The leading, top-ranked items are therefore those with the smallest ranks, and they correspond to small values of $u$, that is, to the lower tail of the first variable.
+The density $2(1-u)$ is largest there, and it is in this sense that $\nu$ emphasizes the leading ranks of the first variable.}
+Consequently, if $C^\top(u,v)\coloneqq C(v,u)$ denotes the transpose of $C$, then $\nu(C)$ generally differs from $\nu(C^\top)$, and $\nu$ is not a measure of concordance in the sense of Scarsini \cite{scarsini1984measures}.
 Such a difference requires $C$ to be non-exchangeable, that is, $C\neq C^\top$, a property that Durante et al.~\cite{durante2010measures} quantify through measures of non-exchangeability.
-To remove this dependence on the order of the variables, Genest and Plante \cite[Sec.~4]{genest2003blest} introduced a symmetrized coefficient, which emphasizes the leading ranks of both variables.
-For a copula $C$, the symmetrized coefficient is
+To remove this dependence on the order of the variables, Genest and Plante \cite[Sec.~4]{genest2003blest} introduced the symmetrized coefficient\rev{\footnote{\revon Genest and Plante \cite{genest2003blest} and Tschimpke \cite{tschimpke2025exact} denote the symmetrized coefficient by $\xi$.
+We write $\eta$ instead, because $\xi$ has become the established symbol for Chatterjee's rank correlation, which is paired with Blest's coefficient in \cite{rockel2026exact} and with its symmetrized version in \cite{rockel2026symmetrized}.}}
 \begin{equation}
   \label{eq:eta-def}
   \eta(C)\coloneqq\frac{\nu(C)+\nu(C^\top)}{2}
-  =12\int_0^1\!\int_0^1(2-u-v)\,C(u,v)\de u\de v-2.
+  =12\int_0^1\!\int_0^1(2-u-v)\,C(u,v)\de u\de v-2,
 \end{equation}
+which emphasizes the leading ranks of both variables.
 It is invariant under transposition but, as observed in \cite[Sec.~4]{genest2003blest}, still violates the reflection axiom of a measure of concordance.
 Genest and Plante also derived the limiting distribution of the empirical version of $\nu$ and, through asymptotic efficiency calculations and simulations, assessed it and its symmetric variants as tests of independence.
+
+\moved{Paragraph moved up (Referee~1, comment~3)}%
+Universal inequalities between rank correlations go back a long way.
+Daniels \cite{daniels1950rank} derived inequalities between Spearman's rho and Kendall's tau, and Durbin and Stuart \cite{durbin1951inversions} sharpened this comparison through the inversions in the two rankings, yet the exact region of these two coefficients was found only much later, by Schreyer, Paulin and Trutschnig \cite{schreyer2017exact}, who showed that the classical Durbin--Stuart bound is sharp only at a countable set of points.
+A useful inequality, even between familiar coefficients, need not describe the complete range of attainable pairs.
+Exact regions have since been determined for many further pairs and triples of measures of association, see, e.g., \cite{kokolbukovsek2021spearman,kokolbukovsek2022exact,kokolbukovsek2023exact}.
+\rev{For Spearman's rho and Spearman's footrule, Kokol Bukov\v{s}ek and Stopar \cite{kokolbukovsek2024exact} established the sharp lower bound for Spearman's rho at a given value of the footrule, together with an upper bound that is attained for some but not all values of the footrule, see also \cite{tschimpke2025revisiting}, and the remaining part of the upper boundary was determined in \cite{ansari2026rhofootrule}.}
+For Blest's coefficient itself, Tschimpke \cite{tschimpke2025exact} determined the region with Spearman's rho within the class of bivariate extreme-value copulas, \rev{a region that is confined to nonnegative values of Spearman's rho and to a narrow band around the diagonal, see Remark~\ref{rem:evc},} and the exact region with Chatterjee's rank correlation was established in \cite{rockel2026exact}.
+To the best of our knowledge, the exact regions of $\nu$ with $\rho$ and with $\eta$ over the class of all copulas have not been determined so far.
 
 Question~\ref{q:weighting} is settled at fixed $\rho$: the vertical extent of the $(\rho,\nu)$-region at a given $\rho$ quantifies how much the emphasis on leading ranks can change the coefficient while the overall rank correlation stays the same.
 Question~\ref{q:transpose} is settled at fixed $\eta$, which asks how much directional information the symmetrization conceals.
@@ -144,111 +180,61 @@ Indeed, $\nu(C^\top)=2\eta(C)-\nu(C)$, so the $(\eta,\nu)$-region is a linear im
 In particular, the fibre above $\eta=e$ has length equal to the largest asymmetry $|\nu(C)-\nu(C^\top)|$ among all copulas with $\eta(C)=e$.
 Either way, the exact region is a compatibility criterion for two prescribed population values that involves no parametric copula family.
 
-Universal inequalities between rank correlations go back a long way.
-Daniels \cite{daniels1950rank} derived inequalities between Spearman's rho and Kendall's tau, and Durbin and Stuart \cite{durbin1951inversions} sharpened this comparison through the inversions in the two rankings, yet the exact region of these two coefficients was found only much later, by Schreyer, Paulin and Trutschnig \cite{schreyer2017exact}, who showed that the classical Durbin--Stuart bound is sharp only at a countable set of points.
-A useful inequality, even between familiar coefficients, need not describe the complete range of attainable pairs.
-Exact regions have since been determined for many further pairs and triples of measures of association, see, e.g., \cite{kokolbukovsek2021spearman,kokolbukovsek2022exact,kokolbukovsek2023exact,ansari2026rhofootrule}.
-For Blest's coefficient itself, Tschimpke \cite{tschimpke2025exact} determined the region with Spearman's rho within the class of bivariate extreme-value copulas, and the exact region with Chatterjee's rank correlation was established in \cite{rockel2026exact}.
-To the best of our knowledge, the exact regions of $\nu$ with $\rho$ and with $\eta$ over the class of all copulas have not been determined so far.
+\rev{Our main results determine both regions over the class of all bivariate copulas, each with a closed-form description of its boundary.
+The exact region of Blest's coefficient and Spearman's rho is the content of Theorem~\ref{thm:rho-nu} in Section~\ref{sec:rho-nu}, and the exact region of Blest's coefficient and its symmetrized version is the content of Theorem~\ref{thm:eta-nu} in Section~\ref{sec:eta-nu}.
+Their main consequences can be stated without any formula.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.4em,topsep=0.6ex,itemsep=0.3ex]
+\item Blest's coefficient never differs from Spearman's rho by more than $\frac14$, which answers question~\ref{q:weighting}, see Corollary~\ref{cor:nu-rho}.
+\item Interchanging the two variables never changes Blest's coefficient by more than $\frac{27}{64}$, which answers question~\ref{q:transpose}, see Corollary~\ref{cor:asymmetry}.
+Equivalently, Blest's coefficient never differs from its symmetrized version by more than $\frac{27}{128}$.
+\item As a by-product, the symmetrized coefficient never differs from Spearman's rho by more than $\frac{27}{128}$ either, see Remark~\ref{rem:randomization}~(b).
+This bound relates two coefficients that are both symmetric in their arguments.
+\item All of these bounds are sharp, and in each case the largest and the smallest value of the difference are attained by exactly one copula each.
+More generally, for every given value of Spearman's rho or of the symmetrized coefficient, each extreme value of Blest's coefficient is attained by exactly one copula, which is given in closed form and supported on finitely many line segments.
+\item The second region translates into the exact region of all pairs of values that Blest's coefficient takes before and after the two variables are interchanged, see Corollary~\ref{cor:nu-transpose}.
+\end{enumerate}}
 
-Our main results determine both regions, shown in Figure~\ref{fig:regions}.
-For the first region, define $\Phi:[-1,1]\to[-1,1]$ by
-\begin{equation}
-  \label{eq:Phi-def}
-  \Phi(r)\coloneqq
-  \begin{cases}
-    2r+1-\frac34(1+r)^{4/3}, & -1\le r\le0,\\[0.3ex]
-    1-\frac34(1-r)^{4/3}, & 0\le r\le1,
-  \end{cases}
-\end{equation}
-and observe that $2r-\Phi(r)=-\Phi(-r)$ for every $r\in[-1,1]$.
-
-\begin{theorem}[Exact $(\rho,\nu)$-region]
-\label{thm:rho-nu}
-It holds that
-\[
-  \bigl\{(\rho(C),\nu(C)):C\in\CC\bigr\}
-  =\bigl\{(r,n)\in[-1,1]^2:\ 2r-\Phi(r)\le n\le\Phi(r)\bigr\}.
-\]
-For every $r\in[-1,1]$, exactly one copula $C$ with $\rho(C)=r$ satisfies $\nu(C)=\Phi(r)$, and its survival copula is the only copula with $\rho=r$ and $\nu=2r-\Phi(r)$.
-\end{theorem}
-
-For the second region, whose boundary has two regimes, define $\Upsilon:[-1,1]\to[0,\frac{27}{128}]$ by $\Upsilon(-1)\coloneqq0$,
-\begin{equation}
-  \label{eq:Upsilon-def}
-  \Upsilon(e)\coloneqq(1+e)-2^{-1/3}(1+e)^{4/3},
-  \qquad e\in\bigl[-\tfrac34,1\bigr],
-\end{equation}
-and, on $(-1,-\frac34)$, parametrically by
-\begin{equation}
-  \label{eq:Upsilon-param}
-  \begin{gathered}
-  \Upsilon(e_b)\coloneqq\frac{b^3(6b^2-15b+8)}{8(1-b)^2},
-  \qquad b\in\bigl(0,\tfrac12\bigr),\\[0.5ex]
-  \text{where}\qquad
-  e_b\coloneqq-1+\frac{b^3(2b^2-9b+8)}{8(1-b)^2},
-  \qquad b\in\bigl(0,\tfrac12\bigr].
-  \end{gathered}
-\end{equation}
-The parametrization is well defined: $b\mapsto e_b$ increases bijectively from $(0,\frac12)$ onto $(-1,-\frac34)$ by Lemma~\ref{lem:eta-nu-values}, and at $e=-\frac34$ both formulas give the value $\frac18$, so $\Upsilon$ is continuous there.
-
-\begin{theorem}[Exact $(\eta,\nu)$-region]
-\label{thm:eta-nu}
-It holds that
-\[
-  \bigl\{(\eta(C),\nu(C)):C\in\CC\bigr\}
-  =\bigl\{(e,n):\ -1\le e\le1,\ |n-e|\le\Upsilon(e)\bigr\}.
-\]
-For every $e\in[-1,1]$, exactly one copula $C$ with $\eta(C)=e$ satisfies $\nu(C)=e+\Upsilon(e)$, and its transpose is the only copula with $\eta=e$ and $\nu=e-\Upsilon(e)$.
-\end{theorem}
-
-Theorem~\ref{thm:eta-nu} is stated in the coordinates $(\eta,\nu)$ because transposition reflects every fibre about the diagonal there.
-Translated to Blest's coefficient and its transpose, it reads
-\[
-  \bigl\{(\nu(C),\nu(C^\top)):C\in\CC\bigr\}
-  =\bigl\{(n,m)\in[-1,1]^2:\ |n-m|\le2\Upsilon\bigl(\tfrac{n+m}{2}\bigr)\bigr\},
-\]
-see Corollary~\ref{cor:nu-transpose} and Figure~\ref{fig:nu-transpose}.
-Again, at each fixed value of $\nu(C)$, unique copulas attain the largest and the smallest value of $\nu(C^\top)$, and part of the boundary takes a closed form: $\nu(C)=n\ge-\frac78$ implies $\nu(C^\top)\le4(\frac{1+n}{2})^{3/4}-n-2$, with equality for exactly one copula.
-
-\begin{figure}[htbp]
-  \centering
-  \includegraphics[width=0.85\textwidth]{images/blest_regions.pdf}
-  \caption{The exact regions of Theorem~\ref{thm:rho-nu} (left) and Theorem~\ref{thm:eta-nu} (right), with the diagonal dotted.
-  Each boundary curve is labelled by the function that describes it, and Figures~\ref{fig:rho-extremizers} and~\ref{fig:eta-extremizers} show the copulas attaining it.
-  The black segments mark the largest deviations from the diagonal, $|\nu-\rho|=\frac14$ and $|\nu-\eta|=\frac{27}{128}$, and the open circles the change of regime at $\eta=-\frac34$.}
-  \label{fig:regions}
-\end{figure}
-
-The two theorems yield the sharp inequalities
-\[
-  |\nu(C)-\rho(C)|\le\frac14
-  \qquad\text{and}\qquad
-  |\nu(C)-\nu(C^\top)|\le\frac{27}{64},
-\]
-see Corollaries~\ref{cor:nu-rho} and~\ref{cor:asymmetry}, which also identify the unique extremal copulas.
-These inequalities answer questions~\ref{q:weighting} and~\ref{q:transpose}: Blest's coefficient never differs from Spearman's rho by more than $\frac14$, and interchanging the two variables never changes it by more than $\frac{27}{64}$.
+\moved{Shortened and revised (Referee~2, Sec.~4, first item)}%
 The second bound is not a consequence of the first: since $\rho(C^\top)=\rho(C)$ by \eqref{eq:rho-def}, applying the first inequality to $C$ and to $C^\top$ only gives $|\nu(C)-\nu(C^\top)|\le\frac12$.
-That the sharp constant is $\frac{27}{64}<\frac12$ means that $\nu(C)-\rho(C)$ and $\nu(C^\top)-\rho(C)$ cannot be extreme in opposite directions at the same time, and determining the constant requires the full $(\eta,\nu)$-region.
-Equivalently, by \eqref{eq:eta-def}, $|\nu(C)-\eta(C)|\le\frac{27}{128}$, and a reflection turns this into the further sharp bound $|\rho(C)-\eta(C)|\le\frac{27}{128}$, see Remark~\ref{rem:randomization}~(b).
+That the sharp constant is $\frac{27}{64}<\frac12$ means that $\nu(C)-\rho(C)$ and $\nu(C^\top)-\rho(C)$ cannot be extreme in opposite directions at the same time.
+\rev{The constant $\frac{27}{64}$ by itself does not require the complete $(\eta,\nu)$-region: it is the value of a single supporting-line problem, see Remark~\ref{rem:single-line}.
+What the complete region adds is compatibility fibre by fibre, that is, the exact range of Blest's coefficient for every prescribed value of its symmetrized version, together with the unique extremal copulas along the entire boundary and the change of regime among them.} 
+
+\rev{What is gained by working with all copulas instead of a parametric or semiparametric class?
+First, the resulting inequalities are free of model assumptions.
+A pair of values outside an exact region cannot arise from any dependence structure, so the regions can serve as a consistency check for reported or estimated values, and the sharp constants bound the error that is made when one coefficient is used in place of the other.
+Second, the comparison with the extreme-value class in Remark~\ref{rem:evc} shows how much a model class can hide.
+Extreme-value copulas are positively dependent, and within this class Blest's coefficient stays within about $0.07$ of Spearman's rho, whereas over all copulas the deviation reaches $\frac14$, more than three times as much.
+The extremal copulas also differ in kind.
+In the extreme-value class, the largest and the smallest value of Blest's coefficient at a given Spearman's rho are attained by two copulas that are transposes of one another.
+Over all copulas, they are attained by two singular copulas that are survival copulas of one another and in which the direction of the dependence changes between the leading and the trailing ranks.
+The general region therefore adds an insight that no positively dependent class can reveal: the weight on the leading ranks changes the coefficient substantially only if the leading ranks and the trailing ranks pull in different directions, and it changes it most when Spearman's rho is zero.}
 
 The two regions call for different arguments, but both rest on the same representation: in the reflected coordinates $(X,Z)=(1-U,1-V)$ of a random vector $(U,V)\sim C$, Blest's coefficient becomes $\nu(C)=12\,\E[X^2Z]-2$, see Lemma~\ref{lem:coupling} in Section~\ref{sec:preliminaries}, so $\nu$, like $\rho$ and $\eta$, is an affine functional of the coupling of two uniform distributions.
 At fixed Spearman's rho, the supporting lines of the region amount to ordering a quadratic score, and a rearrangement inequality, together with its equality case, identifies the unique extremizers (Section~\ref{sec:rho-nu}).
 At fixed $\eta$, they lead instead to an optimal transport problem whose cost is neither supermodular nor submodular, and we certify two families of extremizers by explicit Kantorovich potentials (Section~\ref{sec:eta-nu}).
 This second problem holds a surprise: near countermonotonicity, the upper extremizer is supported on the graph of a function of the second coordinate, but its conditional law given the first coordinate has two atoms on part of the range.
+\rev{Remark~\ref{rem:randomization}~(a) explains why the simpler family of extremizers ceases to be optimal there and how the second family grows out of it.}
 Figures~\ref{fig:rho-extremizers} and~\ref{fig:eta-extremizers} illustrate the supports of the extremizers.
+
+\rev{The paper is organized as follows.
+Section~\ref{sec:preliminaries} introduces the reflected coordinates, records how the three coefficients behave under survival and reflection, and proves the rearrangement inequality.
+Section~\ref{sec:rho-nu} states and proves the exact $(\rho,\nu)$-region, derives the sharp bound for $|\nu-\rho|$, and compares the region with its counterpart for extreme-value copulas.
+Section~\ref{sec:eta-nu} states the exact $(\eta,\nu)$-region, constructs the two extremal families, certifies their optimality, and derives the sharp asymmetry bound and the exact region of the pair $(\nu(C),\nu(C^\top))$.
+Section~\ref{sec:similarity} reports the similarity measures associated with the regions.}
 
 \section{Notation and preliminaries}
 \label{sec:preliminaries}
 
-We begin with the representation on which both regions rest and then collect the remaining tools: the behaviour of the coefficients under survival and reflection, a construction of singular copulas from measure-preserving maps that produces every explicit extremizer below, and a rearrangement inequality with equality case.
+We begin with the representation on which both regions rest and then collect the remaining tools: the behaviour of the coefficients under survival and \rev{under the two reflections}, a construction of singular copulas from measure-preserving maps that produces every explicit extremizer below, and a rearrangement inequality with equality case.
 
 The representation is formulated in reflected coordinates, in which most computations become more transparent.
 Given $(U,V)\sim C$, set $X\coloneqq1-U$ and $Z\coloneqq1-V$.
 Both variables are uniform on $[0,1]$, and a large value of $X$ now signals a leading rank of the first variable.
 The passage also reverses: every coupling $\gamma$ of two uniform random variables $(X,Z)$ determines one and only one copula in this way.
 We may therefore identify $\CC$ with the set $\Gam$ of all such couplings, and we do so whenever convenient.
-For a probability measure $\gamma$ on $[0,1]^2$ with uniform marginals, the copula associated with $\gamma$ is $(u,v)\mapsto\gamma(\{(x,z)\in[0,1]^2:1-x\le u,\ 1-z\le v\})$.
+\rev{The direction of this identification matters: the copula associated with a coupling $\gamma\in\Gam$ is the copula $C$ of $(U,V)=(1-X,1-Z)$, where $(X,Z)\sim\gamma$.
+The copula of the pair $(X,Z)$ itself is the survival copula $\widehat C$ introduced below.}
 The class $\CC$ is convex, see \cite[Thm.~1.4.5]{durante2016principles}, so mixtures of copulas are again copulas.
 When $(X,Z)\sim\gamma$ for some $\gamma\in\Gam$, we write $\E_\gamma$ for the expectation, and we drop the subscript once the coupling is clear from the context.
 Lebesgue measure on $[0,1]$ is denoted by $\mathrm{Leb}$.
@@ -286,11 +272,19 @@ The third identity follows because transposition exchanges the coupling of $(X,Z
 Averaging the two formulas for $\nu$ and invoking \eqref{eq:eta-def} then yields the representation of $\eta$.
 \end{proof}
 
-Next to the transpose $C^\top$ from the introduction, two further transformations of a copula appear throughout, and the next lemma records how the coefficients react to them.
-For a copula $C$, the reflection of $C$ in the second argument is $C^\perp(u,v)\coloneqq u-C(u,1-v)$.
-For $(U,V)\sim C$, the survival copula $\widehat C$ is the copula of $(1-U,1-V)$, and $C^\perp$ is the copula of $(U,1-V)$.
+Next to the transpose $C^\top$ from the introduction, \rev{three} further transformations of a copula appear throughout, and the next lemma records how the coefficients react to them.
+For $(U,V)\sim C$, the survival copula $\widehat C(u,v)\coloneqq u+v-1+C(1-u,1-v)$ is the copula of $(1-U,1-V)$\rev{.
+The reflections of $C$ in the first and in the second argument are
+\[
+  \rone{C}(u,v)\coloneqq v-C(1-u,v)
+  \qquad\text{and}\qquad
+  \rtwo{C}(u,v)\coloneqq u-C(u,1-v),
+\]
+the copulas of $(1-U,V)$ and of $(U,1-V)$, respectively.
+This is the notation of Dolati and \'Ubeda-Flores \cite{dolati2006measures}, specialized to two dimensions.\footnote{\revon Genest and Plante \cite{genest2003blest} write $C^{*}$ and $C^{**}$ for the two reflections.}
+Composing the two reflections gives the survival copula, $\widehat C=\rtwo{(\rone{C})}$.}
 
-\begin{lemma}[Two symmetries]
+\begin{lemma}[\rev{Survival and reflections}]
 \label{lem:symmetries}
 For every $C\in\CC$,
 \begin{equation}
@@ -299,69 +293,80 @@ For every $C\in\CC$,
   \nu(\widehat C)=2\rho(C)-\nu(C),\qquad
   \eta(\widehat C)=2\rho(C)-\eta(C),
 \end{equation}
-and
+\rev{and the two reflections satisfy}
+\begin{equation}
+  \label{eq:reflection-first}
+  \revon
+  \rho(\rone{C})=-\rho(C),\qquad
+  \nu(\rone{C})=\nu(C)-2\rho(C),
+\end{equation}
+\rev{as well as}
 \begin{equation}
   \label{eq:reflection-transform}
-  \rho(C^\perp)=-\rho(C),\qquad
-  \nu(C^\perp)=-\nu(C).
+  \revon
+  \rho(\rtwo{C})=-\rho(C),\quad\;
+  \nu(\rtwo{C})=-\nu(C),\quad\;
+  \eta(\rtwo{C})=\eta(C)-\rho(C)-\nu(C).
 \end{equation}
 \end{lemma}
 
 \begin{proof}
 For the measure of concordance $\rho$, the stated transformations are standard, see \cite{scarsini1984measures}.
-Genest and Plante prove $\nu(C^\perp)=-\nu(C)$ in Section~3 of \cite{genest2003blest}, where they also show that reflection in the first coordinate sends $\nu(C)$ to $\nu(C)-2\rho(C)$, see \cite[Frm.~(5)]{genest2003blest}.
+Genest and Plante prove \rev{$\nu(\rtwo{C})=-\nu(C)$} in Section~3 of \cite{genest2003blest}, where they also show \rev{that $\nu(\rone{C})=\nu(C)-2\rho(C)$}, see \cite[Frm.~(5)]{genest2003blest}.
 Composing the two reflections gives $\nu(\widehat C)=-\{\nu(C)-2\rho(C)\}$.
 For $\eta(\widehat C)$, note that survival commutes with transposition.
 Applying the previous identity to $C$ and to $C^\top$ and averaging the results by \eqref{eq:eta-def}, using $\rho(C^\top)=\rho(C)$, establishes the formula.
+\rev{It remains to compute $\eta(\rtwo{C})$.
+The transpose of $\rtwo{C}$ is the copula of $(1-V,U)$ and hence equals $\rone{(C^\top)}$, so \eqref{eq:reflection-first}, applied to $C^\top$, gives $\nu\bigl((\rtwo{C})^\top\bigr)=\nu(C^\top)-2\rho(C)$.
+Averaging this with $\nu(\rtwo{C})=-\nu(C)$ and inserting $\nu(C^\top)=2\eta(C)-\nu(C)$ from \eqref{eq:eta-def} leads to
+\[
+  \eta(\rtwo{C})=-\rho(C)+\frac{\nu(C^\top)-\nu(C)}{2}=\eta(C)-\rho(C)-\nu(C),
+\]
+which can also be deduced from \cite[Sec.~4]{genest2003blest}.}
 \end{proof}
 
-Reflection in one coordinate acts on $\eta$ in a different way: rather than a sign change, \eqref{eq:coupling-moments} yields
-\begin{equation}
-  \label{eq:eta-reflection}
-  \eta(C^\perp)=-\rho(C)+\frac{\nu(C^\top)-\nu(C)}{2},
-\end{equation}
-which can also be deduced from \cite[Sec.~4]{genest2003blest}.
+\rev{Reflection in the second coordinate thus acts on $\eta$ in a different way than on $\rho$ and $\nu$: by the last identity in \eqref{eq:reflection-transform}, it does not change the sign of $\eta$ but subtracts $\rho+\nu$ from it.}
 The reflection that negates $(\rho,\nu)$ thus does not negate $(\eta,\nu)$, and in contrast to its $(\rho,\nu)$-counterpart, the $(\eta,\nu)$-region is not symmetric about the origin.
 
-All explicit extremizers below come from a single construction.
+\rev{All explicit extremizers below are singular copulas supported on the graph of a function.
 For a Borel measurable $T:[0,1]\to[0,1]$, let $\gamma_T$ denote the law of $(X,T(X))$ for $X$ uniformly distributed on $[0,1]$.
 For a Borel measurable $T:[0,1]\to[0,1]$, let $\gamma^T$ denote the law of $(T(Z),Z)$ for $Z$ uniformly distributed on $[0,1]$.
-If, in addition, $T$ preserves Lebesgue measure, meaning $\mathrm{Leb}(T^{-1}(B))=\mathrm{Leb}(B)$ for every Borel set $B\subseteq[0,1]$, then two couplings result: $\gamma_T\in\Gam$ and $\gamma^T\in\Gam$, and their copulas are transposes of one another.
-Both couplings are singular, as $\gamma_T$ lives on the graph of $T$ read as a function of the first coordinate and $\gamma^T$ on the same graph read as a function of the second.
-When a piecewise linear $T$ fails to be injective, the conditional distribution of $Z$ given $X$ under $\gamma^T$ may carry several atoms.
-Changing $T$ at finitely many breakpoints does not change its copula, and the support figures show the closures of the linear pieces.
-We say that a copula $C$ is \emph{supported on the graph} of a Borel measurable $f:[0,1]\to[0,1]$ if $C(u,v)=\mathrm{Leb}(\{x\in[0,1]:x\le u,\ f(x)\le v\})$ for all $u,v\in[0,1]$.
-In other words, $C$ is then the copula of $(X,f(X))$ for $X$ uniformly distributed on $[0,1]$.
+If $T$ is Lebesgue measure preserving, that is, $\mathrm{Leb}(T^{-1}(B))=\mathrm{Leb}(B)$ for every Borel set $B\subseteq[0,1]$, then $\gamma_T$ and $\gamma^T$ are couplings in $\Gam$, and their copulas are transposes of one another.
+Under $\gamma_T$, the second coordinate is the function $T$ of the first, and under $\gamma^T$, the first coordinate is the function $T$ of the second.
+Under $\gamma^T$, however, the second coordinate need not be a function of the first: if $T$ is piecewise linear and not injective, then a value $X=x$ has several preimages $z$ with $T(z)=x$, and the conditional distribution of $Z$ given $X=x$ has an atom at each of them.
+Changing $T$ at finitely many points changes neither coupling, and the support figures show the closures of the linear pieces.}
 
 One tool remains: the rearrangement inequality of Hardy and Littlewood, see \cite[Ch.~X]{hardy1952inequalities}, in a probabilistic form that carries the equality case with it.
 We know of no convenient reference for that case, so we include the short proof.
 
 \begin{lemma}[Rearrangement inequality with equality case]
 \label{lem:rearrangement}
-Let $G$ be an integrable random variable with continuous distribution function $F$, and let $Z$ be uniformly distributed on $[0,1]$ and defined on the same probability space.
-Then $\E[GZ]\le\E[G\,F(G)]$, with equality if and only if $Z=F(G)$ almost surely.
+Let \rev{$Y$} be an integrable random variable with continuous distribution function $F$, and let $Z$ be uniformly distributed on $[0,1]$ and defined on the same probability space.
+Then \rev{$\E[YZ]\le\E[Y\,F(Y)]$}, with equality if and only if \rev{$Z=F(Y)$} almost surely.
 \end{lemma}
 
 \begin{proof}
 Fix $t\in(0,1)$ and set $q_t\coloneqq\sup\{s\in\R:F(s)\le t\}$.
-The function $F$ is continuous and nondecreasing, so $F(q_t)=t$ and $\{G>q_t\}=\{F(G)>t\}$, an event of probability $1-t$.
-Now take any event $H$ with $\Prob(H)=1-t$.
-The indicators $\1_H$ and $\1\{G>q_t\}$ then share the same expectation, and
+The function $F$ is continuous and nondecreasing, so $F(q_t)=t$ and \rev{$\{Y>q_t\}=\{F(Y)>t\}$}, an event of probability $1-t$.
+Now take any event \rev{$A$ with $\Prob(A)=1-t$}.
+The indicators \rev{$\1_A$ and $\1\{Y>q_t\}$} then share the same expectation, and
 \[
-  \E[G\1_H]-\E\bigl[G\1\{F(G)>t\}\bigr]
-  =\E\bigl[(G-q_t)\bigl(\1_H-\1\{G>q_t\}\bigr)\bigr]
+  \revon
+  \E[Y\1_A]-\E\bigl[Y\1\{F(Y)>t\}\bigr]
+  =\E\bigl[(Y-q_t)\bigl(\1_A-\1\{Y>q_t\}\bigr)\bigr]
   \le0,
 \]
-because the integrand is nonpositive on $\{G>q_t\}$ and on its complement alike.
-As $\Prob(G=q_t)=0$, equality is equivalent to $\1_H=\1\{G>q_t\}$ almost surely.
-Now choose $H=\{Z>t\}$ and integrate over $t$.
-Since $\E|G|<\infty$, Fubini's theorem applies and gives
+because the integrand is nonpositive on \rev{$\{Y>q_t\}$} and on its complement alike.
+As \rev{$\Prob(Y=q_t)=0$}, equality is equivalent to \rev{$\1_A=\1\{Y>q_t\}$} almost surely.
+Now choose \rev{$A=\{Z>t\}$} and integrate over $t$.
+Since \rev{$\E|Y|<\infty$}, Fubini's theorem applies and gives
 \[
-  \E[GZ]=\int_0^1\E\bigl[G\1\{Z>t\}\bigr]\de t
-  \le\int_0^1\E\bigl[G\1\{F(G)>t\}\bigr]\de t
-  =\E[G\,F(G)].
+  \revon
+  \E[YZ]=\int_0^1\E\bigl[Y\1\{Z>t\}\bigr]\de t
+  \le\int_0^1\E\bigl[Y\1\{F(Y)>t\}\bigr]\de t
+  =\E[Y\,F(Y)].
 \]
-Equality holds precisely when $\1\{Z>t\}=\1\{F(G)>t\}$ almost surely for almost every $t$, in other words when $\E|Z-F(G)|=\E\int_0^1|\1\{Z>t\}-\1\{F(G)>t\}|\de t=0$.
+Equality holds precisely when \rev{$\1\{Z>t\}=\1\{F(Y)>t\}$} almost surely for almost every $t$, in other words when \rev{$\E|Z-F(Y)|=\E\int_0^1|\1\{Z>t\}-\1\{F(Y)>t\}|\de t=0$}.
 \end{proof}
 
 \section{\texorpdfstring{The exact $(\rho,\nu)$-region}{The exact (rho,nu)-region}}
@@ -372,35 +377,83 @@ Lemma~\ref{lem:coupling} translates the setting: prescribing $\rho(C)$ prescribe
 The supporting lines of the region thereby turn into rearrangement problems, which Lemma~\ref{lem:rearrangement} solves, equality cases included.
 This yields the upper extremizers directly, survival reflection via Lemma~\ref{lem:symmetries} then produces the lower ones, and maximizing the distance between boundary and diagonal gives the sharp deviation $\frac14$.
 
+\moved{Definition of $\Phi$ and theorem moved here from Section~1 (Referee~2)}%
+\rev{The boundary of the region is described by the function} $\Phi:[-1,1]\to[-1,1]$ \rev{given} by
+\begin{equation}
+  \label{eq:Phi-def}
+  \Phi(r)\coloneqq
+  \begin{cases}
+    2r+1-\frac34(1+r)^{4/3}, & -1\le r\le0,\\[0.3ex]
+    1-\frac34(1-r)^{4/3}, & 0\le r\le1,
+  \end{cases}
+\end{equation}
+\rev{which satisfies} $2r-\Phi(r)=-\Phi(-r)$ for every $r\in[-1,1]$.
+
+\begin{theorem}[Exact $(\rho,\nu)$-region]
+\label{thm:rho-nu}
+It holds that
+\[
+  \bigl\{(\rho(C),\nu(C)):C\in\CC\bigr\}
+  =\bigl\{(r,n)\in[-1,1]^2:\ 2r-\Phi(r)\le n\le\Phi(r)\bigr\}.
+\]
+For every $r\in[-1,1]$, exactly one copula $C$ with $\rho(C)=r$ satisfies $\nu(C)=\Phi(r)$, and its survival copula is the only copula with $\rho=r$ and $\nu=2r-\Phi(r)$.
+\end{theorem}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.45\textwidth]{images/rho_nu_region.png}
+  \caption{\rev{The exact $(\rho,\nu)$-region of Theorem~\ref{thm:rho-nu}, with the diagonal dotted.
+  Each boundary curve is labelled by the function that describes it, and Figure~\ref{fig:rho-extremizers} shows the copulas attaining it.
+  The black segment marks the largest deviations from the diagonal, $|\nu-\rho|=\frac14$, which occur at $\rho=0$.}}
+  \label{fig:rho-region}
+\end{figure}
+
+\rev{The region is shown in Figure~\ref{fig:rho-region}.
+The proof of Theorem~\ref{thm:rho-nu} is given below, after the extremal copulas have been constructed.}
 The moment identities in \eqref{eq:coupling-moments} give, for any $\lambda\in\R$,
 \begin{equation}
   \label{eq:rho-nu-support}
   \nu(C)-\lambda\rho(C)=12\,\E\bigl[(X^2-\lambda X)Z\bigr]-2+3\lambda.
 \end{equation}
 Each supporting-line problem for the $(\rho,\nu)$-region therefore asks for the maximum of $\E[g(X)Z]$ with $g(x)=x^2-\lambda x=(x+c-1)^2-(1-c)^2$ and $c\coloneqq1-\lambda/2$.
+\rev{Only slopes $\lambda\in[0,2]$, that is, parameters $c\in[0,1]$, need to be considered.
+Indeed, for $\lambda\le0$ the function $g$ is increasing on $[0,1]$, so $\E[g(X)Z]$ is largest under the comonotone coupling, whose copula is $M$, and for $\lambda\ge2$ it is decreasing, so the maximizer is the countermonotone coupling, whose copula is $W$.
+These two copulas are the endpoints $c=1$ and $c=0$ of the family constructed next, so slopes outside $[0,2]$ produce no further extremal copulas.}
 Lemma~\ref{lem:rearrangement} points the way: couple $Z$ comonotonically with $(X+c-1)^2$, so that the largest values of $Z$ meet the values of $X$ lying farthest from $1-c$.
-For $c\in[0,1]$, the corresponding rank map $\zeta_c:[0,1]\to[0,1]$ reads
+For $c\in[0,1]$, the corresponding rank map $\zeta_c:[0,1]\to[0,1]$ \rev{is}
 \begin{equation}
   \label{eq:Zc-def}
+  \zeta_c(x)\coloneqq\mathrm{Leb}\bigl(\{y\in[0,1]:|y+c-1|\le|x+c-1|\}\bigr)\rev{,}
+\end{equation}
+\rev{which takes its values in $[0,1]$ by construction.
+Explicitly, the set in \eqref{eq:Zc-def} is the part of the interval with midpoint $1-c$ and radius $|x+c-1|$ that lies in $[0,1]$, and distinguishing the two ranges of $c$ gives
+\begin{equation}
+  \label{eq:Zc-cases}
   \begin{aligned}
-  \zeta_c(x)&\coloneqq\mathrm{Leb}\bigl(\{y\in[0,1]:|y+c-1|\le|x+c-1|\}\bigr)\\
-  &=
+  \zeta_c(x)&=
   \begin{cases}
-    1-x, & x\le1-2c,\\
-    2|x+c-1|, & |x+c-1|\le\min\{c,1-c\},\\
-    x, & x\ge2-2c.
+    1-x, & 0\le x\le1-2c,\\
+    2|x+c-1|, & 1-2c\le x\le1,
   \end{cases}
+  &&\text{for }c\in\bigl[0,\tfrac12\bigr],\\[0.6ex]
+  \zeta_c(x)&=
+  \begin{cases}
+    2|x+c-1|, & 0\le x\le2-2c,\\
+    x, & 2-2c\le x\le1,
+  \end{cases}
+  &&\text{for }c\in\bigl[\tfrac12,1\bigr].
   \end{aligned}
 \end{equation}
-The three cases cover the whole interval, with the first contributing positive length only for $c<\frac12$ and the last only for $c>\frac12$.
-Piecewise linear and Lebesgue measure preserving, the map $\zeta_c$ satisfies $\zeta_0=1-\mathrm{id}$, $\zeta_{1/2}(x)=|2x-1|$, and $\zeta_1=\mathrm{id}$.
-For $c\in[0,1]$, let $D_c$ denote the copula associated with $\gamma_{\zeta_c}$ from Section~\ref{sec:preliminaries}.
-Then $D_0=W$ and $D_1=M$, and for $0<c<1$, the support of $D_c$ in the original coordinates $(u,v)=(1-x,1-z)$ has its kink at the point $(c,1)$.
+The two formulas agree for $c=\frac12$.}
+Piecewise linear and Lebesgue measure preserving, the map $\zeta_c$ satisfies \rev{$\zeta_0(x)=1-x$, $\zeta_{1/2}(x)=|2x-1|$, and $\zeta_1(x)=x$}.
+For $c\in[0,1]$, let $D_c$ denote the copula associated with the coupling $\gamma_{\zeta_c}$ from Section~\ref{sec:preliminaries}.
+\rev{By the convention fixed there, this is the copula of $(U,V)=(1-X,1-\zeta_c(X))$, whereas the copula of the pair $(X,\zeta_c(X))$ itself is the survival copula $\widehat{D_c}$.}
+Then $D_0=W$ and $D_1=M$, and for $0<c<1$, the support of $D_c$ in the original coordinates $(u,v)=(1-x,1-z)$ \rev{has a peak} at the point $(c,1)$.
 Three of these copulas appear in Figure~\ref{fig:rho-extremizers}, next to their survival copulas, which attain the lower boundary at the same value of $\rho$.
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.8\textwidth]{images/rho_nu_extremizers.pdf}
+  \includegraphics[width=0.8\textwidth]{images/rho_nu_extremizers.png}
   \caption{Supports of the extremizers of the $(\rho,\nu)$-region for $c=1/4,1/2,3/4$ from left to right, drawn in the original coordinates $(u,v)=(1-x,1-z)$.
   The top row shows the upper extremizers $D_c$, and the bottom row shows their survival copulas $\widehat{D_c}$, which are the lower extremizers at the same value of $\rho$.
   Each panel states the values of $\rho$ and $\nu$, and the centre column realizes the sharp values $\nu-\rho=\pm1/4$.
@@ -426,11 +479,11 @@ For every $c\in[0,1]$,
   \end{cases}
   \end{aligned}
 \end{equation}
-Hence $c\mapsto\rho(D_c)$ increases bijectively from $[0,1]$ onto $[-1,1]$, and $\nu(D_c)=\Phi(\rho(D_c))$ for every $c\in[0,1]$.
+Hence $c\mapsto\rho(D_c)$ increases bijectively from $[0,1]$ onto $[-1,1]$, and $\nu(D_c)=\Phi(\rho(D_c))$ for the function $\Phi$ in \eqref{eq:Phi-def}.
 \end{lemma}
 
 \begin{proof}
-Formula \eqref{eq:rho-nu-values} follows by integrating $x\zeta_c(x)$ and $x^2\zeta_c(x)$ over the linear pieces in \eqref{eq:Zc-def} and applying \eqref{eq:coupling-moments}.
+Formula \eqref{eq:rho-nu-values} follows by integrating $x\zeta_c(x)$ and $x^2\zeta_c(x)$ over the linear pieces in \rev{\eqref{eq:Zc-cases}} and applying \eqref{eq:coupling-moments}.
 Now write $\rho=\rho(D_c)$ and $\nu=\nu(D_c)$.
 For $c\le\frac12$, eliminate $c$ through $(1+\rho)^{4/3}=(8c^3)^{4/3}=16c^4$ to obtain $\nu=2\rho+1-\frac34(1+\rho)^{4/3}$.
 For $c\ge\frac12$, the identity $(1-\rho)^{4/3}=16(1-c)^4$ instead leads to $\nu=1-\frac34(1-\rho)^{4/3}$.
@@ -438,9 +491,9 @@ For $c\ge\frac12$, the identity $(1-\rho)^{4/3}=16(1-c)^4$ instead leads to $\nu
 
 \begin{proof}[Proof of Theorem~\ref{thm:rho-nu}]
 Fix $C\in\CC$ with $\rho(C)=r\in[-1,1]$, and take the unique $c\in[0,1]$ with $\rho(D_c)=r$ from Lemma~\ref{lem:rho-nu-values}.
-Consider $G\coloneqq(X+c-1)^2$.
+Consider \rev{$Y\coloneqq(X+c-1)^2$}.
 This random variable is bounded, and its distribution function $F$ is continuous, since each level set of $x\mapsto(x+c-1)^2$ contains at most two points.
-Equation \eqref{eq:Zc-def} also gives $F(G)=\zeta_c(X)$.
+Equation \eqref{eq:Zc-def} also gives \rev{$F(Y)=\zeta_c(X)$}.
 Lemma~\ref{lem:rearrangement}, applied to the coupling of $C$, therefore yields
 \[
   \E\bigl[(X+c-1)^2Z\bigr]\le\E\bigl[(X+c-1)^2\zeta_c(X)\bigr]=\E_{\gamma_{\zeta_c}}\bigl[(X+c-1)^2Z\bigr],
@@ -458,22 +511,69 @@ It remains to fill the fibre: every mixture $(1-t)D_c+t\widehat{D_c}$ with $t\in
 \begin{corollary}[Sharp deviation between $\nu$ and $\rho$]
 \label{cor:nu-rho}
 Every $C\in\CC$ satisfies $|\nu(C)-\rho(C)|\le\frac14$.
-The maximum $\nu-\rho=\frac14$ is attained only by $D_{1/2}$, which has $\rho=0$ and is supported on the graph of the tent map $u\mapsto\min\{2u,2-2u\}$.
-The minimum $\nu-\rho=-\frac14$ is attained only by its survival copula, which is supported on the graph of $u\mapsto|2u-1|$.
+The maximum $\nu-\rho=\frac14$ is attained only by $D_{1/2}$, which has $\rho=0$.
+The minimum $\nu-\rho=-\frac14$ is attained only by its survival copula.
 \end{corollary}
+
+\rev{The copula $D_{1/2}$ is supported on the graph of the tent map $u\mapsto\min\{2u,2-2u\}$, and its survival copula on the graph of $u\mapsto|2u-1|$.}
 
 \begin{proof}
 On $[-1,0]$, \eqref{eq:Phi-def} gives $\Phi(r)-r=r+1-\frac34(1+r)^{4/3}$, and its derivative $1-(1+r)^{1/3}$ is positive for $r<0$.
 On $[0,1]$, $\Phi(r)-r=1-r-\frac34(1-r)^{4/3}$, and its derivative $(1-r)^{1/3}-1$ is negative for $r>0$.
-Consequently $\Phi(r)-r\le\Phi(0)=\frac14$ for every $r\in[-1,1]$, with equality only at $r=0$.
-By Lemma~\ref{lem:rho-nu-values}, $\rho(D_{1/2})=0$, so by Theorem~\ref{thm:rho-nu}, no copula other than $D_{1/2}$ attains the maximum.
-By \eqref{eq:Zc-def}, $\zeta_{1/2}(x)=|2x-1|$ for every $x\in[0,1]$, so $D_{1/2}$ is supported on the graph of the tent map.
-For the minimum, the map $C\mapsto\widehat C$ sends $\nu-\rho$ to $\rho-\nu$ by \eqref{eq:survival-transform}, so only $\widehat{D_{1/2}}$ attains it, and $\widehat{D_{1/2}}$ is supported on the graph of $u\mapsto|2u-1|$.
+Consequently $\Phi(r)-r\le\Phi(0)=\frac14$, with equality only at $r=0$.
+Lemma~\ref{lem:rho-nu-values} matches $r=0$ with $c=\frac12$, so by Theorem~\ref{thm:rho-nu}, no copula other than $D_{1/2}$ attains the maximum.
+Its coupling $\gamma_{\zeta_{1/2}}$ sits on the graph of $\zeta_{1/2}(x)=|2x-1|$ from \rev{\eqref{eq:Zc-cases}}, which becomes the graph of the tent map in the coordinates $(u,v)=(1-x,1-z)$\rev{, because $D_{1/2}$ is the copula of $(1-X,1-\zeta_{1/2}(X))$}.
+For the minimum, \eqref{eq:survival-transform} sends $\nu-\rho$ to $\rho-\nu$, so only $\widehat{D_{1/2}}$ attains it\rev{.
+As noted before Figure~\ref{fig:rho-extremizers}, this survival copula is the copula of the pair $(X,\zeta_{1/2}(X))$ itself, and it is therefore} supported on the graph of $u\mapsto|2u-1|$.
 \end{proof}
 
 The region carries two symmetries worth recording.
-First, the map $C\mapsto C^\perp$ sends $(\rho,\nu)$ to $(-\rho,-\nu)$ by \eqref{eq:reflection-transform}, so the region is symmetric about the origin, and the identity $2r-\Phi(r)=-\Phi(-r)$ encodes this symmetry.
+First, the map \rev{$C\mapsto\rtwo{C}$} sends $(\rho,\nu)$ to $(-\rho,-\nu)$ by \eqref{eq:reflection-transform}, so the region is symmetric about the origin, and the identity $2r-\Phi(r)=-\Phi(-r)$ encodes this symmetry.
 Second, by \eqref{eq:survival-transform}, survival leaves $\rho$ unchanged while sending $\nu$ to $2\rho-\nu$, which makes each fibre symmetric about the diagonal.
+
+\begin{remark}[\rev{Comparison with extreme-value copulas}]
+\label{rem:evc}
+\revon
+An extreme-value copula has the form $C(u,v)=(uv)^{A(t)}$ with $t=\log v/\log(uv)$, where the Pickands dependence function $A:[0,1]\to[\frac12,1]$ is convex and satisfies $\max\{t,1-t\}\le A(t)\le1$.
+Within this class, Tschimpke \cite{tschimpke2025exact} proved that
+\begin{equation}
+  \label{eq:evc-bounds}
+  \frac{2\rho(C)\{1+\rho(C)\}}{3+\rho(C)}
+  \le\nu(C)\le
+  \frac{2\rho(C)\{5-\rho(C)\}}{9-\rho(C)},
+\end{equation}
+and that both bounds are sharp.
+They are attained by extreme-value copulas whose Pickands dependence function is piecewise linear with a single node.
+Comparing \eqref{eq:evc-bounds} with Theorem~\ref{thm:rho-nu} shows what changes when the class is extended to all bivariate copulas.
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+\item
+\emph{Range.}
+Since $A\le1$, extreme-value copulas satisfy $C\ge\Pi$, so their region is confined to $\rho\in[0,1]$, and $\rho(C)=0$ forces $C=\Pi$ and hence $\nu(C)=0$.
+Over all copulas, $\rho$ ranges over $[-1,1]$, the region is symmetric about the origin, and $\rho=0$ is precisely the value at which $\nu$ is least determined, with fibre $[-\frac14,\frac14]$.
+\item
+\emph{Size.}
+Maximizing the distance of the two bounds in \eqref{eq:evc-bounds} from the diagonal gives
+\[
+  -(7-4\sqrt3)\le\nu(C)-\rho(C)\le17-12\sqrt2
+\]
+for extreme-value copulas, that is, approximately $-0.072\le\nu-\rho\le0.029$, with the extremes at $\rho=2\sqrt3-3$ and $\rho=9-6\sqrt2$.
+Over all copulas, the deviation reaches $\frac14$ in both directions by Corollary~\ref{cor:nu-rho}, more than three times as much, and it does so at $\rho=0$.
+Unlike the general region, the extreme-value region is not symmetric about the diagonal.
+\item
+\emph{Extremal copulas.}
+The two extremal extreme-value copulas at a given $\rho$ have Pickands dependence functions that are mirror images of one another under $t\mapsto1-t$, which means that the copulas are transposes of one another.
+Within the extreme-value class, the extreme values of $\nu$ at fixed $\rho$ are thus produced by non-exchangeability alone.
+Over all copulas, the extremizers $D_c$ and $\widehat{D_c}$ are singular, and they are survival copulas of one another.
+Their supports have a peak at $u=c$: under $D_c$, the second variable increases with the first along the leading ranks $u<c$ and decreases along the trailing ranks $u>c$.
+\item
+\emph{Interpretation.}
+For $D_{1/2}$, the leading half of the ranks is perfectly concordant and the trailing half perfectly discordant.
+Spearman's rho weights both halves equally and returns $0$, whereas Blest's coefficient gives the leading half more weight and returns $\frac14$.
+The weight on the leading ranks therefore changes the coefficient substantially only if the direction of the dependence differs between the leading and the trailing ranks.
+In a positively dependent class such as the extreme-value copulas this cannot happen, and the two coefficients nearly agree.
+The general region shows that this agreement is a property of the model class and not of the two coefficients.
+\end{enumerate}
+\end{remark}
 
 \section{\texorpdfstring{The exact $(\eta,\nu)$-region}{The exact (eta,nu)-region}}
 \label{sec:eta-nu}
@@ -481,6 +581,55 @@ Second, by \eqref{eq:survival-transform}, survival leaves $\rho$ unchanged while
 We now turn to question~\ref{q:transpose}, which concerns the directional information that symmetrization discards.
 At a fixed value of $\eta$, the length of the fibre equals the largest possible asymmetry $|\nu(C)-\nu(C^\top)|$, and two extremal families are needed to attain it: for $\eta\in[-\frac34,1]$, the upper extremizer is supported on a graph over the first coordinate, whereas for $\eta\in(-1,-\frac34)$ its conditional law given the first coordinate carries two atoms on part of the range.
 Section~\ref{sec:eta-families} constructs both families and computes their coefficients, Section~\ref{sec:eta-dual} certifies their optimality and uniqueness through explicit transport potentials, and Section~\ref{sec:eta-proof} derives the region, the sharp asymmetry bound, and the exact region of the pair $(\nu(C),\nu(C^\top))$.
+
+\moved{Definition of $\Upsilon$, theorem and the two following paragraphs moved here from Section~1 (Referee~2)}%
+\rev{The boundary of the region is described by the function} $\Upsilon:[-1,1]\to[0,\frac{27}{128}]$ \rev{given} by $\Upsilon(-1)\coloneqq0$,
+\begin{equation}
+  \label{eq:Upsilon-def}
+  \Upsilon(e)\coloneqq(1+e)-2^{-1/3}(1+e)^{4/3},
+  \qquad e\in\bigl[-\tfrac34,1\bigr],
+\end{equation}
+and, on $(-1,-\frac34)$, parametrically by
+\begin{equation}
+  \label{eq:Upsilon-param}
+  \begin{gathered}
+  \Upsilon(e_b)\coloneqq\frac{b^3(6b^2-15b+8)}{8(1-b)^2},
+  \qquad b\in\bigl(0,\tfrac12\bigr),\\[0.5ex]
+  \text{where}\qquad
+  e_b\coloneqq-1+\frac{b^3(2b^2-9b+8)}{8(1-b)^2},
+  \rev{\qquad b\in\bigl(0,\tfrac12\bigr]}.
+  \end{gathered}
+\end{equation}
+The parametrization is well defined: $b\mapsto e_b$ increases bijectively from $(0,\frac12)$ onto $(-1,-\frac34)$ by Lemma~\ref{lem:eta-nu-values}, and at $e=-\frac34$ both formulas give the value $\frac18$, so $\Upsilon$ is continuous there.
+
+\begin{theorem}[Exact $(\eta,\nu)$-region]
+\label{thm:eta-nu}
+It holds that
+\[
+  \bigl\{(\eta(C),\nu(C)):C\in\CC\bigr\}
+  =\bigl\{(e,n):\ -1\le e\le1,\ |n-e|\le\Upsilon(e)\bigr\}.
+\]
+For every $e\in[-1,1]$, exactly one copula $C$ with $\eta(C)=e$ satisfies $\nu(C)=e+\Upsilon(e)$, and its transpose is the only copula with $\eta=e$ and $\nu=e-\Upsilon(e)$.
+\end{theorem}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.45\textwidth]{images/eta_nu_region.png}
+  \caption{\rev{The exact $(\eta,\nu)$-region of Theorem~\ref{thm:eta-nu}, with the diagonal dotted.
+  Each boundary curve is labelled by the function that describes it, and Figure~\ref{fig:eta-extremizers} shows the copulas attaining it.
+  The black segment joins the points attained by $A_{3/4}$ and $A_{3/4}^\top$, which realize the largest deviations from the diagonal, $|\nu-\eta|=\frac{27}{128}$, and the open circles mark the change of regime at $\eta=-\frac34$.}}
+  \label{fig:eta-region}
+\end{figure}
+
+\rev{The region is shown in Figure~\ref{fig:eta-region}, and the proof of Theorem~\ref{thm:eta-nu} is given in Section~\ref{sec:eta-proof}.}
+Theorem~\ref{thm:eta-nu} is stated in the coordinates $(\eta,\nu)$ because transposition reflects every fibre about the diagonal there.
+Translated to Blest's coefficient and its transpose, it reads
+\[
+  \bigl\{(\nu(C),\nu(C^\top)):C\in\CC\bigr\}
+  =\bigl\{(n,m)\in[-1,1]^2:\ |n-m|\le2\Upsilon\bigl(\tfrac{n+m}{2}\bigr)\bigr\},
+\]
+see Corollary~\ref{cor:nu-transpose} and Figure~\ref{fig:nu-transpose}.
+Again, at each fixed value of $\nu(C)$, unique copulas attain the largest and the smallest value of $\nu(C^\top)$, and part of the boundary takes a closed form: $\nu(C)=n\ge-\frac78$ implies $\nu(C^\top)\le4(\frac{1+n}{2})^{3/4}-n-2$, with equality for exactly one copula.
 
 By \eqref{eq:eta-def}, transposition sends $(\eta,\nu)$ to $(\eta,2\eta-\nu)$, so every fibre of the $(\eta,\nu)$-region is symmetric about the diagonal, and the quantity $\nu(C)-\eta(C)=\{\nu(C)-\nu(C^\top)\}/2$ measures the asymmetry of Blest's coefficient at $C$.
 To describe the supporting lines of the region, fix $\kappa>0$ and define
@@ -505,8 +654,7 @@ Their contact sets pin down the optimizers uniquely, even in the regime where th
 \subsection{Extremal families}
 \label{sec:eta-families}
 
-The boundary is attained by two copula families.
-For $w\in[0,1]$, let $A_w$ be the copula associated with $\gamma_{T_w}$, where $T_w:[0,1]\to[0,1]$ is given by
+The boundary is attained by two copula families, the first of which is indexed by $w\in[0,1]$: let $A_w$ be the copula associated with $\gamma_{T_w}$, where
 \begin{equation}
   \label{eq:Tw-def}
   T_w(x)\coloneqq
@@ -518,8 +666,7 @@ For $w\in[0,1]$, let $A_w$ be the copula associated with $\gamma_{T_w}$, where $
 Under $\gamma_{T_w}$, the leading fraction $w$ of the first variable moves comonotonically with the trailing fraction of the second, and the first variable's remaining bottom ranks are countermonotone with the second variable's top ranks.
 At the endpoints, $A_0=W$ and $A_1=M$.
 
-The second family is driven by a parameter $b\in(0,\frac12]$.
-For $b\in(0,\frac12]$, set $z_b\coloneqq\frac{b}{2(1-b)}\in(0,\frac12]$ and let $B_b$ be the copula associated with $\gamma^{R_b}$, where $R_b:[0,1]\to[0,1]$ is given by
+The second family is driven by a parameter \rev{$b\in(0,\frac12)$: set $z_b\coloneqq\frac{b}{2(1-b)}\in(0,b)$} and let $B_b$ be the copula associated with $\gamma^{R_b}$, where
 \begin{equation*}
     R_b(z)\coloneqq
   \begin{cases}
@@ -531,21 +678,26 @@ For $b\in(0,\frac12]$, set $z_b\coloneqq\frac{b}{2(1-b)}\in(0,\frac12]$ and let 
 The first branch climbs from $1-b$ to $1$, the second descends from $1$ back to $1-b$, and the final branch covers $[0,1-b)$.
 Over $(1-b,1]$, the densities contributed by the first two branches, $\frac{1}{2(1-b)}$ and $\frac{1-2b}{2(1-b)}$, sum to one, so $R_b$ preserves Lebesgue measure.
 Under $\gamma^{R_b}$, the bottom fraction $1-b$ of the first variable is countermonotone with the top fraction of the second.
-For $b\in(0,\frac12]$, set
+Given a rank $X=x\in(1-b,1]$ in the leading fraction $b$ of the first variable, the conditional law of $Z$ carries two atoms:
 \begin{equation}
   \label{eq:Ba-branches}
-  z_-(x)\coloneqq\frac{x+b-1}{2(1-b)},\qquad
-  z_+(x)\coloneqq\frac{1-b-(1-2b)x}{2(1-b)}.
+  \begin{aligned}
+  z_-(x)&\coloneqq\frac{x+b-1}{2(1-b)},
+  &\quad\text{with probability }&\frac{1}{2(1-b)},\\[0.4ex]
+  z_+(x)&\coloneqq\frac{1-b-(1-2b)x}{2(1-b)},
+  &\quad\text{with probability }&\frac{1-2b}{2(1-b)}.
+  \end{aligned}
 \end{equation}
-Given a rank $X=x\in(1-b,1]$ in the leading fraction $b$ of the first variable, the conditional law of $Z$ carries the two atoms $z_-(x)$ and $z_+(x)$, with probabilities $\frac{1}{2(1-b)}$ and $\frac{1-2b}{2(1-b)}$.
 The two atoms are exactly the inverses of the first two pieces of $R_b$.
-At $b=\frac12$, the second branch carries no mass and $B_{1/2}=A_{1/2}$.
+\rev{As $b\uparrow\frac12$, the point $z_b$ tends to $b$, the second branch of $R_b$ shrinks to a point and carries no mass in the limit, and $R_b$ converges to the map that equals $z+\frac12$ on $[0,\frac12]$ and $1-z$ on $(\frac12,1]$.
+The coupling $\gamma^R$ of this limit map $R$ is $\gamma_{T_{1/2}}$, and we therefore define $B_{1/2}\coloneqq A_{1/2}$.
+In this way the three-branch formula for $R_b$ is only used for $b<\frac12$, where the denominator $1-2b$ is positive.}
 In both families, the parameter is thus the leading fraction of the first variable that escapes the countermonotone pairing, and $\eta$ increases with it by Lemma~\ref{lem:eta-nu-values} below.
 Figure~\ref{fig:eta-extremizers} displays the two regimes, the endpoint they share, and the transposed copulas on the lower boundary.
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.8\textwidth]{images/eta_nu_extremizers.pdf}
+  \includegraphics[width=0.8\textwidth]{images/eta_nu_extremizers.png}
   \caption{Supports of the extremizers of the $(\eta,\nu)$-region in the original coordinates $(u,v)$.
   The top row shows the upper extremizers $B_{1/4}$, $A_{1/2}=B_{1/2}$, and $A_{7/8}$, and the bottom row shows their transposes, which attain the lower boundary at the same value of $\eta$.
   Each panel states the values of $\eta$ and $\nu$.
@@ -573,7 +725,7 @@ For $w\in[\frac12,1]$, the first ranges over $[-\frac34,1]$, and for $b\in(0,\fr
 
 \begin{proof}
 Direct integration over the linear pieces of \eqref{eq:Tw-def}, combined with \eqref{eq:coupling-moments}, gives \eqref{eq:Aw-values}.
-For \eqref{eq:Ba-values}, weight the two branches as in \eqref{eq:Ba-branches}.
+For \eqref{eq:Ba-values} \rev{with $b<\frac12$}, weight the two branches as in \eqref{eq:Ba-branches}.
 One of the required integrals, for instance, reads
 \[
   \E[X^2Z]=\int_0^{1-b}x^2(1-x)\de x+\int_{1-b}^1x^2\,\frac{z_-(x)+(1-2b)\,z_+(x)}{2(1-b)}\de x.
@@ -582,6 +734,7 @@ That $\eta(A_w)$ increases in $w$ is plain from its formula, and differentiating
 \[
   \partial_b\eta(B_b)=\frac{b^2(2-b)(3b^2-8b+6)}{4(1-b)^3}>0.
 \]
+\rev{At $b=\frac12$, the two formulas in \eqref{eq:Ba-values} give $-\frac34$ and $-\frac58$, which are the values of $A_{1/2}=B_{1/2}$ in \eqref{eq:Aw-values}, so \eqref{eq:Ba-values} holds there as well and both coefficients are continuous in $b$ on $(0,\frac12]$.}
 In addition, $\eta(B_{1/2})=-\frac34$, and $\eta(B_b)\to-1$ as $b\to0$.
 \end{proof}
 
@@ -594,12 +747,9 @@ The potentials thus certify that such a coupling is optimal, and if the contact 
 
 \begin{lemma}[Dual certificates]
 \label{lem:dual-certificate}
-Let $c:[0,1]^2\to\R$ and $\varphi,\psi:[0,1]\to\R$ be continuous functions such that
-\[
-  \Delta(x,z)\coloneqq\varphi(x)+\psi(z)-c(x,z)\ge0
-  \qquad\text{for all }(x,z)\in[0,1]^2,
-\]
-and let $K\coloneqq\{(x,z)\in[0,1]^2:\Delta(x,z)=0\}$ be their contact set.
+\rev{Let $c:[0,1]^2\to\R$ be a continuous function, and let $\varphi,\psi:[0,1]\to\R$ be continuous functions.}
+\rev{For $x,z\in[0,1]$, set $\Delta(x,z)\coloneqq\varphi(x)+\psi(z)-c(x,z)$.}
+\rev{Suppose that $\Delta(x,z)\ge0$ for all $x,z\in[0,1]$, and let $K\coloneqq\{(x,z)\in[0,1]^2:\Delta(x,z)=0\}$ be their contact set.}
 \begin{enumerate}[label=(\alph*),leftmargin=2em]
 \item
 Every $\gamma\in\Gam$ satisfies
@@ -609,9 +759,9 @@ Every $\gamma\in\Gam$ satisfies
 with equality if and only if $\gamma(K)=1$.
 In particular, if some $\gamma^*\in\Gam$ satisfies $\gamma^*(K)=1$, then the maximizers of $\gamma\mapsto\E_\gamma[c(X,Z)]$ over $\Gam$ are exactly the couplings concentrated on $K$.
 \item
-Suppose that $K\subseteq\{(x,T(x)):x\in[0,1]\}\cup(N_1\times[0,1])\cup([0,1]\times N_2)$ for a Borel map $T:[0,1]\to[0,1]$ and finite sets $N_1,N_2\subseteq[0,1]$.
-Then every $\gamma\in\Gam$ with $\gamma(K)=1$ is the law $\gamma_T$ of $(X,T(X))$, and in particular $T$ preserves Lebesgue measure.
-The same holds with the roles of the two coordinates exchanged and with $\gamma^T$ in place of $\gamma_T$.
+\rev{Let $T:[0,1]\to[0,1]$ be a Borel measurable map, and let $N_1$ and $N_2$ be finite subsets of $[0,1]$.}
+\rev{If $K\subseteq\{(x,z)\in[0,1]^2:z=T(x)\}\cup(N_1\times[0,1])\cup([0,1]\times N_2)$, then every $\gamma\in\Gam$ with $\gamma(K)=1$ satisfies $\gamma=\gamma_T$, and $T$ is Lebesgue measure preserving.}
+\rev{With the roles of the two coordinates exchanged, if $K\subseteq\{(x,z)\in[0,1]^2:x=T(z)\}\cup(N_1\times[0,1])\cup([0,1]\times N_2)$, then every $\gamma\in\Gam$ with $\gamma(K)=1$ satisfies $\gamma=\gamma^T$, and $T$ is Lebesgue measure preserving.}
 \end{enumerate}
 \end{lemma}
 
@@ -638,7 +788,7 @@ For $w\in[\frac12,1)$, set $\kappa_w\coloneqq\frac{3-2w}{2w}$, and define contin
   \end{gathered}
 \end{equation}
 These definitions align the derivatives of $\varphi_w$ and $\psi_w$ with the corresponding partial derivatives of $d_{\kappa_w}$ along both branches of $\gamma_{T_w}$.
-For $w\in[\frac12,1)$, the support of $\gamma_{T_w}$ is
+The support of $\gamma_{T_w}$ is
 \[
   S_w\coloneqq\{(x,1-x):0\le x\le1-w\}
        \cup\{(x,x+w-1):1-w\le x\le1\}.
@@ -665,10 +815,10 @@ Nonnegativity away from that set is proved rectangle by rectangle, after dividin
 Each of the following factorizations is an elementary polynomial identity, and every step uses $w\ge\frac12$.
 The first rectangle is $[1-w,1]\times[0,w]$, where
 \[
-  \begin{aligned}
-  \Delta(x,z)&=\frac{(x+w-1-z)^2\,\bigl\{1-w+(2w-1)x-2(1-w)z\bigr\}}{2w},\\
-  1-w+(2w-1)x-2(1-w)z&\ge2(1-w)(w-z)\ge0.
-  \end{aligned}
+  \begin{gathered}
+  \Delta(x,z)=\frac{(x+w-1-z)^2\,\bigl\{1-w+(2w-1)x-2(1-w)z\bigr\}}{2w},\\
+  1-w+(2w-1)x-2(1-w)z\ge2(1-w)(w-z)\ge0.
+  \end{gathered}
 \]
 For $w>\frac12$, $\Delta$ vanishes on this rectangle exactly on the line $z=x+w-1$ and at the corner $(1-w,w)$.
 For $w=\frac12$, the second factor also vanishes along $z=\frac12$, and this produces the additional horizontal segment.
@@ -680,7 +830,7 @@ Next comes $[0,1-w]\times[w,1]$, where
   F(x,z)&\coloneqq(6-2w)z-(3+2w)x+3-4w.
   \end{aligned}
 \]
-The function $F$ decreases in $x$ and increases in $z$, so $F\ge F(1-w,w)=3w>0$.
+The function $F$ decreases in $x$ and increases in $z$, so \rev{$F(x,z)\ge F(1-w,w)=3w>0$}.
 Equality thus occurs along $z=1-x$ and nowhere else.
 
 The third rectangle is $[0,1-w]\times[0,w]$, on which
@@ -714,8 +864,7 @@ The claimed equality sets follow.
 
 For the second regime, fix $b\in(0,\frac12)$ and put $\kappa_b\coloneqq\frac{2(1-b)}{b}$.
 No confusion with $\kappa_w$, $\varphi_w$, and $\psi_w$ can arise from this notation or from $\varphi_b$ and $\psi_b$ below, because $b<\frac12\le w$.
-Recall $z_b=\frac{b}{2(1-b)}$ and the branches $z_\mp$ from \eqref{eq:Ba-branches}, whose inverses are the first two pieces of $R_b$, on $[0,z_b]$ and on $[z_b,b]$.
-Set $R_b^-(z)\coloneqq2(1-b)z+1-b$ and $R_b^+(z)\coloneqq\frac{(1-b)(1-2z)}{1-2b}$.
+Recall $z_b=\frac{b}{2(1-b)}$ and the branches $z_\mp$ from \eqref{eq:Ba-branches}, whose inverses are the first two pieces of $R_b$: $R_b^-(z)\coloneqq2(1-b)z+1-b$ on $[0,z_b]$ and $R_b^+(z)\coloneqq\frac{(1-b)(1-2z)}{1-2b}$ on $[z_b,b]$.
 Let $\varphi_b,\psi_b:[0,1]\to\R$ be continuous, normalized by $\varphi_b(1-b)=0$ and $\psi_b(0)=0$, with derivatives
 \begin{equation}
   \label{eq:potential-B}
@@ -877,8 +1026,7 @@ Every copula $C\in\CC$ obeys
   \qquad\text{equivalently}\qquad
   \bigl|\nu(C)-\nu(C^\top)\bigr|\le\frac{27}{64}.
 \]
-Both constants are sharp.
-The maximum $\frac{27}{128}$ of $\nu-\eta$ is attained only by $A_{3/4}$, at which $(\eta,\nu)=(-\frac{5}{32},\frac{7}{128})$, and the minimum $-\frac{27}{128}$ only by $A_{3/4}^\top$.
+Both constants are sharp: the maximum $\frac{27}{128}$ of $\nu-\eta$ is attained only by $A_{3/4}$, at which $(\eta,\nu)=(-\frac{5}{32},\frac{7}{128})$, and the minimum $-\frac{27}{128}$ only by $A_{3/4}^\top$.
 \end{corollary}
 
 \begin{proof}
@@ -896,6 +1044,19 @@ On that part, consequently, $\Upsilon<\Upsilon(-\frac34)=\frac18<\frac{27}{128}$
 The uniqueness assertion in Theorem~\ref{thm:eta-nu} and \eqref{eq:Aw-values} now deliver the equality cases.
 The identity $\nu(C)-\eta(C)=\{\nu(C)-\nu(C^\top)\}/2$, a consequence of \eqref{eq:eta-def}, turns all of this into the equivalent asymmetry bound.
 \end{proof}
+
+\begin{remark}[\rev{The constant $\frac{27}{64}$ from a single supporting line}]
+\label{rem:single-line}
+\revon
+The sharp constant of Corollary~\ref{cor:asymmetry} can be obtained without the complete region.
+For $\kappa=1$, identity \eqref{eq:eta-nu-support} reads $\nu(C)-\nu(C^\top)=12\,\E[d_1(X,Z)]$, so the largest asymmetry is the value of the single transport problem with cost $d_1$.
+Since $\kappa_w=1$ exactly for $w=\frac34$, Proposition~\ref{prop:dual-A} with $w=\frac34$ and Lemma~\ref{lem:dual-certificate} solve this problem: $A_{3/4}$ is its unique maximizer, and Lemma~\ref{lem:eta-nu-values} evaluates the maximum as
+\[
+  \nu(A_{3/4})-\nu(A_{3/4}^\top)=2\bigl\{\nu(A_{3/4})-\eta(A_{3/4})\bigr\}=4\bigl(1-\tfrac34\bigr)\bigl(\tfrac34\bigr)^3=\frac{27}{64}.
+\]
+Theorem~\ref{thm:eta-nu} is therefore not a prerequisite for the global bound.
+Its contribution lies elsewhere: by treating the supporting lines of all slopes $\kappa$, in both regimes, it establishes which values of $\nu$ are compatible with each prescribed value of $\eta$, and it identifies the unique extremal copula at every point of the boundary.
+\end{remark}
 
 How Blest's coefficient reacts when the two variables are interchanged is visible most directly in the coordinates $(\nu(C),\nu(C^\top))$, where the boundary of the region, shown in Figure~\ref{fig:nu-transpose}, becomes the graph of the following function together with its inverse.
 Define $\Lambda:[-1,1]\to[-1,1]$ by $\Lambda(-1)\coloneqq-1$,
@@ -926,16 +1087,18 @@ It holds that
   &=\bigl\{(n,m)\in[-1,1]^2:\ \Lambda^{-1}(n)\le m\le\Lambda(n)\bigr\}.
 \end{align*}
 For every $n\in[-1,1]$, the maximum $\Lambda(n)$ and the minimum $\Lambda^{-1}(n)$ of $\nu(C^\top)$ over all copulas $C$ with $\nu(C)=n$ are each attained by exactly one copula.
-For $n=-1$, this copula is $W$.
-For $n\in(-1,1]$, the maximizer is the transpose of an upper extremizer of Theorem~\ref{thm:eta-nu}, namely $A_w^\top$ with $w=(\frac{1+n}{2})^{1/4}$ if $n\ge-\frac78$ and $B_b^\top$ with $n_b=n$ if $n<-\frac78$, whereas the minimizer is an upper extremizer $A_w$ or $B_b$ itself.
+For $n=-1$, this copula is $W$\rev{, that is, $\nu(W)=-1$ and $\nu(W^\top)=\Lambda(-1)$}.
+For $n\in(-1,1]$, the maximizer is the transpose of an upper extremizer of Theorem~\ref{thm:eta-nu}, namely $A_w^\top$ with $w=(\frac{1+n}{2})^{1/4}$ if $n\ge-\frac78$ and $B_b^\top$ with $n_b=n$ if $n<-\frac78$, whereas the minimizer is an upper extremizer $A_w$ or $B_b$ itself\rev{, that is, for every $w\in[\frac12,1]$, $\nu(A_w^\top)=2w^4-1$ and $\nu(A_w)=\Lambda(2w^4-1)$}.
+\rev{Moreover, for every $b\in(0,\frac12)$, $\nu(B_b^\top)=n_b$ and $\nu(B_b)=\Lambda(n_b)$.}
 \end{corollary}
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.85\textwidth]{images/nu_transpose_region.pdf}
-  \caption{Keeping $\nu$ and replacing $\eta$ by $\nu^\top=2\eta-\nu$ carries the $(\eta,\nu)$-region of Theorem~\ref{thm:eta-nu} (left) onto the region of all pairs $(\nu^\top,\nu)=(\nu(C^\top),\nu(C))$ (right), which is symmetric about the dotted diagonal and hence coincides with the region of Corollary~\ref{cor:nu-transpose}.
-  Each point moves horizontally, so the upper extremizers $A_w$ and $B_b$ stay on the upper boundary, which becomes the graph of $\Lambda$, and their transposes stay on the lower one, the graph of $\Lambda^{-1}$.
-  The black segments join $A_{3/4}$ and $A_{3/4}^\top$, which realize the largest deviations $|\nu-\eta|=\frac{27}{128}$ and $|\nu-\nu^\top|=\frac{27}{64}$, and the open circles mark the change of regime at $\eta=-\frac34$ and its image.}
+  \includegraphics[width=0.45\textwidth]{images/nu_transpose_region.png}
+  \caption{\rev{The region of all pairs $(\nu^\top,\nu)=(\nu(C^\top),\nu(C))$.
+  It is the image of the $(\eta,\nu)$-region in Figure~\ref{fig:eta-region} under the map that keeps $\nu$ and replaces $\eta$ by $\nu^\top=2\eta-\nu$, it is symmetric about the dotted diagonal, and it hence coincides with the region of Corollary~\ref{cor:nu-transpose}.
+  Under this map each point moves horizontally,} so the upper extremizers $A_w$ and $B_b$ stay on the upper boundary, which becomes the graph of $\Lambda$, and their transposes stay on the lower one, the graph of $\Lambda^{-1}$.
+  \rev{The black segment joins $A_{3/4}$ and $A_{3/4}^\top$, which realize the largest deviation $|\nu-\nu^\top|=\frac{27}{64}$, and the open circles mark the image of the change of regime at $\eta=-\frac34$.}}
   \label{fig:nu-transpose}
 \end{figure}
 
@@ -977,25 +1140,131 @@ Uniqueness of the copulas attaining the points of $K_+$ and $K_-$ comes from The
 \begin{enumerate}[label=(\alph*),leftmargin=2em]
 \item
 For $w\in(0,\frac12)$, the identity $\nu(A_w)-\eta(A_w)=2(1-w)w^3$ still holds, yet the uniqueness statement in Theorem~\ref{thm:eta-nu} rules these copulas out as extremizers: for $\eta\in(-1,-\frac34)$, the boundary belongs to $B_b$ instead.
-For this copula, the conditional law of $Z$ given a leading rank $X=x\in(1-b,1]$ consists of the two atoms in \eqref{eq:Ba-branches}.
+\rev{The reason why the graph family $A_w$ ceases to be optimal exactly at $w=\frac12$, that is, at $\eta=-\frac34$, is the sign of the mixed derivative $\partial_x\partial_zd_\kappa(x,z)=2(x-\kappa z)$, which is positive below the ray $x=\kappa z$ and negative above it.
+The support of a maximizer of $\gamma\mapsto\E_\gamma[d_\kappa(X,Z)]$ is cyclically monotone, see \cite[Thm.~5.10]{villani2009optimal}.
+In particular, if it contains two points $(x_1,z_1)$ and $(x_2,z_2)$ with $x_1<x_2$ and $z_1<z_2$, then exchanging their partners must not increase the expected value, so
+\begin{align*}
+  0&\le d_\kappa(x_1,z_1)+d_\kappa(x_2,z_2)-d_\kappa(x_1,z_2)-d_\kappa(x_2,z_1)\\
+  &=\int_{x_1}^{x_2}\!\int_{z_1}^{z_2}2(x-\kappa z)\de z\de x.
+\end{align*}
+An increasing piece of the support therefore cannot run above the ray, where the integrand is negative, and by the same argument a decreasing piece cannot run below it.
+
+Now consider $A_w$ for some $w\in(0,1)$.
+The region is convex, so if $A_w$ is extremal, a supporting line of the region passes through its point $(\eta(A_w),\nu(A_w))$.
+This line is tangent to the curve $w'\mapsto(\eta(A_{w'}),\nu(A_{w'}))$, which lies in the region, so its slope is $2-\frac43w$ by \eqref{eq:Aw-values}.
+In view of \eqref{eq:eta-nu-support}, it is the supporting line that belongs to $\kappa=\kappa_w=\frac{3-2w}{2w}$, and $A_w$ maximizes $\E_\gamma[d_{\kappa_w}(X,Z)]$.
+The countermonotone branch of $A_w$ lies above the ray $x=\kappa_wz$ for every $w$, as it should.
+The comonotone branch $z=x+w-1$ ends at the point $(1,w)$, which lies below the ray if and only if $\kappa_ww\le1$, that is, if and only if $w\ge\frac12$.
+At $w=\frac12$, where $\kappa_w=2$, the endpoint $(1,\frac12)$ lies on the ray, and this is the reason for the additional contact segment in Proposition~\ref{prop:dual-A}.
+For $w<\frac12$, the upper end of the comonotone branch runs above the ray, the exchange condition fails there, and $A_w$ is not optimal.
+
+The family $B_b$ repairs exactly this defect.
+Its increasing branch $z_-$ in \eqref{eq:Ba-branches} starts at $(1-b,0)$, like the comonotone branch of $A_w$, but it rises with the smaller slope $\frac{1}{2(1-b)}$, stays below the ray $x=\kappa_bz$, and meets it at the right edge of the square, at the point $(1,z_b)$ with $\kappa_bz_b=1$.
+The ranks $z\in(z_b,b]$ of the second variable that are left over are placed on the decreasing branch $z_+$, which runs above the ray, as the exchange condition requires.
+Both branches project onto the same interval $(1-b,1]$ of leading ranks of the first variable.
+Each such rank $x$ is thus matched with the two values $z_-(x)<x/\kappa_b<z_+(x)$, and the conditional law of $Z$ given $X=x$ consists of the two atoms in \eqref{eq:Ba-branches}.}
 Their branches are fixed by the equality set of Proposition~\ref{prop:dual-B}, their probabilities by the uniform marginals.
+\rev{As $b\uparrow\frac12$, the decreasing branch shrinks to the point $(1,\frac12)$, so the randomized regime grows continuously out of the corner at which the graph regime breaks down.}
 
 The first-order condition links the two branches: wherever the first potential is differentiable, a contact point satisfies $\partial_xd_\kappa(x,z)=\varphi'(x)$.
-This equation is quadratic in $z$, so it has at most two solutions, and they sum to $2x/\kappa$, as in \eqref{eq:branch-sum}.
+This equation is quadratic in $z$, so it has at most two solutions, and they sum to $2x/\kappa$, as in \eqref{eq:branch-sum}\rev{, which places the two atoms symmetrically about the ray}.
 For $\kappa=\kappa_b>2$, the unique optimizer found above uses both of them on a set of positive measure.
 The transpose $B_b^\top$, on the other hand, is an ordinary graph copula for the map $R_b$, so the extremal coupling is a graph over the second coordinate but not over the first.
 \item
-By \eqref{eq:reflection-transform} and \eqref{eq:eta-reflection},
+By \rev{the identities in \eqref{eq:reflection-transform}},
 \[
-  \nu(C^\perp)-\eta(C^\perp)=\rho(C)-\eta(C).
+  \rev{\nu(\rtwo{C})-\eta(\rtwo{C})=-\nu(C)-\bigl\{\eta(C)-\rho(C)-\nu(C)\bigr\}=\rho(C)-\eta(C).}
 \]
-The map $C\mapsto C^\perp$ is an involution on $\CC$, so Corollary~\ref{cor:asymmetry} yields one more sharp bound, $|\rho(C)-\eta(C)|\le\frac{27}{128}$.
-Only $A_{3/4}^\perp$, the shuffle of $M$ that is countermonotone on $[0,\frac34]$ and comonotone on $[\frac34,1]$, reaches the maximum $\rho-\eta=\frac{27}{128}$, and only its survival copula $(A_{3/4}^\top)^\perp$ reaches the minimum.
+The map \rev{$C\mapsto\rtwo{C}$} is an involution on $\CC$, so Corollary~\ref{cor:asymmetry} yields one more sharp bound, $|\rho(C)-\eta(C)|\le\frac{27}{128}$\rev{, which relates two coefficients that are both symmetric in their arguments}.
+Only \rev{$\rtwo{(A_{3/4})}$}, the shuffle of $M$ that is countermonotone on $[0,\frac34]$ and comonotone on $[\frac34,1]$, reaches the maximum $\rho-\eta=\frac{27}{128}$, and only its survival copula \rev{$\rtwo{(A_{3/4}^\top)}$} reaches the minimum.
 Shuffles of this kind showed in \cite[Ex.~4]{genest2003blest} that $\eta$ violates one of Scarsini's axioms.
+\rev{The complete $(\rho,\eta)$-region, of which this bound describes the longest fibre, is determined in \cite{rockel2026symmetrized}.}
 \end{enumerate}
 \end{remark}
 
-\bibliographystyle{plainnat}
+\section{\texorpdfstring{\rev{Similarity measures}}{Similarity measures}}
+\label{sec:similarity}
+
+\revon
+Kokol Bukov\v{s}ek and Moj\v{s}kerc \cite{kokolbukovsek2022exact} condense the exact region of two (weak) measures of concordance $\kappa_1$ and $\kappa_2$ into a single number, the concordance similarity measure
+\begin{equation}
+  \label{eq:similarity}
+  \kappa_{\mathrm{sm}}(\kappa_1,\kappa_2)\coloneqq1-\frac{\mathcal{A}(\kappa_1,\kappa_2)}{\{1-\kappa_1(W)\}\{1-\kappa_2(W)\}},
+\end{equation}
+where $\mathcal{A}(\kappa_1,\kappa_2)$ denotes the area of the exact region, see also \cite{kokolbukovsek2023exact,kokolbukovsek2024exact}.
+The similarity equals one if the region degenerates to a curve, and it decreases as the region fills the rectangle of possible values.
+Blest's coefficient is not symmetric and its symmetrized version violates the reflection axiom, so neither of them is a measure of concordance, but definition \eqref{eq:similarity} only involves the area of the region and the values at $W$ and therefore applies verbatim.
+Since $\rho(W)=\nu(W)=\eta(W)=-1$, the normalizing constant in \eqref{eq:similarity} equals $4$ for all pairs considered here.
+
+By Theorem~\ref{thm:rho-nu}, the fibre of the $(\rho,\nu)$-region above $r$ has length $2\{\Phi(r)-r\}$, and by the symmetry of the region about the origin,
+\[
+  \mathcal{A}(\rho,\nu)=2\int_{-1}^{1}\{\Phi(r)-r\}\de r
+  =4\int_0^1\Bigl\{1-r-\frac34(1-r)^{4/3}\Bigr\}\de r=\frac57.
+\]
+By Theorem~\ref{thm:eta-nu}, the fibre of the $(\eta,\nu)$-region above $e$ has length $2\Upsilon(e)$.
+The closed-form part \eqref{eq:Upsilon-def} contributes
+\[
+  2\int_{-3/4}^{1}\Upsilon(e)\de e=\frac{15}{28},
+\]
+and with the parametrization \eqref{eq:Upsilon-param} and the derivative $\partial_be_b$ from the proof of Lemma~\ref{lem:eta-nu-values}, the remaining part contributes
+\begin{align*}
+  2\int_0^{1/2}\Upsilon(e_b)\,\partial_be_b\de b
+  &=\int_0^{1/2}\frac{b^5(6b^2-15b+8)(2-b)(3b^2-8b+6)}{16(1-b)^5}\de b\\
+  &=\frac{933}{1280}-\log2.
+\end{align*}
+Finally, the linear map $L(e,n)=(n,2e-n)$ from the proof of Corollary~\ref{cor:nu-transpose} has determinant of absolute value $2$, so the region of the pairs $(\nu(C),\nu(C^\top))$ has twice the area of the $(\eta,\nu)$-region.
+Table~\ref{tab:similarity} collects the resulting values.
+
+\begin{table}[htbp]
+  \centering
+  \caption{\revon Areas of the exact regions and the concordance similarity measures \eqref{eq:similarity} for Blest's coefficient $\nu$ paired with Spearman's rho $\rho$, with its symmetrized version $\eta$, and with its transposed version $\nu^\top\colon C\mapsto\nu(C^\top)$.}
+  \label{tab:similarity}
+  \revon
+  \renewcommand{\arraystretch}{1.35}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    Pair & Area of the exact region & Similarity measure\\
+    \midrule
+    $(\rho,\nu)$ & $\frac57\approx0.714$ & $\frac{23}{28}\approx0.821$\\
+    $(\eta,\nu)$ & $\frac{11331}{8960}-\log2\approx0.571$ & $\frac{24509}{35840}+\frac14\log2\approx0.857$\\
+    $(\nu,\nu^\top)$ & $\frac{11331}{4480}-2\log2\approx1.143$ & $\frac{6589}{17920}+\frac12\log2\approx0.714$\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+These values complement the similarity measures of the classical pairs of (weak) measures of concordance collected in \cite{kokolbukovsek2022exact,kokolbukovsek2023exact,kokolbukovsek2024exact}.
+For comparison, the similarity of Kendall's tau and Spearman's rho is approximately $0.711$, see \cite{kokolbukovsek2023exact}.
+In terms of this measure, Blest's coefficient is thus closer to Spearman's rho, and closer still to its own symmetrized version, than the two classical coefficients are to each other, whereas Blest's coefficient and its transposed version are about as far apart as Kendall's tau and Spearman's rho.
+
+\normalcolor
+\section*{\texorpdfstring{\rev{Formal verification}}{Formal verification}}
+
+\rev{As a check that is independent of the proofs printed here, the mathematical statements of this article have been machine-checked in the proof assistant Lean~4.
+The statements were not transcribed into Lean by hand: the tool Leanify (\url{https://github.com/Corrram/leanify}) reads the \LaTeX{} source of this article, states its definitions and claims in Lean as they are printed, and Lean's kernel then checks a proof of each of them.
+In this way, the 51 definitions of the article are shown to be well defined and the 71 claims that Leanify reads are proved, with no assumption beyond the three standard axioms of Lean.
+These claims comprise the statements of Lemmas~\ref{lem:coupling}, \ref{lem:symmetries} and~\ref{lem:rearrangement}, Theorem~\ref{thm:rho-nu}, Lemma~\ref{lem:rho-nu-values}, Corollary~\ref{cor:nu-rho}, Lemmas~\ref{lem:eta-nu-values} and~\ref{lem:dual-certificate}, Propositions~\ref{prop:dual-A} and~\ref{prop:dual-B}, Theorem~\ref{thm:eta-nu}, and Corollaries~\ref{cor:asymmetry} and~\ref{cor:nu-transpose}, in each case including the set equalities, the sharp constants, and the equality and uniqueness statements, as well as the by-product in Remark~\ref{rem:randomization}~(b).
+What is certified are the statements: with few exceptions, the printed proofs are not checked sentence by sentence, and the Lean proofs, which start from the definitions \eqref{eq:nu-def}--\eqref{eq:eta-def} in terms of the copula, do not always follow them.
+Not covered are the comparison with extreme-value copulas in Remark~\ref{rem:evc}, Remark~\ref{rem:single-line}, the exchange argument in Remark~\ref{rem:randomization}~(a), and the areas in Section~\ref{sec:similarity}.
+The checked source, a report that lists for every result which of its sentences are read and how its claims are verified, the Lean files, and instructions for reproducing the check are available in the folder \texttt{Papers/Rockel2026ExactBlest/Source} of the repository \url{https://github.com/Corrram/lean-verifications}.
+The proofs in this article are complete and do not rely on this check.}
+
+\section*{CRediT authorship contribution statement}
+
+\textbf{Marcus Rockel:} Conceptualization, Methodology, Formal analysis, Visualization, Writing -- original draft, Writing -- review \& editing.
+
+\section*{Declaration of competing interest}
+
+The author declares no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+
+\section*{Data availability}
+
+No data was used for the research described in the article.
+
+\section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
+
+During the preparation of this work, the author used Claude (Anthropic) as a research and writing assistant. After using this tool, the author reviewed and edited the content as needed and takes full responsibility for the content of the published article.
+
+\bibliographystyle{elsarticle-num}
 \bibliography{references}
 
 \end{document}

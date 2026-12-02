@@ -4,6 +4,25 @@ Marcus Rockel (2026). [Preprint, arXiv:2609.27634v1](https://arxiv.org/abs/2609.
 
 **Verification: complete for stated scope.** All labeled mathematical results of arXiv:2609.27634v1: both exact regions, unique boundary copulas, sharp discrepancies, the transpose region, rearrangement and dual-certificate lemmas, explicit extremal families and conditional laws. Quantitative claims and figure values are included; historical discussion and literal proof prose are excluded.
 
+## Which results are verified
+
+The quickest way to see what is covered is the article itself, checked from its LaTeX
+source with [Leanify](https://github.com/Corrram/leanify):
+
+* [**Report**](Source/article.leanify.md): for every lemma, proposition, theorem and
+  corollary of the revised manuscript, which sentences are read and how their claims are
+  verified. All 71 claims that are read are proved and all 51 definitions are well
+  defined, with the standard axioms of Lean only.
+* [**Reader**](https://corrram.github.io/lean-verifications/lean-mirror/blest-spearman/compiled/):
+  the article with the status and the Lean statement of every sentence.
+* [**Source folder**](Source/README.md): the checked source, what is not covered, and how
+  to reproduce the check.
+
+The statements there are not written by hand: they are read from the article. Their
+proofs come from the formalization in this folder, which the rest of this page describes.
+
+## The formalization
+
 [Coverage and mathematical audit](COVERAGE.md) maps the manuscript to fully
 qualified declarations. The 23 imported proof modules contain 592 theorem
 statements, each with a standard-axiom assertion. [Axioms.lean](Axioms.lean)
