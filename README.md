@@ -30,9 +30,15 @@ of what is read and how it is verified) and
 (Theorem 1.1, Corollaries 2.1 and 2.4, Proposition 2.3; its folder lists the
 edits the conventions asked for, `article-edits.diff`).
 
+They are published as the site's
+[Leanify section](https://corrram.github.io/lean-verifications/leanify/)
+([guide](docs/LEANIFY_ARTICLES.md)), apart from the
+[companions](https://corrram.github.io/lean-verifications/companions/) of the
+original arXiv versions, whose links to Lean theorems are maintained by hand.
+
 ## Handbook and Lean reference
 
-The [LeanMirror companion](docs/LEAN_MIRROR.md) demonstrates readable
+The [article companions](docs/COMPANIONS.md) demonstrate readable
 mathematical definitions and a statement generated as LaTeX from typed syntax,
 with Lean-checked definition correspondences and an equivalence to an existing
 paper theorem. Its first example is the Blest--Spearman inequality.

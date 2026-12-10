@@ -10,7 +10,7 @@ def bundle(destination):
     destination = Path(destination).resolve()
     destination.relative_to(ROOT / 'dist')
     files = [ROOT / name for name in ('lakefile.toml', 'lake-manifest.json', 'lean-toolchain',
-             'Papers.lean', 'Verification.lean', 'LICENSE', 'README.md', 'docs/LEAN_MIRROR.md')]
+             'Papers.lean', 'Verification.lean', 'LICENSE', 'README.md', 'docs/COMPANIONS.md')]
     for folder in ('Papers', 'Verification', 'scripts', 'examples/paper-bridge', 'examples/articles'):
         files += [p for p in (ROOT / folder).rglob('*') if p.is_file()
                   and '__pycache__' not in p.parts]
@@ -23,12 +23,12 @@ def bundle(destination):
         info = zipfile.ZipInfo('lean-verifications/READ-ME-FIRST.txt', date_time=(2020, 1, 1, 0, 0, 0))
         info.compress_type = zipfile.ZIP_DEFLATED
         archive.writestr(info, (
-            'LeanMirror article readers and verification documents\n\n'
+            'Article companions and verification documents\n\n'
             'Install Lean using the pinned lean-toolchain, then run:\n'
             '  lake exe cache get\n'
-            '  python scripts/lean_mirror.py --check\n'
-            '  python scripts/lean_mirror_article.py --check\n'
-            '  python scripts/test_lean_mirror.py\n'
+            '  python scripts/companion_export.py --check\n'
+            '  python scripts/companion_article.py --check\n'
+            '  python scripts/test_companion.py\n'
             '  python scripts/test_paper_source.py\n\n'
             'The complete original manuscript is examples/paper-bridge/source/article.tex.\n'
             'Its source bindings and compiled evidence are article-map.json and article-evidence.json.\n'

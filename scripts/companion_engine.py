@@ -2,7 +2,7 @@
 """Helpers of the earlier companion engine (formerly lean-mirror's scripts/mirror.py).
 
 Only its text helpers (tex_escape, clean_math, formula_prose, latex_proof,
-load_source) are used, by scripts/lean_mirror.py. Build, check, or serve a
+load_source) are used, by scripts/companion_export.py. Build, check, or serve a
 companion from a pinned Lean project."""
 import argparse
 import hashlib
@@ -117,7 +117,7 @@ def latex_document(doc, source):
 \usepackage[hidelinks]{hyperref}
 \newtheorem{proposition}{Proposition}
 \begin{document}
-\title{''' + tex_escape(doc['title']) + r'''\\\large A LeanMirror companion}
+\title{''' + tex_escape(doc['title']) + r'''\\\large A checked companion}
 \author{A companion adapted from ''' + tex_escape(source['author']) + r'''}
 \date{}
 \maketitle

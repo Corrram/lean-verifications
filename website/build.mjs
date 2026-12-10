@@ -6,7 +6,7 @@ import MarkdownIt from 'markdown-it';
 import texmath from 'markdown-it-texmath';
 import katex from 'katex';
 import { parse } from 'smol-toml';
-import { renderCompanion, validateCompanion } from './lean-mirror.mjs';
+import { renderCompanion, validateCompanion } from './companion-page.mjs';
 import { fullArticle, renderFullArticle } from './article-companion.mjs';
 import { renderBlestReader } from './blest-reader.mjs';
 import { buildCompiledReader } from './compiled-reader.mjs';
@@ -63,6 +63,14 @@ const additionalArticles = fs.readdirSync(path.join(root, 'examples/articles'), 
     return {directory,evidence,data:fullArticle({source:read(directory+'/'+config.source),bibliography:read(directory+'/'+config.bibliography),mapping,evidence,assetBytes})};
   });
 const articleRouteByPaper = new Map([[companion.paperId,companion.id],...additionalArticles.map(({data})=>[data.config.paperId,data.config.id])]);
+// Articles whose LaTeX source Leanify compiles and certifies (`Papers/<paper>/Source`).
+// Their readers are the `/leanify/` section; the companions of the original articles
+// are a section of their own (`/companions/`).
+const leanifyReader = fs.existsSync(path.join(root, '.lake/packages/leanify/reader/reader.mjs'));
+const leanifyArticles = !leanifyReader ? [] : [[companion.paperId, companion.id], ...additionalArticles.map(({data}) => [data.config.paperId, data.config.id])]
+  .filter(([paperId]) => fs.existsSync(path.join(root, 'Papers', paperId, 'Source', 'article.leanify.json')))
+  .map(([paperId, id]) => ({paperId, id, route: `leanify/${id}/`}));
+const leanifyRouteByPaper = new Map(leanifyArticles.map((a) => [a.paperId, a.route]));
 const chapters = [
   ['copulas', 'Copulas & conventions', 'Probability measures, distribution functions, and the basic examples.'],
   ['measures', 'Dependence measures', 'The normalizations and directions behind the rank coefficients.'],
@@ -117,7 +125,8 @@ const nav = (active) => `<aside class="sidebar" id="navigation">
     <p class="nav-label">The handbook</p>
     ${chapters.map(([slug, title], i) => `<a class="${active === slug ? 'active' : ''}" ${active === slug ? 'aria-current="page"' : ''} href="${url(`handbook/${slug}/`)}"><span class="nav-number">0${i + 1}</span>${esc(title)}</a>`).join('')}
     <p class="nav-label">The formal library</p>
-    <a class="${active === 'lean-mirror' ? 'active' : ''}" href="${url('lean-mirror/')}">LeanMirror companions</a>
+    <a class="${active === 'leanify' ? 'active' : ''}" href="${url('leanify/')}">Leanify-certified articles <span class="nav-count">${leanifyArticles.length}</span></a>
+    <a class="${active === 'companions' ? 'active' : ''}" href="${url('companions/')}">Article companions</a>
     <a class="${active === 'papers' || active.startsWith('paper:') ? 'active' : ''}" href="${url('papers/')}">Article supplements <span class="nav-count">${papers.length}</span></a>
     <a href="${url('api/')}" data-api-link>Lean API reference <span aria-hidden="true">↗</span></a>
     <a href="${url('search/')}">Search the collection</a>
@@ -191,7 +200,7 @@ for (const p of papers) {
   const coverage = read(dir + p.coverage);
   const arxiv = p.arxiv ? `${p.arxiv}${p.arxiv_version || ''}` : '';
   const bib = read(dir + 'references.bib');
-  const links = [articleRouteByPaper.has(p.id) && `<a href="${url(`lean-mirror/${articleRouteByPaper.get(p.id)}/`)}">LeanMirror companion →</a>`, p.doi && `<a href="https://doi.org/${esc(p.doi)}">Journal article ↗</a>`, arxiv && `<a href="https://arxiv.org/abs/${esc(arxiv)}">arXiv:${esc(arxiv)} ↗</a>`, `<a href="${repo}/tree/${sha}/${dir}">Source folder ↗</a>`, `<a href="${api(p.entrypoint)}">Lean module ↗</a>`].filter(Boolean).join('');
+  const links = [articleRouteByPaper.has(p.id) && leanifyRouteByPaper.has(p.id) && `<a href="${url(leanifyRouteByPaper.get(p.id))}">Leanify-certified article →</a>`, articleRouteByPaper.has(p.id) && `<a href="${url(`companions/${articleRouteByPaper.get(p.id)}/`)}">Article companion →</a>`, p.doi && `<a href="https://doi.org/${esc(p.doi)}">Journal article ↗</a>`, arxiv && `<a href="https://arxiv.org/abs/${esc(arxiv)}">arXiv:${esc(arxiv)} ↗</a>`, `<a href="${repo}/tree/${sha}/${dir}">Source folder ↗</a>`, `<a href="${api(p.entrypoint)}">Lean module ↗</a>`].filter(Boolean).join('');
   page(`papers/${p.id}/`, p.title, `<article class="prose paper-detail"><div class="eyebrow">Article supplement / ${esc(p.year)}</div><h1>${esc(p.title)}</h1><p class="authors">${esc(p.authors.join(' · '))}</p><p class="publication">${esc(p.journal || 'arXiv preprint')}${p.doi ? ` · DOI ${esc(p.doi)}` : ''}</p><div class="paper-links">${links}</div><div class="scope-note"><div>${badge(p)}<p>${esc(p.scope)}</p></div></div>${sourceNotice(p)}<dl class="metadata"><div><dt>Stable identifier</dt><dd><code>${esc(p.id)}</code></dd></div><div><dt>Source for numbering</dt><dd>${esc(p.source_for_numbering)}</dd></div><div><dt>Lean entry point</dt><dd><a href="${api(p.entrypoint)}"><code>${esc(p.entrypoint)}</code></a></dd></div></dl><section class="coverage">${render(coverage.replace(/^# Coverage\s*\n/, '## Verification map\n'), source + dir)}</section><h2>Inspect the formalization</h2><div class="module-links">${['Definitions', 'Main', 'Axioms'].map((m) => `<a href="${api(`Papers.${p.id}.${m}`)}">${m}<span>Generated Lean documentation →</span></a>`).join('')}</div><h2>Reproduce this snapshot</h2><p>Run the full project build to check every source file. The pinned toolchain and dependencies live at the repository root.</p><pre><code>git clone ${repo}.git
 cd lean-verifications
 git checkout --detach ${sha}
@@ -200,39 +209,66 @@ lake build</code></pre><h2>Cite this supplement</h2><p>Use the <a href="${repo}/
   searchIndex.push({ title: p.title, kind: 'Article supplement', url: url(`papers/${p.id}/`), keywords: p.id.replace(/([a-z0-9])([A-Z])/g, '$1 $2'), text: `${p.authors.join(' ')} ${p.id} ${p.doi} ${p.arxiv} ${p.scope} ${coverage}` });
 }
 
-page('lean-mirror/', 'LeanMirror: readable mathematics, checked correspondence', `<article class="prose"><div class="eyebrow">A mathematical companion</div><h1>LeanMirror</h1><p class="lead">Readable mathematics with checked statements, definitions and proofs.</p><p>LeanMirror connects a precise statement and its definitions, written in familiar mathematical notation, to an existing Lean theorem. A compiled proof establishes their correspondence. A scoped proof document checks each intermediate step, while a comparison column preserves the original text. Terms lead directly to their definitions.</p><a class="mirror-example-link" href="${url(`lean-mirror/${companion.id}/`)}"><span class="eyebrow">Explore the first companion</span><h2>${esc(companion.title)}</h2><span>Read the complete Blest article with verification links →</span></a>${additionalArticles.map(({data})=>`<a class="mirror-example-link" href="${url(`lean-mirror/${data.config.id}/`)}"><span class="eyebrow">Full original article</span><h2>${esc(data.config.title)}</h2><span>Read the article with its verification map →</span></a>`).join('')}<h2>Ordinary mathematics, explicit meaning</h2><p>The companion keeps the original wording and notation wherever possible. Ambiguous phrases require a precise interpretation: for instance, “sharp” might mean that equality is attained at every value of a coefficient. The readable statement makes that interpretation visible.</p><h2>Proofs checked by Lean</h2><p>The controlled language has a mathematical interpretation in Lean. Definition correspondences and the equivalence with the target theorem are ordinary Lean proofs, checked by the kernel when compiled. The proof-document engine checks each assertion and derives its conclusion. Earlier results can be reused as compiled dependencies.</p><p>The current prototype supports a small language, including quantifiers, implication, arithmetic, integration, scoped assumptions, intermediate claims and existential choices. It applies to mathematics in general. The parser and presentation software remain an explicit trust boundary.</p><p><a href="${mirrorSource}README.md">Language, architecture, and extension guide ↗</a></p></article>`, { active: 'lean-mirror', label: 'LeanMirror', sourcePath: 'docs/LEAN_MIRROR.md' });
-write(`lean-mirror/${companion.id}/index.html`, renderBlestReader(fullArticleData, companion, { url, api, source, paperUrl: url(`papers/${companion.paperId}/`) }));
-page(`lean-mirror/${companion.id}/corollary-3-2/`, companion.title, renderCompanion(companion, { url, api, source, mirrorSource, sha }), { active: 'lean-mirror', label: 'LeanMirror', sourcePath: `Papers/${companion.paperId}/ArticleDocument.lean` });
-write(`lean-mirror/${companion.id}/companion.json`, read('examples/paper-bridge/blest-bound.json'));
-write(`lean-mirror/${companion.id}/companion.tex`, read('examples/paper-bridge/blest-bound.tex'));
-write(`lean-mirror/${companion.id}/original.tex`, read('examples/paper-bridge/source/article.tex'));
-write(`lean-mirror/${companion.id}/source.json`, read('examples/paper-bridge/source.json'));
-write(`lean-mirror/${companion.id}/article.leanmirror.json`, JSON.stringify({
+page('companions/', 'Article companions: original articles with links to checked Lean statements', `<article class="prose"><div class="eyebrow">Original articles</div><h1>Article companions</h1><p class="lead">The original arXiv versions, reproduced in full, with links from their passages to Lean theorems.</p><p>A companion keeps an article’s wording, numbering and figures. Markers link quoted passages to compiled theorems of the formalization in this repository. The link between a passage and its theorem is written and maintained by hand, and every page states how much of its article is covered. For articles whose own text is compiled to Lean statements, see the <a href="${url('leanify/')}">Leanify-certified articles</a>.</p><p>A companion can also connect a precise statement and its definitions, written in familiar mathematical notation, to an existing Lean theorem. A compiled proof establishes their correspondence. A scoped proof document checks each intermediate step, while a comparison column preserves the original text. Terms lead directly to their definitions.</p><a class="mirror-example-link" href="${url(`companions/${companion.id}/`)}"><span class="eyebrow">Explore the first companion</span><h2>${esc(companion.title)}</h2><span>Read the complete Blest article with verification links →</span></a>${additionalArticles.map(({data})=>`<a class="mirror-example-link" href="${url(`companions/${data.config.id}/`)}"><span class="eyebrow">Full original article</span><h2>${esc(data.config.title)}</h2><span>Read the article with its verification map →</span></a>`).join('')}<h2>Ordinary mathematics, explicit meaning</h2><p>The companion keeps the original wording and notation wherever possible. Ambiguous phrases require a precise interpretation: for instance, “sharp” might mean that equality is attained at every value of a coefficient. The readable statement makes that interpretation visible.</p><h2>Proofs checked by Lean</h2><p>The controlled language has a mathematical interpretation in Lean. Definition correspondences and the equivalence with the target theorem are ordinary Lean proofs, checked by the kernel when compiled. The proof-document engine checks each assertion and derives its conclusion. Earlier results can be reused as compiled dependencies.</p><p>The current prototype supports a small language, including quantifiers, implication, arithmetic, integration, scoped assumptions, intermediate claims and existential choices. It applies to mathematics in general. The parser and presentation software remain an explicit trust boundary.</p><p><a href="${source}docs/COMPANIONS.md">Guide to the companions and their sources ↗</a></p></article>`, { active: 'companions', label: 'Article companions', sourcePath: 'docs/COMPANIONS.md' });
+write(`companions/${companion.id}/index.html`, renderBlestReader(fullArticleData, companion, { url, api, source, paperUrl: url(`papers/${companion.paperId}/`) }));
+page(`companions/${companion.id}/corollary-3-2/`, companion.title, renderCompanion(companion, { url, api, source, mirrorSource, sha }), { active: 'companions', label: 'Article companions', sourcePath: `Papers/${companion.paperId}/ArticleDocument.lean` });
+write(`companions/${companion.id}/companion.json`, read('examples/paper-bridge/blest-bound.json'));
+write(`companions/${companion.id}/companion.tex`, read('examples/paper-bridge/blest-bound.tex'));
+write(`companions/${companion.id}/original.tex`, read('examples/paper-bridge/source/article.tex'));
+write(`companions/${companion.id}/source.json`, read('examples/paper-bridge/source.json'));
+write(`companions/${companion.id}/article.companion.json`, JSON.stringify({
   ...fullArticleEvidence, source: read('examples/paper-bridge/source/article.tex'),
   bibliography: read('examples/paper-bridge/source/exact-blest-regions.bbl'),
   mapping: JSON.parse(read('examples/paper-bridge/article-map.json')),
 }, null, 2));
-fs.cpSync(path.join(root, 'examples/paper-bridge/source/images'), path.join(out, `lean-mirror/${companion.id}/images`), { recursive: true });
-copyArticleFigures(fullArticleData,'examples/paper-bridge',`lean-mirror/${companion.id}/`);
-await buildCompiledReader({ root, out, url, api, route: `lean-mirror/${companion.id}/`, evidence: fullArticleEvidence });
-execFileSync(process.env.PYTHON || 'python', ['scripts/bundle_lean_mirror.py', path.join(out, `lean-mirror/${companion.id}/executable.zip`)], {cwd: root, stdio: 'inherit'});
-searchIndex.push({ title: `LeanMirror: ${fullArticleData.article.title}`, kind: 'Mathematical companion', url: url(`lean-mirror/${companion.id}/`), text: `${fullArticleData.article.title} nu rho eta Blest Spearman transpose rank weighting asymmetry copula transport dual certificate precise definitions equivalence ${companion.definitions.map((d) => d.title).join(' ')}` });
+fs.cpSync(path.join(root, 'examples/paper-bridge/source/images'), path.join(out, `companions/${companion.id}/images`), { recursive: true });
+copyArticleFigures(fullArticleData,'examples/paper-bridge',`companions/${companion.id}/`);
+if (leanifyRouteByPaper.has(companion.paperId))
+  await buildCompiledReader({ root, out, url, api, route: `companions/${companion.id}/`, page: leanifyRouteByPaper.get(companion.paperId), evidence: fullArticleEvidence });
+execFileSync(process.env.PYTHON || 'python', ['scripts/bundle_companion.py', path.join(out, `companions/${companion.id}/executable.zip`)], {cwd: root, stdio: 'inherit'});
+searchIndex.push({ title: `Companion: ${fullArticleData.article.title}`, kind: 'Mathematical companion', url: url(`companions/${companion.id}/`), text: `${fullArticleData.article.title} nu rho eta Blest Spearman transpose rank weighting asymmetry copula transport dual certificate precise definitions equivalence ${companion.definitions.map((d) => d.title).join(' ')}` });
 
 for(const {directory,evidence,data} of additionalArticles) {
-  const route=`lean-mirror/${data.config.id}/`;
-  page(route,data.config.title,renderFullArticle(data,{url,api,source,paperUrl:url(`papers/${data.config.paperId}/`)}),{active:'lean-mirror',label:'LeanMirror',sourcePath:directory+'/'+data.config.source});
+  const route=`companions/${data.config.id}/`;
+  page(route,data.config.title,renderFullArticle(data,{url,api,source,paperUrl:url(`papers/${data.config.paperId}/`),leanifyUrl:leanifyRouteByPaper.has(data.config.paperId)?url(leanifyRouteByPaper.get(data.config.paperId)):undefined}),{active:'companions',label:'Article companions',sourcePath:directory+'/'+data.config.source});
   write(route+'original.tex',read(directory+'/'+data.config.source));
   write(route+'source.json',read(directory+'/source.json'));
-  write(route+'article.leanmirror.json',JSON.stringify({...evidence,source:read(directory+'/'+data.config.source),bibliography:read(directory+'/'+data.config.bibliography),mapping:data.config},null,2));
+  write(route+'article.companion.json',JSON.stringify({...evidence,source:read(directory+'/'+data.config.source),bibliography:read(directory+'/'+data.config.bibliography),mapping:data.config},null,2));
   copyArticleFigures(data,directory,route);
   // the article as Leanify compiles it, when the paper has a certified source
-  if(fs.existsSync(path.join(root,'Papers',data.config.paperId,'Source','article.tex')))
-    await buildCompiledReader({root,out,url,api,route,evidence,paperId:data.config.paperId,example:directory,
+  if(leanifyRouteByPaper.has(data.config.paperId))
+    await buildCompiledReader({root,out,url,api,route,page:leanifyRouteByPaper.get(data.config.paperId),evidence,paperId:data.config.paperId,example:directory,
       bibliography:data.config.bibliography,title:`${data.config.title}, compiled from its source`,
       sourceURL:data.config.sourceURL??''});
-  execFileSync(process.env.PYTHON||'python',['scripts/bundle_lean_mirror.py',path.join(out,route,'executable.zip')],{cwd:root,stdio:'inherit'});
-  searchIndex.push({title:`LeanMirror: ${data.config.title}`,kind:'Mathematical companion',url:url(route),text:data.config.title+' '+data.config.verificationScope});
+  execFileSync(process.env.PYTHON||'python',['scripts/bundle_companion.py',path.join(out,route,'executable.zip')],{cwd:root,stdio:'inherit'});
+  searchIndex.push({title:`Companion: ${data.config.title}`,kind:'Mathematical companion',url:url(route),text:data.config.title+' '+data.config.verificationScope});
 }
+
+// The Leanify section: what each certificate establishes, read from its report.
+const leanifyCards = leanifyArticles.map((a) => {
+  const dir = path.join(root, 'Papers', a.paperId, 'Source');
+  const report = JSON.parse(fs.readFileSync(path.join(dir, 'article.leanify.json'), 'utf8'));
+  const meta = fs.existsSync(path.join(dir, 'reader.json')) ? JSON.parse(fs.readFileSync(path.join(dir, 'reader.json'), 'utf8')) : {};
+  const title = (meta.title ?? papers.find((p) => p.id === a.paperId).title).replace(/, compiled from its source$/, '');
+  const claims = report.claims.length, proved = report.claims.filter((c) => c.status === 'text' || c.status === 'companion').length;
+  const quoted = report.claims.filter((c) => c.status === 'quoted').length;
+  const definitions = report.definitions.length, defined = report.definitions.filter((d) => d.justification && !d.undefined).length;
+  const given = report.notDefined ?? [];
+  const sentences = report.sentences.length, read = report.sentences.filter((s) => s.outcome === 'compiled').length;
+  searchIndex.push({ title: `Leanify: ${title}`, kind: 'Leanify-certified article', url: url(a.route), text: `${title} Leanify certified article compiled from its LaTeX source claims definitions ${a.paperId}` });
+  return { ...a, title, claims, proved, quoted, definitions, defined, sentences, read, version: report.leanify,
+    html: `<a class="mirror-example-link" href="${url(a.route)}"><span class="eyebrow">Certified by Leanify ${esc(report.leanify)}</span><h2>${esc(title)}</h2><span>${proved} of ${claims} claims proved${quoted ? `, ${quoted} quoted from the literature` : ''} · ${defined} of ${definitions} definitions well defined · ${read} of ${sentences} sentences read →</span></a>${given.length ? `<p class="leanify-links">Taken as given, not defined in the article: ${esc(given.join(', '))}.</p>` : ''}<p class="leanify-links"><a href="${url(a.route + 'article.leanify.md')}">Report</a> · <a href="${repo}/tree/${sha}/Papers/${a.paperId}/Source">Checked source and Lean files ↗</a> · <a href="${url(`companions/${a.id}/`)}">Companion of the original article</a> · <a href="${url(`papers/${a.paperId}/`)}">Article supplement</a></p>` };
+});
+page('leanify/', 'Leanify-certified articles', `<article class="prose"><div class="eyebrow">Compiled from the LaTeX source</div><h1>Leanify-certified articles</h1><p class="lead">Articles whose own text is read by Leanify, stated in Lean, and proved.</p><p><a href="https://github.com/Corrram/leanify">Leanify</a> reads the LaTeX source of an article and states its definitions and claims in Lean as they are printed. No statement is written by hand. The Lean kernel then checks a proof of every claim that is read, and that every definition is well defined. The proofs come from the formalization in this repository and need not follow the printed ones.</p>${leanifyCards.map((c) => c.html).join('') || '<p>No certified article is built in this preview.</p>'}<h2>What a certificate covers</h2><p>Each page shows the article with a marker at every sentence: what Leanify read there, the Lean statement, and how it is verified. A sentence that is not read, as most sentences of printed proofs and of remarks, is shown as such and is not certified. The counts above are those of the certificate’s report.</p><h2>What is trusted</h2><p>The meaning of a sentence rests on Leanify’s grammar and on the vocabulary it is read with. Both are fixed parts of Leanify and are named in the report. Everything proved from there is checked by the kernel, with the three standard axioms of Lean only.</p><p>The original arXiv versions of these and further articles, with hand-maintained links to Lean theorems, are the <a href="${url('companions/')}">article companions</a>.</p></article>`, { active: 'leanify', label: 'Leanify', sourcePath: 'docs/LEANIFY_ARTICLES.md' });
+
+// The section was `/lean-mirror/` before the split. Its addresses stay valid.
+const redirect = (from, to) => write(`${from}index.html`, `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Moved · lean-verifications</title><link rel="canonical" href="https://corrram.github.io${url(to)}"><meta http-equiv="refresh" content="0; url=${url(to)}"><meta name="robots" content="noindex"></head><body><p>This page has moved to <a href="${url(to)}">${esc(url(to))}</a>.</p></body></html>`);
+redirect('lean-mirror/', 'companions/');
+redirect(`lean-mirror/${companion.id}/`, `companions/${companion.id}/`);
+redirect(`lean-mirror/${companion.id}/corollary-3-2/`, `companions/${companion.id}/corollary-3-2/`);
+for (const {data} of additionalArticles) redirect(`lean-mirror/${data.config.id}/`, `companions/${data.config.id}/`);
+for (const a of leanifyArticles) redirect(`lean-mirror/${a.id}/compiled/`, a.route);
 
 page('search/', 'Search the collection', `<div class="eyebrow">Handbook & formal library</div><h1>Search the collection</h1><p class="lead">Find an article, a mathematical concept, or a Lean declaration.</p><form class="search-form" id="collection-search" role="search"><label for="search-query">Search terms</label><div><input id="search-query" name="q" type="search" placeholder="Try copula, xi rho, or cdf_one" autocomplete="off"><button class="button" type="submit">Search</button></div></form><p class="search-status" id="search-status" aria-live="polite">Enter a term to search the handbook and generated Lean reference.</p><div id="search-results"></div><p class="native-search">You can also use <a id="native-search-link" href="${url('api/search.html')}">doc-gen4’s full declaration search →</a></p><noscript><p>Interactive search requires JavaScript. Browse the <a href="${url('papers/')}">article index</a> or <a href="${url('api/')}">Lean module index</a>.</p></noscript>`, { active: 'search', label: 'Search', sourcePath: 'website/build.mjs' });
 
@@ -243,7 +279,7 @@ fs.cpSync(path.join(here, 'node_modules/katex/dist'), path.join(out, 'assets/kat
 fs.copyFileSync(path.join(here, 'node_modules/katex/LICENSE'), path.join(out, 'assets/katex/LICENSE'));
 write('search-index.json', JSON.stringify(searchIndex));
 write('.nojekyll', '');
-write('build-info.json', JSON.stringify({ commit: sha, lean: read('lean-toolchain').trim(), docGen4: 'a6521b2d0c93dcdf2d640089f95548df5dd8bf46', leanify: mirrorRevision, fullArticles: [{ id: companion.id, stats: fullArticleData.stats, declarations: Object.keys(fullArticleData.evidence) },...additionalArticles.map(({data})=>({id:data.config.id,stats:data.stats,declarations:Object.keys(data.evidence)}))], companions: [{ id: companion.id, declarations: [companion.target, companion.equivalence, companion.verified, ...companion.document.results.flatMap(r => [r.certificate, r.correspondence, r.verified]), ...companion.definitions.map((d) => d.bridge).filter((b) => !b.startsWith('Foundation:'))] }], articles: papers.map(({ id, verification_status, verified_declarations, version_warning, source_discrepancies }) => ({ id, verification_status, verified_declarations, version_warning: version_warning || null, source_discrepancies: source_discrepancies || [] })) }, null, 2));
+write('build-info.json', JSON.stringify({ commit: sha, lean: read('lean-toolchain').trim(), docGen4: 'a6521b2d0c93dcdf2d640089f95548df5dd8bf46', leanify: mirrorRevision, leanifyArticles: leanifyCards.map(({ id, paperId, route, claims, proved, definitions, defined }) => ({ id, paperId, route, claims, proved, definitions, defined })), fullArticles: [{ id: companion.id, stats: fullArticleData.stats, declarations: Object.keys(fullArticleData.evidence) },...additionalArticles.map(({data})=>({id:data.config.id,stats:data.stats,declarations:Object.keys(data.evidence)}))], companions: [{ id: companion.id, declarations: [companion.target, companion.equivalence, companion.verified, ...companion.document.results.flatMap(r => [r.certificate, r.correspondence, r.verified]), ...companion.definitions.map((d) => d.bridge).filter((b) => !b.startsWith('Foundation:'))] }], articles: papers.map(({ id, verification_status, verified_declarations, version_warning, source_discrepancies }) => ({ id, verification_status, verified_declarations, version_warning: version_warning || null, source_discrepancies: source_discrepancies || [] })) }, null, 2));
 const docs = path.join(root, 'docbuild/.lake/build/doc');
 if (fs.existsSync(path.join(docs, 'index.html'))) {
   fs.cpSync(docs, path.join(out, 'api'), { recursive: true });

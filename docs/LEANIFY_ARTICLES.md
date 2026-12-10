@@ -1,0 +1,46 @@
+# Leanify-certified articles
+
+The site's `/leanify/` section shows the articles of this repository whose LaTeX
+source is compiled to Lean by [Leanify](https://github.com/Corrram/leanify). Each
+has a folder `Papers/<PaperId>/Source` with the checked `article.tex`, the Lean
+files, and the report `article.leanify.md`.
+
+## What a certificate says
+
+- Leanify reads the article's sentences and states its definitions and claims in
+  Lean as they are printed. No statement is written by hand.
+- The Lean kernel checks a proof of every claim that is read, and that every
+  definition is well defined, from the three standard axioms of Lean. The report
+  names anything else: results quoted from the literature and notions taken as given.
+- The proofs come from the formalization under `Papers/<PaperId>/`. They need not
+  follow the printed proofs.
+- A sentence that Leanify does not read is not certified. The report counts the
+  sentences read and lists the unread ones for every result and proof.
+- The meaning of a sentence rests on Leanify's grammar and on the vocabulary the
+  article is read with (`Leanify.UnitSquare` for the current articles). These are
+  fixed parts of Leanify at the revision pinned in `lakefile.toml`.
+
+`Compiled.lean` pins the contents of `article.tex` by a hash. After any edit of
+the article, refresh the pin with the `leanify prepare` command given at the top of
+`Compiled.lean` and run `lake build Papers.<PaperId>.Source.Certified`, so that the
+certificate and its reports are those of the text that is published.
+
+## On the site
+
+`website/build.mjs` lists every paper that has `Source/article.leanify.json` on the
+index `/leanify/`, with the counts of its report, and builds its reader at
+`/leanify/<id>/` (`website/compiled-reader.mjs`, with the reader of the pinned
+Leanify package). `<id>` is the identifier of the paper's companion. The reader's
+earlier address, `/lean-mirror/<id>/compiled/`, redirects.
+
+The companions of the original arXiv versions are a different thing: their links
+from a passage to a Lean theorem are written by hand. They are the `/companions/`
+section, described in [COMPANIONS.md](COMPANIONS.md).
+
+## Adding an article
+
+Create `Papers/<PaperId>/Source` as described in Leanify's documentation, build
+`Papers.<PaperId>.Source.Certified`, and commit the generated reports. With
+`article.bbl`, `images/` and an optional `reader.json` (title, source address and
+date, the article's own marking macros) beside `article.tex`, the folder is complete
+in itself and the page shows exactly the text that was certified.

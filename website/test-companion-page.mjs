@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { renderCompanion, validateCompanion } from './lean-mirror.mjs';
+import { renderCompanion, validateCompanion } from './companion-page.mjs';
 import {fullArticle,renderFullArticle} from './article-companion.mjs';
 
 const fixture = JSON.parse(fs.readFileSync(new URL('../examples/paper-bridge/blest-bound.json', import.meta.url)));
@@ -105,7 +105,7 @@ test('the rho-gamma reader preserves PDF figures and checks the printed optimize
   for(const figure of Object.values(data.figureAssets)) {
     assert.match(figure.source,/^source\/figures\/.*\.pdf$/);
     assert.match(figure.rendered,/^rendered-figures\/.*\.png$/);
-    assert(html.includes('/lean-mirror/rho-gamma/images/'+figure.filename));
+    assert(html.includes('/companions/rho-gamma/images/'+figure.filename));
   }
   const changedRendering={...inputs.assetBytes};
   changedRendering['rendered-figures/rho_gamma_region.png']=Buffer.from('changed');

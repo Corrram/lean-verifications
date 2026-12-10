@@ -19,8 +19,10 @@ with KaTeX and use locally served styles and fonts.
   once their metadata is filled in. `scripts/prepare_docs.py` imports every
   Lean file under `Papers/` and `Verification/`, including modules not imported
   by `Main.lean`.
-- LeanMirror companions live under `/lean-mirror/`. Run
-  `python scripts/lean_mirror.py` after changing their checked source; this
+- Article companions live under `/companions/` (the earlier `/lean-mirror/`
+  addresses redirect), and Leanify-certified articles under `/leanify/`
+  ([guide](LEANIFY_ARTICLES.md)). For the companions, run
+  `python scripts/companion_export.py` after changing their checked source; this
   compiles the certificate and generates both the LaTeX and website JSON.
   Website formulas come from that JSON. Publication recompiles the proofs,
   checks the axiom audit and rejection tests, and rejects stale output.
@@ -47,7 +49,7 @@ claim that the article has been migrated to the new source-compilation engine.
 For a focused local rebuild, without rebuilding other articles or native API
 documentation, run `node website/build-blest.mjs`. `SITE_BASE=/` prepares it for
 a server rooted at `dist`; the default base is `/lean-verifications/`. The page
-is at `lean-mirror/blest-spearman/`. This command checks pinned article inputs
+is at `companions/blest-spearman/`. This command checks pinned article inputs
 and renders saved proof exports; it does not rerun Lean. The full publication
 workflow below still performs proof and freshness checks.
 

@@ -82,7 +82,7 @@ theorem bad : False := by sorry
 def main() -> None:
     subprocess.run([LAKE, "build", "Companion.Tests",
                     "Companion.DocumentTests", "Papers.Rockel2026ExactBlest.ArticleDocument"], cwd=ROOT, check=True)
-    temp_root = ROOT / ".lake" / "lean-mirror-tests"
+    temp_root = ROOT / ".lake" / "companion-tests"
     temp_root.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=temp_root) as tmp:
         Path(tmp).resolve().relative_to(temp_root.resolve())

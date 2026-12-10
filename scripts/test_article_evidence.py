@@ -5,7 +5,7 @@ from pathlib import Path, PurePosixPath, PureWindowsPath
 import tempfile
 import hashlib
 import unittest
-from lean_mirror_article import canonical_evidence, first_difference, figure_rendering_assets
+from companion_article import canonical_evidence, first_difference, figure_rendering_assets
 
 
 class EvidenceFreshnessTests(unittest.TestCase):

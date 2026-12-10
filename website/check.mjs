@@ -30,7 +30,7 @@ assert.equal(index.filter((x) => x.kind === 'Article supplement').length, metada
 assert.match(metadata.commit, /^[a-f0-9]{40}$/);
 assert.equal(index.filter((x) => x.kind === 'Mathematical companion').length, metadata.fullArticles.length);
 for (const companion of metadata.companions) {
-  const directory = path.join(out, 'lean-mirror', companion.id);
+  const directory = path.join(out, 'companions', companion.id);
   const html = fs.readFileSync(path.join(directory, 'corollary-3-2', 'index.html'), 'utf8');
   const data = JSON.parse(fs.readFileSync(path.join(directory, 'companion.json'), 'utf8'));
   const ids = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]));
@@ -44,9 +44,9 @@ for (const companion of metadata.companions) {
   assert(fs.existsSync(path.join(directory, 'companion.tex')), 'Companion LaTeX download missing');
 }
 for (const article of metadata.fullArticles) {
-  const directory=path.join(out,'lean-mirror',article.id);
+  const directory=path.join(out,'companions',article.id);
   const html=fs.readFileSync(path.join(directory,'index.html'),'utf8');
-  const data=JSON.parse(fs.readFileSync(path.join(directory,'article.leanmirror.json'),'utf8'));
+  const data=JSON.parse(fs.readFileSync(path.join(directory,'article.companion.json'),'utf8'));
   const allIds=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
   const ids=new Set(allIds);
   assert.equal(allIds.length,ids.size,'Duplicate full-article anchors');
@@ -61,6 +61,21 @@ for (const article of metadata.fullArticles) {
   assert.equal(Object.keys(data.evidence).length,article.declarations.length);
   assert.equal(data.source,fs.readFileSync(path.join(directory,'original.tex'),'utf8'));
 }
+// The Leanify section: an index and one reader per certified article, each with its report.
+const leanifyIndex = fs.readFileSync(path.join(out, 'leanify', 'index.html'), 'utf8');
+for (const article of metadata.leanifyArticles) {
+  const directory = path.join(out, article.route);
+  for (const name of ['index.html', 'article.tex', 'article.leanify.json', 'article.leanify.md'])
+    assert(fs.existsSync(path.join(directory, name)), `Leanify article ${article.id}: ${name} missing`);
+  const report = JSON.parse(fs.readFileSync(path.join(directory, 'article.leanify.json'), 'utf8'));
+  assert.equal(report.claims.length, article.claims, `Leanify article ${article.id}: claim count`);
+  assert.equal(article.proved, article.claims, `Leanify article ${article.id} has claims that are not proved`);
+  assert.equal(article.defined, article.definitions, `Leanify article ${article.id} has definitions that are not well defined`);
+  assert(leanifyIndex.includes(`href="${base}${article.route}"`), `Leanify index does not list ${article.id}`);
+  // the address of the reader before the split
+  assert(fs.readFileSync(path.join(out, 'lean-mirror', article.id, 'compiled', 'index.html'), 'utf8').includes(`url=${base}${article.route}`), `Missing redirect for ${article.id}`);
+}
+assert(fs.readFileSync(path.join(out, 'lean-mirror', 'index.html'), 'utf8').includes(`url=${base}companions/`), 'Missing redirect for the companions index');
 for (const article of metadata.articles) {
   const html = fs.readFileSync(path.join(out, 'papers', article.id, 'index.html'), 'utf8');
   const rendered = (html.match(/class="source-discrepancy"/g) || []).length;
@@ -74,7 +89,7 @@ assert.equal((catalog.match(/class="source-flag"/g) || []).length,
 if (!preview) {
   const data = JSON.parse(fs.readFileSync(path.join(out, 'api/declarations/declaration-data.bmp')));
   for (const companion of metadata.companions) for (const name of companion.declarations) {
-    assert(data.declarations[name], `LeanMirror proof missing from generated API: ${name}`);
+    assert(data.declarations[name], `Companion proof missing from generated API: ${name}`);
   }
   for(const article of metadata.fullArticles)for(const name of article.declarations)assert(data.declarations[name],`Article evidence missing from generated API: ${name}`);
   for (const name of ['ProbabilityTheory.Copula', 'ProbabilityTheory.Copula.cdf_one', 'ProbabilityTheory.Copula.cdf_nonneg']) assert(data.declarations[name], `Missing generated declaration: ${name}`);

@@ -228,7 +228,7 @@ listed above are proved. The four modules added in the revision are:
 
 ## Executable companion
 
-Corollary 3.2 now also has a LeanMirror proof document. `ArticleCalculus.lean`
+Corollary 3.2 now also has a companion proof document. `ArticleCalculus.lean`
 follows the printed derivative argument, including strict signs and the unique
 scalar maximum. `ArticleProof.lean` checks every displayed intermediate claim,
 both equality cases, the extremizers' values and their support graphs.
@@ -236,7 +236,7 @@ both equality cases, the extremizers' values and their support graphs.
 The online companion compares this with the complete original corollary and
 proof, taken verbatim from the pinned arXiv source. This companion does not yet
 reproduce the rest of the article as a proof document; its cited earlier results
-remain compiled dependencies. See the repository's LeanMirror guide.
+remain compiled dependencies. See the repository's companion guide (`docs/COMPANIONS.md`).
 
 Historical motivation, references, and literal proof prose are not Lean
 statements. Some printed intermediate steps are replaced by the alternative

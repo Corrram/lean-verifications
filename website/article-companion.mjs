@@ -34,8 +34,8 @@ export function fullArticle({source,bibliography,mapping,evidence,assetBytes}) {
   }};
 }
 
-export function renderFullArticle(data,{url,api,source,paperUrl}) {
-  const route=`lean-mirror/${data.config.id??'blest-spearman'}/`;
+export function renderFullArticle(data,{url,api,source,paperUrl,leanifyUrl}) {
+  const route=`companions/${data.config.id??'blest-spearman'}/`;
   const body=renderArticle(data.article,{
     annotations:data.annotations,evidence:data.evidence,definitions:data.config.definitions,
     sourceURL:data.config.sourceURL??'https://arxiv.org/abs/2609.27634v1',
@@ -48,19 +48,19 @@ export function renderFullArticle(data,{url,api,source,paperUrl}) {
       return `<section class="article-checked-calculation"><h4>${escape(document.title)}</h4><p>${statementOnly?'The mathematical statement and its correspondence are checked by Lean.':'Each step below is checked by Lean.'}</p>${document.note?'<p>'+escape(document.note)+'</p>':''}<details><summary>Definitions used in this ${statementOnly?'statement':'calculation'}</summary>${m(document.definition,true)}${data.config.paperId==='Rockel2026ExactBlest'?'<p>The potentials are defined in <a href="#article-eq-potential-A">the original potential equations</a>.</p>':''}</details><p>${formulaProse(document.checked.statement,m)}.</p>${statementOnly?'':proofHTML(document.checked.proof,m)}<p>Statement correspondence: <a href="${escape(api(data.evidence[document.correspondence].module)+'#'+document.correspondence)}">${escape(document.correspondence)}</a></p></section>`;
     }).join('')+(b.labels.includes('cor:nu-rho')?`<p><a href="${url(route+'corollary-3-2/')}">Open the precise proof document, with every intermediate claim checked</a></p>`:''),
   });
-  return `<div class="article-reader"><div class="eyebrow"><a href="${url('lean-mirror/')}">LeanMirror</a> / Full article</div>
+  return `<div class="article-reader"><div class="eyebrow"><a href="${url('companions/')}">Article companions</a> / Full article</div>
     <p class="article-status">Full original article · Proof-step verification in progress</p>
     <details class="article-verification-overview"><summary>The original article, with verification links</summary>
       <p>The text, formulas, result numbers, proof order, captions, and bibliography are reproduced from the published source. Click a coefficient or boundary function to reach its definition. Open a verification marker to inspect the exact proposition Lean checked.</p>
       <p>${data.stats.linkedStatements} of ${data.stats.statements} definition and result blocks have compiled counterparts. Individual checks are attached to ${data.stats.linkedProofPassages} of ${data.stats.proofPassages} proof passages. Exhaustive verification of the literal proof steps is still in progress; the entire readable article is not yet certified.</p>
-      <p><a href="${paperUrl}">Article verification supplement</a>${data.config.paperId==='Rockel2026ExactBlest'?` · <a href="${url(route+'corollary-3-2/')}">Corollary 3.2: fully checked proof document</a>`:''}</p>
+      <p><a href="${paperUrl}">Article verification supplement</a>${leanifyUrl?` · <a href="${leanifyUrl}">Leanify-certified version of this article</a>`:''}${data.config.paperId==='Rockel2026ExactBlest'?` · <a href="${url(route+'corollary-3-2/')}">Corollary 3.2: fully checked proof document</a>`:''}</p>
     </details>${(data.config.sourceDiscrepancies??[]).map(d=>`<aside class="article-source-correction"><h2>Printed claim refuted · ${escape(d.version)}</h2><p>${escape(d.unverified_claim)}</p><p>${escape(d.evidence)}</p><p>${escape(d.verified_instead)}</p></aside>`).join('')}${body}
     <section id="article-verification" class="article-verification-overview"><h2>Verification and reproducibility</h2>
       <p>Each displayed theorem type is extracted from a compiled Lean declaration. Its transitive axiom audit rejects unfinished proofs and additional axioms. Linking a source passage to a formal statement remains an explicit mathematical translation, which can be inspected here.</p>
       <p>${data.config.verificationScope}</p>
-      <div class="paper-links"><a href="${url(route+'article.leanmirror.json')}">LeanMirror article document</a><a href="${url(route+'original.tex')}">Original LaTeX</a><a href="${url(route+'executable.zip')}">Executable source bundle</a></div>
-      <pre><code>python scripts/lean_mirror_article.py --check
-python scripts/lean_mirror.py --check</code></pre>
+      <div class="paper-links"><a href="${url(route+'article.companion.json')}">Companion article document</a><a href="${url(route+'original.tex')}">Original LaTeX</a><a href="${url(route+'executable.zip')}">Executable source bundle</a></div>
+      <pre><code>python scripts/companion_article.py --check
+python scripts/companion_export.py --check</code></pre>
       <p><a href="${source}${data.config.paperId==='Rockel2026ExactBlest'?'examples/paper-bridge':'examples/articles/'+data.config.paperId}/article-map.json">Inspect source-to-proof bindings</a></p>
     </section></div>`;
 }

@@ -5,7 +5,7 @@ import shutil
 import tempfile
 import unittest
 from pathlib import Path
-from lean_mirror import ROOT, engine
+from companion_export import ROOT, engine
 
 
 class SourceTests(unittest.TestCase):

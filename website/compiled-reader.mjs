@@ -7,8 +7,10 @@ import {pathToFileURL} from 'node:url';
 import {createHash} from 'node:crypto';
 
 /**
- * Build the reader of `Papers/<paperId>/Source/article.tex` at `<route>compiled/`.
- * `example` is the folder with the article's pinned bibliography and figure map
+ * Build the reader of `Papers/<paperId>/Source/article.tex` at `page` (the article's
+ * place in the Leanify section, `leanify/<id>/`). `route` is the companion of the
+ * original article, which the reader links to and, for a source folder without its own
+ * figures, takes its figure renderings from. `example` is the folder with the article's pinned bibliography and figure map
  * (`article-map.json`); `evidence.assets` are the pinned figure renderings.
  *
  * A source folder that is complete in itself takes none of these: with `article.bbl`
@@ -17,7 +19,7 @@ import {createHash} from 'node:crypto';
  * those of the folder, and the page is the article that was certified, whatever
  * version the companion page beside it shows.
  */
-export async function buildCompiledReader({root, out, url, api, route, evidence, paperId = 'Rockel2026ExactBlest',
+export async function buildCompiledReader({root, out, url, api, route, page = route + 'compiled/', evidence, paperId = 'Rockel2026ExactBlest',
     example = 'examples/paper-bridge', bibliography = 'source/exact-blest-regions.bbl',
     title = 'Blest’s rank correlation, compiled from its source', sourceURL = 'https://arxiv.org/abs/2609.27634v1'}) {
   const reader = path.join(root, '.lake/packages/leanify/reader');
@@ -37,8 +39,17 @@ export async function buildCompiledReader({root, out, url, api, route, evidence,
   const {renderCompiledReader} = await load('reader.mjs');
   const source = fs.readFileSync(path.join(dir, 'article.tex'), 'utf8');
   const report = JSON.parse(fs.readFileSync(reportPath, 'utf8'));
+  // A heading followed by its `\label` on the same line can leave the label's backslash as a
+  // one-character sentence of the preceding proof. The reader would mark it and cut
+  // `\label` from its argument. It is no sentence: show it as running text, unmarked.
+  {
+    const points = [...source.replace(/\r\n/g, '\n')];
+    for (const s of report.sentences)
+      if (s.outcome === 'prose' && s.environment !== 'text' && s.stop - s.start === 1 &&
+          points[s.start] === '\\' && points.slice(s.start + 1, s.start + 7).join('') === 'label{')
+        s.environment = 'text';
+  }
   const own = fs.existsSync(path.join(dir, 'article.bbl'));
-  const page = route + 'compiled/';
   let bbl, config, figures, figureURL;
   if (own) {
     // (an article in a journal's class: what the reader does not render is shown as source)
@@ -70,7 +81,7 @@ export async function buildCompiledReader({root, out, url, api, route, evidence,
     sourceURL, sourceDate: config.sourceDate ?? '',
     assets: {icon: url('assets/favicon.svg'), styles: [url('assets/katex/katex.min.css'), url('assets/style.css'), url('assets/leanify-reader.css')],
       script: url('assets/leanify-reader.js')},
-    links: [{href: url(route), label: 'Article + companion'}, {href: url(page + 'article.tex'), label: 'Compiled source'},
+    links: [{href: url('leanify/'), label: 'Leanify-certified articles'}, {href: url(route), label: 'Original article + companion'}, {href: url(page + 'article.tex'), label: 'Compiled source'},
       {href: url(page + 'article.leanify.json'), label: 'Certificate report'}],
     declarationURL: (name, module) => module ? api(module) + '#' + name : null,
     intro: `This page renders <code>Papers/${paperId}/Source/article.tex</code>, the text that the Lean kernel compiles. ` +

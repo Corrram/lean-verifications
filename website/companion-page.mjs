@@ -15,7 +15,7 @@ export function theoremParagraphs(f, math) {
 }
 
 export function validateCompanion(data) {
-  if (data.schemaVersion !== 1 || !identifier.test(data.id)) throw new Error('Unsupported LeanMirror companion');
+  if (data.schemaVersion !== 1 || !identifier.test(data.id)) throw new Error('Unsupported companion');
   const keys = data.definitions.map((d) => d.key);
   if (new Set(keys).size !== keys.length || keys.some((k) => !identifier.test(k))) throw new Error('Invalid definition identifiers');
   for (const d of data.definitions) {
@@ -70,7 +70,7 @@ export function renderCompanion(data, { url, api, source, mirrorSource, sha }) {
     ${d.bridge.startsWith('Foundation:') ? `<p class="definition-foundation">${esc(d.bridge)}</p>` : `<details><summary>Checked definition correspondence</summary><p>${proofLink(d.bridge)}</p></details>`}
   </section>`).join('');
   return `<article class="prose mirror-companion">
-    <div class="eyebrow"><a href="${url('lean-mirror/')}">LeanMirror</a> / Mathematical companion</div>
+    <div class="eyebrow"><a href="${url('companions/')}">Article companions</a> / Mathematical companion</div>
     <h1>${esc(data.title)}</h1>
     <p class="lead">The paper’s statement and proof, with each mathematical step checked by Lean.</p>
     <section class="mirror-theorem" aria-labelledby="mirror-theorem-title">
@@ -90,7 +90,7 @@ export function renderCompanion(data, { url, api, source, mirrorSource, sha }) {
         </div>
         <aside class="mirror-original"><div class="column-label">Original · Corollary 3.2</div>
           ${sourceHTML(original.latex, math, original.provenance.references)}
-          <p class="mirror-help"><a href="${url(`lean-mirror/${data.id}/original.tex`)}">Exact published source</a>, lines ${original.provenance.passages[0].startLine}–${original.provenance.passages[0].endLine}.</p>
+          <p class="mirror-help"><a href="${url(`companions/${data.id}/original.tex`)}">Exact published source</a>, lines ${original.provenance.passages[0].startLine}–${original.provenance.passages[0].endLine}.</p>
         </aside>
       </div>
     </section>
@@ -120,9 +120,9 @@ export function renderCompanion(data, { url, api, source, mirrorSource, sha }) {
 cd lean-verifications
 git checkout --detach ${esc(sha)}
 lake exe cache get
-python scripts/lean_mirror.py --check
-python scripts/test_lean_mirror.py</code></pre></details>
-      <div class="paper-links"><a href="${url(`lean-mirror/${data.id}/companion.tex`)}">Download LaTeX</a><a href="${url(`lean-mirror/${data.id}/companion.json`)}">Proof document data</a><a href="${url(`lean-mirror/${data.id}/executable.zip`)}">Executable source bundle</a><a href="${source}Papers/${data.paperId}/ArticleProof.lean">Inspect checked proof ↗</a></div>
+python scripts/companion_export.py --check
+python scripts/test_companion.py</code></pre></details>
+      <div class="paper-links"><a href="${url(`companions/${data.id}/companion.tex`)}">Download LaTeX</a><a href="${url(`companions/${data.id}/companion.json`)}">Proof document data</a><a href="${url(`companions/${data.id}/executable.zip`)}">Executable source bundle</a><a href="${source}Papers/${data.paperId}/ArticleProof.lean">Inspect checked proof ↗</a></div>
     </section>
   </article>`;
 }

@@ -13,7 +13,7 @@ source with [Leanify](https://github.com/Corrram/leanify):
   corollary of the revised manuscript, which sentences are read and how their claims are
   verified. All 71 claims that are read are proved and all 51 definitions are well
   defined, with the standard axioms of Lean only.
-* [**Reader**](https://corrram.github.io/lean-verifications/lean-mirror/blest-spearman/compiled/):
+* [**Reader**](https://corrram.github.io/lean-verifications/leanify/blest-spearman/):
   the article with the status and the Lean statement of every sentence.
 * [**Source folder**](Source/README.md): the checked source, what is not covered, and how
   to reproduce the check.

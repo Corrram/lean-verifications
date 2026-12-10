@@ -1,11 +1,13 @@
-# LeanMirror mathematical companions
+# Article companions
 
-> The LaTeX-compiled sources (`Papers/*/Source`) now use
-> [Leanify](https://github.com/Corrram/leanify), the successor of the
-> LeanMirror TeX pipeline, pinned in `lakefile.toml` and `lake-manifest.json`.
+> The companions were first published under the name LeanMirror, at `/lean-mirror/`.
+> They are now the site's `/companions/` section; the old addresses redirect.
+> Articles whose LaTeX source is compiled to Lean statements are a section of
+> their own, `/leanify/`: see [Leanify-certified articles](LEANIFY_ARTICLES.md).
 > The companion engine described below (typed controlled language, proof
 > documents and article evidence) lives in this repository as the `Companion`
-> library.
+> library. A companion links passages of an original article to Lean theorems
+> through bindings that are written by hand; it is not a Leanify certificate.
 
 The companion engine supplies a language for precise mathematical statements,
 their interpretation in Lean, and their readable presentation.
@@ -52,10 +54,10 @@ the entire article. The earlier results it cites remain compiled dependencies.
 
 ```sh
 lake exe cache get
-python scripts/lean_mirror.py
-python scripts/lean_mirror.py --check
-python scripts/lean_mirror_article.py --check
-python scripts/test_lean_mirror.py
+python scripts/companion_export.py
+python scripts/companion_export.py --check
+python scripts/companion_article.py --check
+python scripts/test_companion.py
 python scripts/test_paper_source.py
 ```
 
@@ -68,20 +70,20 @@ line-selected excerpt are pinned by SHA-256 in `examples/paper-bridge/source.jso
 
 ## Website
 
-The site has a LeanMirror entry and a companion at `/lean-mirror/blest-spearman/`.
+The site has a companions section and a companion at `/companions/blest-spearman/`.
 Its full-article text comes from the exact pinned original LaTeX. The detailed
-Corollary 3.2 document is at `/lean-mirror/blest-spearman/corollary-3-2/`;
+Corollary 3.2 document is at `/companions/blest-spearman/corollary-3-2/`;
 its theorem and definition formulas come from the generated JSON. Clickable
 symbols lead to definitions; correspondence links lead to generated Lean API
 declarations. Both publication CI and Lean CI recompile and check freshness.
-The reader imports its proof rendering from the pinned LeanMirror dependency;
+The reader takes its proof rendering from `website/companion/`;
 subject-specific mathematics stays in this repository. A downloadable source
 bundle contains the pinned Lake project and all sources needed to check it.
 
 To build a local content preview:
 
 ```sh
-npm ci --prefix .lake/packages/lean-mirror
+npm ci --prefix .lake/packages/leanify
 npm ci --prefix website
 node website/build.mjs --handbook-only
 node website/check.mjs --handbook-only
@@ -103,16 +105,16 @@ also has a checked identity with `paperD unitHalf`.
 
 Recognizing the intended mathematics in the displayed statement and definitions
 is a human judgment. The parser, notation, foundational glossary, and rendering
-software have not themselves been formally verified. They are documented in
-the [LeanMirror repository](https://github.com/Corrram/lean-mirror).
+software have not themselves been formally verified. They are the `Companion`
+library and `website/companion/` of this repository.
 
-Extend the general language and compiler in LeanMirror. Keep subject-specific
+Extend the general language in the `Companion` library. Keep subject-specific
 models, vocabulary, definitions, and equivalence proofs in downstream projects
 such as this one. Update the pinned dependency only after checking the companions.
 
 ## Additional full-article readers
 
-The Chatterjee–Blest companion is at `/lean-mirror/xi-blest/`. It preserves
+The Chatterjee–Blest companion is at `/companions/xi-blest/`. It preserves
 arXiv:2603.09768v1 in full, including its numerical table and all figure panels.
 The two known false printed claims have visible notices and compiled
 counterexamples alongside the checked corrections. Its result and calculation
@@ -155,9 +157,9 @@ explicit `article-map.json` are built as article readers.
 ```sh
 python scripts/check_article_sources.py
 python scripts/test_article_sources.py
-python scripts/lean_mirror_article.py --check
+python scripts/companion_article.py --check
 # Recompile one authored map while extending it:
-python scripts/lean_mirror_article.py --paper Rockel2026XiBlest
+python scripts/companion_article.py --paper Rockel2026XiBlest
 ```
 
 Source-to-theorem bindings identify an exact label or a unique literal passage;
@@ -167,9 +169,9 @@ documents additionally use `checked_document%` on a closed validity certificate.
 An authored map may name a `proofDocumentNamespace` in the same paper module;
 the exporter compiles and extracts that namespace's proof documents alongside
 the theorem registry. This lets downstream articles add typed proof passages
-without adding subject-specific code to LeanMirror itself.
+without adding subject-specific code to the companion engine itself.
 
-The Chatterjee–Blomqvist reader at `/lean-mirror/xi-beta/` preserves
+The Chatterjee–Blomqvist reader at `/companions/xi-beta/` preserves
 arXiv:2606.30033v2, including the original wide title block, section equation
 numbers, bibliography and figures. Its date is pinned to the source version;
 rendering `\today` never silently substitutes the build date. All thirteen
@@ -186,14 +188,14 @@ encoding remains outstanding. These limits are stated in the reader itself.
 An optional `evidenceModule` names a module in the current paper namespace
 containing additional definition or statement bridges. It is compiled before
 the registry is exported. The subject-specific model stays downstream; the
-generic parser and renderer stay in the LeanMirror package.
+generic parser and renderer stay in the companion engine.
 
 Article exports sort JSON keys and the axiom/dependency collections so field
 ordering cannot invalidate a cross-platform rebuild. Source hashes, theorem
 types and ordered proof steps remain exact. A freshness failure reports the
 first differing data field rather than just a generic stale-export message.
 
-The Chatterjee–Spearman footrule reader at `/lean-mirror/xi-footrule/` preserves
+The Chatterjee–Spearman footrule reader at `/companions/xi-footrule/` preserves
 arXiv:2509.07232v1, including all fourteen definition and result blocks, two
 tables, three figures with nine panels, and twenty-seven references. The six
 checkerboard panels retain the original two rows of three. Eleven result blocks
@@ -211,7 +213,7 @@ the cubic at two distinct roots when `y=-1/2`. The corrected inverse theorem
 restricts the root to `[0,2]`. Numerical optimization experiments remain
 visible but are not presented as formal proofs.
 
-The joint Kendall–footrule–Blomqvist reader at `/lean-mirror/tau-footrule-beta/`
+The joint Kendall–footrule–Blomqvist reader at `/companions/tau-footrule-beta/`
 preserves arXiv:2607.12841v1. All nine result blocks, six proof environments,
 three published figures and nineteen references are retained. The original
 comment environment excludes two further source figures; the reader respects
@@ -230,7 +232,7 @@ already have the same footrule and beta. This scoped argument does not certify
 their earlier construction or every other printed proof step.
 
 
-The Chatterjee–Spearman reader at `/lean-mirror/xi-rho/` preserves
+The Chatterjee–Spearman reader at `/companions/xi-rho/` preserves
 arXiv:2506.15897v3. Its twenty-two result blocks, fifteen proof environments,
 five figures containing eleven panels, three rank-calculation headings and
 fifty-one references retain their source order. Fifteen result blocks have
@@ -253,7 +255,7 @@ the boundary term omitted by the separate journal formula; this reader does
 not incorrectly flag that corrected arXiv formula as false. Exhaustive
 verification of the original proof steps remains in progress.
 
-The rho–footrule reader at `/lean-mirror/rho-footrule/` preserves
+The rho–footrule reader at `/companions/rho-footrule/` preserves
 arXiv:2608.20176v1: forty result blocks, twenty-three proof environments,
 seven figures containing eight panels, author affiliations and thirty-seven
 references. Sixteen result blocks have compiled counterparts with explicit
@@ -277,7 +279,7 @@ later `x=1` paragraph, the abstract pair-measure and Kantorovich duality
 arguments, or every other printed proof step. Random-variable statements
 with only copula-law counterparts carry that limitation explicitly.
 
-The rho–Gini gamma reader at `/lean-mirror/rho-gamma/` preserves
+The rho–Gini gamma reader at `/companions/rho-gamma/` preserves
 arXiv:2609.19890v1, including all seventeen result blocks, fourteen references,
 the three authors and their shared affiliation, and the two original PDF
 figures (seven panels). All seventeen result blocks have compiled counterparts.
@@ -308,7 +310,7 @@ the compiled asset manifest. These provenance checks detect changed assets;
 they do not certify numerical plots or the rendering software itself.
 
 
-The approximation reader at `/lean-mirror/copula-approximation/` preserves
+The approximation reader at `/companions/copula-approximation/` preserves
 arXiv:2505.08045v2, including all eleven result blocks, nine figures with fifteen
 panels, the simulation table, appendix and thirty-two references. Ten result
 blocks have compiled counterparts. The numerical grid-choice example remains
@@ -336,7 +338,7 @@ without a claim of complete formal verification.
 
 ## Dependence properties of bivariate copula families
 
-The reader at `/lean-mirror/copula-families/` preserves the complete arXiv v3
+The reader at `/companions/copula-families/` preserves the complete arXiv v3
 article: eighteen numbered results, six tables, six figures with forty-four
 panels, the appendix proofs and sixty references. The printed date is 9 April
 2024; the arXiv version stamp is 6 April. Source files and figures remain

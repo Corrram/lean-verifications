@@ -11,7 +11,7 @@ import re
 import subprocess
 import tempfile
 from pathlib import Path
-from lean_mirror import ROOT, LAKE
+from companion_export import ROOT, LAKE
 
 BASE_DIRECTORY = ROOT/'examples/paper-bridge'
 
@@ -95,7 +95,7 @@ def export_article(directory,check):
     index=index_source(mapping)
     if check:
         if not INDEX.exists() or INDEX.read_text(encoding='utf-8')!=index:
-            raise SystemExit('Stale article theorem registry. Run python scripts/lean_mirror_article.py')
+            raise SystemExit('Stale article theorem registry. Run python scripts/companion_article.py')
     else: INDEX.write_text(index,encoding='utf-8',newline='\n')
     subprocess.run([LAKE,'build',namespace],cwd=ROOT,check=True)
     provenance=json.loads((DIRECTORY/'source.json').read_text(encoding='utf-8'))
@@ -114,7 +114,7 @@ def export_article(directory,check):
     pinned={str(p.resolve().relative_to(DIRECTORY.resolve())).replace('\\','/'):digest(p) for p in assets}
     with tempfile.TemporaryDirectory(dir=ROOT/'.lake') as temp:
         fresh=Path(temp)/'article.json'
-        if mapping['paperId']=='Rockel2026ExactBlest':exporter=ROOT/'scripts/ExportLeanMirrorArticle.lean'
+        if mapping['paperId']=='Rockel2026ExactBlest':exporter=ROOT/'scripts/ExportCompanionArticle.lean'
         else:
             exporter=Path(temp)/'Export.lean'
             documents=mapping['proofDocumentNamespace']+'.documents' if mapping.get('proofDocumentNamespace') else 'Lean.Json.mkObj []'
@@ -137,7 +137,7 @@ def export_article(directory,check):
                     print('Fresh:',repr(new)[:400],flush=True)
                 else:
                     print('Parsed evidence agrees; serialized field order differs.',flush=True)
-            raise SystemExit('Stale full article evidence. Run python scripts/lean_mirror_article.py')
+            raise SystemExit('Stale full article evidence. Run python scripts/companion_article.py')
         print('Full article evidence and all original assets are fresh.')
     else:
         OUT.write_text(generated,encoding='utf-8',newline='\n')

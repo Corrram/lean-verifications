@@ -25,7 +25,7 @@ LAKE = os.environ.get("LAKE", str(_direct) if _direct.exists() else "lake")
 
 def engine():
     path = ROOT / 'scripts/companion_engine.py'
-    spec = importlib.util.spec_from_file_location('lean_mirror_engine', path)
+    spec = importlib.util.spec_from_file_location('companion_engine', path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -42,7 +42,7 @@ def latex_document(data, mirror):
 \newtheorem*{corollary}{Corollary 3.2}
 \setlength{\emergencystretch}{3em}
 \begin{document}
-\title{Sharp deviation between $\nu$ and $\rho$\\\large A LeanMirror companion}
+\title{Sharp deviation between $\nu$ and $\rho$\\\large A checked companion}
 \author{Marcus Rockel}
 \date{}
 \maketitle
@@ -59,7 +59,7 @@ The proof follows the derivative argument in the published corollary. Every asse
 
 The online companion compares the complete original statement and proof with this version. Notation, rendering and correspondence with the intended mathematics remain inspectable presentation components. The rest of the article is not reproduced as an executable document here.
 
-To reproduce, run \texttt{python scripts/lean\_mirror.py --check} in the pinned repository after fetching its Lean dependencies.
+To reproduce, run \texttt{python scripts/companion\_export.py --check} in the pinned repository after fetching its Lean dependencies.
 \end{document}
 '''
     return text
@@ -79,13 +79,13 @@ def main() -> None:
     excerpts = mirror.load_source(OUTPUT.parent, source)
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     # Stage output so a failed exporter never overwrites the last successful artifact.
-    temp_root = ROOT / ".lake" / "lean-mirror-export"
+    temp_root = ROOT / ".lake" / "companion-export"
     temp_root.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=temp_root) as tmp:
         Path(tmp).resolve().relative_to(temp_root.resolve())
         fresh = Path(tmp) / OUTPUT.name
         fresh_json = Path(tmp) / COMPANION.name
-        run("env", "lean", "--run", "scripts/ExportLeanMirror.lean", str(fresh_json))
+        run("env", "lean", "--run", "scripts/ExportCompanion.lean", str(fresh_json))
         data = json.loads(fresh_json.read_text(encoding='utf-8'))
         data['original'] = {'provenance': source, 'latex': excerpts['corollary-3-2']}
         fresh_json.write_text(json.dumps(data, ensure_ascii=False, indent=2)+'\n', encoding='utf-8', newline='\n')
@@ -94,7 +94,7 @@ def main() -> None:
             generated = staged.read_text(encoding="utf-8")
             if args.check:
                 if not output.exists() or output.read_text(encoding="utf-8") != generated:
-                    raise SystemExit(f"Stale {output.name}. Run: python scripts/lean_mirror.py")
+                    raise SystemExit(f"Stale {output.name}. Run: python scripts/companion_export.py")
             else:
                 output.write_text(generated, encoding="utf-8", newline="\n")
                 print(f"Wrote {output}")
