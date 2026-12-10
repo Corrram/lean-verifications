@@ -8,7 +8,6 @@
   const proofs = window.lmProofs || {};
   const panel = document.querySelector('.lm-inspector');
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const highlights = typeof CSS !== 'undefined' && CSS.highlights && typeof Highlight === 'function';
   const short = name => String(name ?? '').split('.').pop();
   const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
   const empty = panel.innerHTML;
@@ -22,12 +21,66 @@
     r.setEndBefore(end);
     return r;
   }
-  function mark(name, keys) {
-    if (!highlights) return;
-    const ranges = keys.map(range).filter(Boolean);
-    if (ranges.length) CSS.highlights.set(name, new Highlight(...ranges));
-    else CSS.highlights.delete(name);
+  // The text of a marked sentence gets one box per line, drawn behind it. (A CSS highlight
+  // paints every glyph box of a formula on its own: ragged tiles, plain to see on a dark page.)
+  const article = document.getElementById('lm-article');
+  const layer = document.createElement('div');
+  layer.className = 'lm-marks';
+  layer.setAttribute('aria-hidden', 'true');
+  article.prepend(layer);
+  const marked = {};
+  function lineBoxes(r) {
+    const rects = [];
+    const walker = document.createTreeWalker(r.commonAncestorContainer, NodeFilter.SHOW_TEXT);
+    for (let n = walker.currentNode.nodeType === 3 ? walker.currentNode : walker.nextNode(); n; n = walker.nextNode()) {
+      if (!r.intersectsNode(n) || !n.data.trim() || n.parentElement.closest('.katex-mathml, .equation-number, .lm-marks, button')) continue;
+      const part = document.createRange();
+      part.selectNodeContents(n);
+      if (n === r.startContainer) part.setStart(n, r.startOffset);
+      if (n === r.endContainer) part.setEnd(n, r.endOffset);
+      for (const b of part.getClientRects()) if (b.width > 0.5 && b.height > 0.5) rects.push(b);
+    }
+    // a glyph belongs to the line that holds its middle, or that it mostly overlaps (indices, fractions)
+    rects.sort((a, b) => b.height - a.height);
+    let lines = [];
+    const add = (l, b) => { l.top = Math.min(l.top, b.top); l.bottom = Math.max(l.bottom, b.bottom); l.left = Math.min(l.left, b.left); l.right = Math.max(l.right, b.right); };
+    for (const b of rects) {
+      const middle = (b.top + b.bottom) / 2;
+      const line = lines.find(l => (middle > l.top && middle < l.bottom) || Math.min(l.bottom, b.bottom) - Math.max(l.top, b.top) > b.height / 2);
+      if (line) add(line, b);
+      else lines.push({top: b.top, bottom: b.bottom, left: b.left, right: b.right});
+    }
+    // boxes that still meet become one, so that no place is painted twice
+    for (let merged = true; merged;) {
+      merged = false;
+      for (let i = 0; i < lines.length && !merged; i++)
+        for (let k = i + 1; k < lines.length && !merged; k++) {
+          const a = lines[i], b = lines[k];
+          if (a.left - 6 < b.right && b.left - 6 < a.right && a.top - 3 < b.bottom && b.top - 3 < a.bottom) { add(a, b); lines.splice(k, 1); merged = true; }
+        }
+    }
+    return lines;
   }
+  function paint(name) {
+    layer.querySelectorAll('.lm-mark-' + name).forEach(e => e.remove());
+    const origin = layer.getBoundingClientRect();
+    for (const k of marked[name] ?? []) {
+      const r = range(k);
+      if (!r) continue;
+      for (const l of lineBoxes(r)) {
+        const box = document.createElement('div');
+        box.className = 'lm-mark lm-mark-' + name;
+        box.style.cssText = `left:${l.left - origin.left - 3}px;top:${l.top - origin.top - 2}px;width:${l.right - l.left + 6}px;height:${l.bottom - l.top + 4}px`;
+        layer.append(box);
+      }
+    }
+  }
+  function mark(name, keys) {
+    marked[name] = keys;
+    paint(name);
+  }
+  // the boxes follow the text when it is laid out again (width of the window, fonts, figures)
+  if (typeof ResizeObserver === 'function') new ResizeObserver(() => Object.keys(marked).forEach(paint)).observe(article);
 
   // ---- the Lean proof of a declaration, and the declarations it uses ----
 

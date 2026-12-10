@@ -15,7 +15,7 @@
   :root:not([data-theme="light"]) body.lm-compiled a:hover { color: #a9d0f2; }
   :root:not([data-theme="light"]) body.lm-compiled :is(code, pre, th) { background: var(--lm-panel); color: var(--lm-fg); }
   :root:not([data-theme="light"]) body.lm-compiled :is(blockquote, .article-table td, .mirror-full-article .katex a) { border-color: var(--lm-line); }
-  :root:not([data-theme="light"]) body.lm-compiled .mirror-full-article :target { background: #2a2718; outline-color: #2a2718; }
+  :root:not([data-theme="light"]) body.lm-compiled .mirror-full-article :target:not(.article-result) { background: #2a2718; outline-color: #2a2718; }
   :root:not([data-theme="light"]) body.lm-compiled .article-reference-notice { background: #2b2616; color: #e0d3ae; }
   :root:not([data-theme="light"]) body.lm-compiled .article-source-correction { background: #2e1b18; }
   /* figures are drawn on white */
@@ -63,3 +63,12 @@
 .lm-proof-lemma > summary { cursor: pointer; font-size: .85rem; }
 .lm-lemma { color: var(--lm-fg); }
 .lm-lemma:not(:disabled):hover { border-color: var(--lm-companion); }
+
+/* the boxes behind the text of the selected sentence, and of the one under the pointer */
+#lm-article { position: relative; z-index: 0; }
+.lm-marks { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.lm-mark { position: absolute; border-radius: 4px; }
+.lm-mark-lm-active { background: var(--lm-hl); }
+.lm-mark-lm-hover { background: var(--lm-hover); }
+/* a result that a link points to is marked by these boxes, not by the site's block colour (which would cover them) */
+body.lm-compiled .mirror-full-article .article-result:target { background: none; outline: 0; }
