@@ -93,8 +93,16 @@ regardless, start the workflow by hand with `full` set.
 
 Only `main` saves caches, one per fingerprint; branches read them. GitHub drops a
 cache that no run has read for seven days, so the workflow also runs twice a week.
-Without its cache the reference takes over an hour and needs the swap space the
-workflow adds; a build that still fails keeps its progress for the next run.
+Without its cache the reference takes hours. A build that fails or is cut off
+keeps its progress, and the next run resumes from it.
+
+The workflow builds the reference with `DOCGEN_SRC=file`, so that doc-gen4 takes
+source locations from the file system and starts no git process inside Lake: on
+the runner those calls fail once a package has no cached documentation.
+`website/source-links.mjs` then turns the locations into the GitHub permalinks
+doc-gen4 would have written, at the pinned revision of each dependency and at the
+published commit for this repository. A local `lake build Handbook:docs` keeps
+doc-gen4's default and needs none of this.
 
 The default URL prefix is `/lean-verifications/`. For an HTTP preview at `/`,
 set `SITE_BASE=/` for both build and check, then serve `dist`:

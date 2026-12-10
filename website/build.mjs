@@ -10,6 +10,7 @@ import { renderCompanion, validateCompanion } from './companion-page.mjs';
 import { fullArticle, renderFullArticle } from './article-companion.mjs';
 import { renderBlestReader } from './blest-reader.mjs';
 import { buildCompiledReader } from './compiled-reader.mjs';
+import { sourceLinkRewriter } from './source-links.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');
@@ -285,8 +286,12 @@ if (fs.existsSync(path.join(docs, 'index.html'))) {
   fs.cpSync(docs, path.join(out, 'api'), { recursive: true });
   // Native doc-gen4 navigation and search remain intact; add a way back to the handbook.
   const back = `<a class="handbook-return" href="${url()}">← Mathematical handbook</a>`;
-  const walk = (dir) => { for (const e of fs.readdirSync(dir, { withFileTypes: true })) { const p = path.join(dir, e.name); if (e.isDirectory()) walk(p); else if (e.name.endsWith('.html')) { const html = fs.readFileSync(p, 'utf8'); fs.writeFileSync(p, html.replace(/<main([^>]*)>/, `<main$1>${back}`).replace('</head>', `<style>.handbook-return{display:block;padding:.65rem 1rem;margin-bottom:1.5rem;background:#152d3b;color:#fff;font:14px system-ui;text-decoration:none}.handbook-return:hover{text-decoration:underline}</style></head>`)); } } };
+  // The publication workflow builds the reference with DOCGEN_SRC=file; see source-links.mjs.
+  const sourceLinks = sourceLinkRewriter({ root: fs.realpathSync(root), repo, sha, packages: JSON.parse(read('docbuild/lake-manifest.json')).packages });
+  let unlinked = 0;
+  const walk = (dir) => { for (const e of fs.readdirSync(dir, { withFileTypes: true })) { const p = path.join(dir, e.name); if (e.isDirectory()) walk(p); else if (/\.(bmp|json)$/.test(e.name)) { const data = fs.readFileSync(p, 'utf8'); const linked = sourceLinks(data); if (linked !== data) fs.writeFileSync(p, linked); } else if (e.name.endsWith('.html')) { const html = sourceLinks(fs.readFileSync(p, 'utf8')); if (html.includes('"file://')) unlinked += 1; fs.writeFileSync(p, html.replace(/<main([^>]*)>/, `<main$1>${back}`).replace('</head>', `<style>.handbook-return{display:block;padding:.65rem 1rem;margin-bottom:1.5rem;background:#152d3b;color:#fff;font:14px system-ui;text-decoration:none}.handbook-return:hover{text-decoration:underline}</style></head>`)); } } };
   walk(path.join(out, 'api'));
+  if (unlinked) console.log(`::warning::${unlinked} API pages still hold a file:// source location.`);
 } else if (!process.argv.includes('--handbook-only')) {
   throw new Error('doc-gen4 output missing. Run lake build Handbook:docs in docbuild, or use --handbook-only for a content preview.');
 }

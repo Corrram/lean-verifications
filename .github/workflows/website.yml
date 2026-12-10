@@ -26,7 +26,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    # Without its cache the API reference alone takes hours; see the build step.
+    timeout-minutes: 300
     env:
       SITE_BASE: /lean-verifications/
       SOURCE_SHA: ${{ github.sha }}
@@ -175,12 +176,12 @@ jobs:
       - name: Include all project modules and refresh rendered documentation
         if: steps.built.outputs.cache-hit != 'true'
         run: python scripts/prepare_docs.py
-      - name: Add swap space for the documentation build
-        # Without its cache, doc-gen4 analyses Lean core and Mathlib again and
-        # the runner has run out of memory doing so.
+      - name: Give the documentation build memory to spare
+        # Without its cache, doc-gen4 analyses Lean core and Mathlib again.
         if: steps.built.outputs.cache-hit != 'true'
         continue-on-error: true
         run: |
+          sudo sysctl -w vm.overcommit_memory=1
           sudo fallocate -l 8G /mnt/docs-swap
           sudo chmod 600 /mnt/docs-swap
           sudo mkswap /mnt/docs-swap
@@ -191,17 +192,26 @@ jobs:
         id: docs-build
         if: steps.built.outputs.cache-hit != 'true'
         working-directory: docbuild
+        # Leaves the job time to save the progress of a build that is cut off here.
+        timeout-minutes: 240
         env:
-          LEAN_NUM_THREADS: '2'
+          # doc-gen4's default asks git for every package's remote and commit from
+          # inside Lake. On the runner each of these calls fails with "resource
+          # exhausted (error code: 12)" as soon as a package without cached
+          # documentation needs one, whatever memory is free. With `file` it asks
+          # nothing, and the site build turns the locations into the same GitHub
+          # permalinks (website/source-links.mjs).
+          DOCGEN_SRC: file
+          LEAN_NUM_THREADS: '3'
         run: |
           /usr/bin/time -v lake build Handbook:docs || {
-            echo "::warning::The first documentation pass failed. Resuming it with one Lean thread."
-            LEAN_NUM_THREADS=1 /usr/bin/time -v lake build Handbook:docs
+            echo "::warning::The first documentation pass failed. Resuming it with two Lean threads."
+            LEAN_NUM_THREADS=2 /usr/bin/time -v lake build Handbook:docs
           }
-      - name: Keep the progress of a failed documentation build
+      - name: Keep the progress of an unfinished documentation build
         # Under a key that is never an exact match, so that the next run resumes
         # from it but cannot mistake it for a finished reference.
-        if: failure() && steps.docs-build.conclusion == 'failure' && github.ref == 'refs/heads/main'
+        if: always() && (steps.docs-build.conclusion == 'failure' || steps.docs-build.conclusion == 'cancelled') && github.ref == 'refs/heads/main'
         uses: actions/cache/save@v5
         with:
           path: |
