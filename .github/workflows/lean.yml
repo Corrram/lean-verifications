@@ -29,9 +29,9 @@ jobs:
         run: git diff --exit-code -- lean-toolchain lakefile.toml lake-manifest.json
       - name: Check article correspondence prototype and generated LaTeX
         run: |
-          python scripts/test_lean_mirror.py
-          python scripts/lean_mirror.py --check
-          python scripts/lean_mirror_article.py --check
+          python scripts/test_companion.py
+          python scripts/companion_export.py --check
+          python scripts/companion_article.py --check
           python scripts/test_paper_source.py
           python scripts/test_article_sources.py
           python scripts/test_article_evidence.py
