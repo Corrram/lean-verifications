@@ -65,7 +65,7 @@ for (const article of metadata.fullArticles) {
 const leanifyIndex = fs.readFileSync(path.join(out, 'leanify', 'index.html'), 'utf8');
 for (const article of metadata.leanifyArticles) {
   const directory = path.join(out, article.route);
-  for (const name of ['index.html', 'article.tex', 'article.leanify.json', 'article.leanify.md'])
+  for (const name of ['index.html', 'article.tex', 'article.leanify.json', 'article.leanify.md', 'lean/index.html', 'lean/article.lean'])
     assert(fs.existsSync(path.join(directory, name)), `Leanify article ${article.id}: ${name} missing`);
   const report = JSON.parse(fs.readFileSync(path.join(directory, 'article.leanify.json'), 'utf8'));
   assert.equal(report.claims.length, article.claims, `Leanify article ${article.id}: claim count`);
@@ -77,6 +77,12 @@ for (const article of metadata.leanifyArticles) {
   for (const item of [...report.claims, ...report.definitions])
     assert(proofs[item.justification.split('.').pop()], `Leanify article ${article.id}: no Lean proof shown for ${item.justification}`);
   const page = fs.readFileSync(path.join(directory, 'index.html'), 'utf8');
+  // the Lean version states every claim and every definition
+  const lean = fs.readFileSync(path.join(directory, 'lean', 'article.lean'), 'utf8');
+  const leanPage = fs.readFileSync(path.join(directory, 'lean', 'index.html'), 'utf8');
+  report.claims.forEach((c, k) => assert(lean.includes(`theorem claim${k} :`) && leanPage.includes(`id="claim-${k}"`), `Leanify article ${article.id}: claim ${k} missing from the Lean version`));
+  report.definitions.forEach((d, i) => assert(lean.includes(d.undefined ? `-- ${d.name}:` : `def ${d.name} :=`) && leanPage.includes(`id="definition-${i}"`), `Leanify article ${article.id}: definition ${d.name} missing from the Lean version`));
+  assert(page.includes(`href="${base}${article.route}lean/"`), `Leanify article ${article.id}: no link to the Lean version`);
   for (const asset of ['assets/leanify-site.css', 'assets/leanify-site.js', article.route + 'proofs.js'])
     assert(page.includes(`"${base}${asset}"`) && fs.existsSync(path.join(out, asset)), `Leanify article ${article.id}: ${asset} missing`);
   // the address of the reader before the split

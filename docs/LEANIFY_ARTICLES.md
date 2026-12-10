@@ -30,8 +30,9 @@ certificate and its reports are those of the text that is published.
 `website/build.mjs` lists every paper that has `Source/article.leanify.json` on the
 index `/leanify/`, with the counts of its report, and builds its reader at
 `/leanify/<id>/` (`website/compiled-reader.mjs`, with the reader of the pinned
-Leanify package). `<id>` is the identifier of the paper's companion. The reader's
-earlier address, `/lean-mirror/<id>/compiled/`, redirects.
+Leanify package). `<id>` is the `id` of the folder's `reader.json`, and without one
+the identifier of the paper's companion. Earlier addresses redirect: the
+companion's identifier under `/leanify/`, and `/lean-mirror/<id>/compiled/`.
 
 The reader shows, for every result, how Lean states it and how Lean proves it:
 
@@ -45,6 +46,18 @@ The reader shows, for every result, how Lean states it and how Lean proves it:
   declaration that the certificate names (`Proofs.proofK`) and follows it through
   the article's Lean files into the development under `Papers/<PaperId>/`, each
   step with a link to its line on GitHub at the published commit.
+
+- In a Lean statement, the name of a definition of the article (`Phi`, `rho`) is a
+  button: it opens that definition under the statement.
+- Above the claims of a sentence, the reader shows the sentence as the article
+  prints it. A click on it shows its place in the article.
+
+`/leanify/<id>/lean/` is the **Lean version** of the article: every definition and
+every claim that Leanify reads, as Lean states it, in the order of the article, with
+the place of each proof. `/leanify/<id>/lean/article.lean` is the same as one text.
+Both are made from the report (`website/lean-version.mjs`). They are listings to
+read: the statements are those that Lean prints, and the files that Lean checks
+are the ones of `Papers/<PaperId>/Source`.
 
 `compiled-reader.mjs` collects these proofs into `/leanify/<id>/proofs.js` from the
 Lean files beside `article.tex` and those of the paper one folder up. The page's
@@ -60,6 +73,6 @@ section, described in [COMPANIONS.md](COMPANIONS.md).
 
 Create `Papers/<PaperId>/Source` as described in Leanify's documentation, build
 `Papers.<PaperId>.Source.Certified`, and commit the generated reports. With
-`article.bbl`, `images/` and an optional `reader.json` (title, source address and
+`article.bbl`, `images/` and an optional `reader.json` (address `id`, title, source address and
 date, the article's own marking macros) beside `article.tex`, the folder is complete
 in itself and the page shows exactly the text that was certified.

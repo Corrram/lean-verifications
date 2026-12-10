@@ -1,4 +1,5 @@
 {
+  "id": "exact-blest-regions",
   "title": "Rank weighting and asymmetry in Blest's rank correlation, compiled from its source",
   "sourceURL": "https://github.com/Corrram/lean-verifications/tree/main/Papers/Rockel2026ExactBlest/Source",
   "sourceDate": "2026-12-02",

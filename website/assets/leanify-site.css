@@ -44,7 +44,7 @@
 
 /* the inspector: a claim, its status, and the tabs for its Lean statement and proof */
 .lm-result-title { font-weight: 650; font-size: 1.05rem; margin: 2px 0 4px; }
-.lm-sentence-head { margin: 18px 0 -4px; }
+.lm-sentence-head { margin: 22px 0 -2px; }
 .lm-claim { border-top: 1px solid var(--lm-line); padding-top: 10px; margin-top: 12px; }
 .lm-claim h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font: 650 1rem/1.3 system-ui, sans-serif; color: var(--lm-fg); }
 .lm-pill { margin-left: auto; font-weight: 500; font-size: .78rem; border: 1px solid var(--lm-line); border-radius: 999px; padding: 2px 8px 2px 5px; background: var(--lm-bg); white-space: nowrap; }
@@ -74,3 +74,38 @@
 body.lm-compiled .mirror-full-article .article-result:target { background: none; outline: 0; }
 /* the parts of a proof tab: the statement, its proof, the entry of the certificate */
 .lm-step { font-weight: 650; color: var(--lm-fg); margin: 12px 0 2px; text-transform: uppercase; letter-spacing: .05em; font-size: .72rem; }
+
+/* the Lean version of an article (`/leanify/<id>/lean/`) */
+.lv-main { max-width: 980px; margin: 0 auto; padding: 0 16px 64px; }
+.lv-section > h2 { font: 650 1.25rem/1.3 system-ui, sans-serif; color: var(--lm-fg); margin: 40px 0 4px; padding-top: 12px; border-top: 2px solid var(--lm-line); scroll-margin-top: 70px; }
+.lv-section:is(.lv-text, .lv-proof) > h2 { font-size: 1rem; color: var(--lm-muted); border-top-width: 1px; }
+.lv-back { font: 400 .8rem system-ui, sans-serif; margin-left: .6em; }
+.lv-item { margin: 16px 0 22px; scroll-margin-top: 70px; }
+.lv-item:target { outline: 2px solid var(--lm-companion); outline-offset: 8px; border-radius: 4px; }
+.lv-item .lm-kicker { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+.lv-item .lm-reading { margin: 4px 0; }
+.lv-item pre.lm-code, .lv-main pre.lm-code { white-space: pre-wrap; font-size: .85rem; line-height: 1.5; border: 1px solid var(--lm-line); border-radius: 6px; padding: 10px 12px; margin: 6px 0; background: var(--lm-panel); color: var(--lm-fg); }
+.lv-page .lm-results li a { text-decoration: none; }
+.lv-page .lm-results li a:hover { text-decoration: underline; }
+
+/* a definition of the article named in a Lean statement: it opens under the statement */
+.lm-def { font: inherit; color: var(--lm-definition); background: none; border: 0; border-bottom: 1px dotted var(--lm-definition); padding: 0; margin: 0; cursor: pointer; text-decoration: none; }
+a.lm-def, body.lm-compiled a.lm-def { color: var(--lm-definition); }
+.lm-def:hover { border-bottom-style: solid; }
+.lm-def-card { position: relative; margin: 6px 0 10px 2px; padding: 2px 0 0 10px; border-left: 2px solid var(--lm-definition); }
+.lm-def-card > p { margin: 0 0 2px; padding-right: 24px; }
+.lm-def-card .katex { font-size: 1.05em; }
+.lm-def-close { position: absolute; right: 0; top: 0; border: 0; background: none; font-size: 1.1rem; line-height: 1; cursor: pointer; color: var(--lm-muted); }
+
+/* the sentence as the article prints it, at the head of what Lean reads from it */
+.lm-quote { display: block; margin: 10px 0 4px; padding: 8px 12px 6px; border: 1px solid var(--lm-line); border-left: 3px solid var(--lm-prose); border-radius: 6px; background: var(--lm-bg); cursor: pointer; }
+.lm-quote.lm-text { border-left-color: var(--lm-text); } .lm-quote.lm-companion { border-left-color: var(--lm-companion); }
+.lm-quote.lm-definition, .lm-quote.lm-notion { border-left-color: var(--lm-definition); } .lm-quote.lm-quoted { border-left-color: var(--lm-quoted); }
+.lm-quote.lm-unverified { border-left-color: var(--lm-unverified); } .lm-quote.lm-refuted, .lm-quote.lm-failed { border-left-color: var(--lm-failed); }
+.lm-quote:hover, .lm-quote:focus-visible { border-color: var(--lm-companion); }
+.lm-quote .lm-kicker { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 4px; text-transform: none; letter-spacing: 0; font-size: .78rem; }
+.lm-quote .lm-dot { cursor: inherit; }
+.lm-quote-go { margin-left: auto; color: var(--lm-companion); }
+.lm-quote-text { font: .95rem/1.6 Georgia, 'Times New Roman', serif; color: var(--lm-fg); overflow-x: auto; }
+.lm-quote-text :is(p, div) { margin: 0; } .lm-quote-text .katex-display { margin: .4em 0; }
+.lm-quote-text .equation-number { display: none; }

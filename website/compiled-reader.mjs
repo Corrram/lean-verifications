@@ -5,6 +5,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {createHash} from 'node:crypto';
+import katex from 'katex';
+import {leanSections, leanText, renderLeanVersion} from './lean-version.mjs';
 
 /**
  * Build the reader of `Papers/<paperId>/Source/article.tex` at `page` (the article's
@@ -125,7 +127,7 @@ export async function buildCompiledReader({root, out, url, api, source: reposito
     sourceURL, sourceDate: config.sourceDate ?? '',
     assets: {icon: url('assets/favicon.svg'), styles: [url('assets/katex/katex.min.css'), url('assets/style.css'), url('assets/leanify-reader.css'), url('assets/leanify-site.css')],
       script: url('assets/leanify-site.js'), proofs: url(page + 'proofs.js')},
-    links: [{href: url('leanify/'), label: 'Leanify-certified articles'}, {href: url(route), label: 'Original article + companion'}, {href: url(page + 'article.tex'), label: 'Compiled source'},
+    links: [{href: url('leanify/'), label: 'Leanify-certified articles'}, {href: url(page + 'lean/'), label: 'Lean version'}, {href: url(route), label: 'Original article + companion'}, {href: url(page + 'article.tex'), label: 'Compiled source'},
       {href: url(page + 'article.leanify.json'), label: 'Certificate report'}],
     declarationURL: (name, module) => module ? api(module) + '#' + name : null,
     intro: `This page renders <code>Papers/${paperId}/Source/article.tex</code>, the text that the Lean kernel compiles. ` +
@@ -141,6 +143,30 @@ export async function buildCompiledReader({root, out, url, api, source: reposito
   const destination = path.join(out, page);
   fs.mkdirSync(destination, {recursive: true});
   fs.writeFileSync(path.join(destination, 'index.html'), html);
+  // The Lean version: all definitions and claims as Lean states them, as a page and as one file.
+  // (the printed heading of each result, from the rendered article: `Lemma 2.1 (Coupling representation)`)
+  const headings = {};
+  for (const m of html.matchAll(/<section class="article-result"[^>]*\bid="article-([^"]+)"[^>]*><h[34]>(.*?)<\/h[34]>/gs)) {
+    const heading = m[2].replace(/<\/?(?:a|button)\b[^>]*>/g, '').replace(/\.\s*$/, '').trim();
+    const text = heading.replace(/<span class="katex-html".*?<\/span>(?=<\/span>)/gs, '').replace(/<annotation[^>]*>(.*?)<\/annotation>/gs, '\u0001$1\u0002')
+      .replace(/<math.*?\u0001(.*?)\u0002.*?<\/math>/gs, '$$$1$$').replace(/<[^>]+>/g, '').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/\u200b/g, '').replace(/\s+/g, ' ').trim();
+    headings[m[1]] = {html: heading, text};
+  }
+  const sections = leanSections(report, {proofs, headings: Object.fromEntries(report.sentences.filter(s => s.label)
+    .map(s => [s.label, headings[s.label.replace(/[^A-Za-z0-9]+/g, '-')]]).filter(([, h]) => h))});
+  // (a reading can leave a superscript without its argument, `\\gamma^_{x}`: shown as an empty one)
+  const tex = (source, display = false) => katex.renderToString(source.replace(/\^(?=_|\s|\)|$)/g, '^{}'), {displayMode: display, throwOnError: false, strict: 'ignore', macros: {'\\CC': '\\mathcal{C}'}, output: 'htmlAndMathml'});
+  const cleanTitle = title.replace(/, compiled from its source$/, '');
+  fs.mkdirSync(path.join(destination, 'lean'), {recursive: true});
+  fs.writeFileSync(path.join(destination, 'lean', 'index.html'), renderLeanVersion(report, sections, {
+    title: cleanTitle, paperId, reader: url(page), source: repositorySource, download: url(page + 'lean/article.lean'),
+    assets: {icon: url('assets/favicon.svg'), styles: [url('assets/katex/katex.min.css'), url('assets/style.css'), url('assets/leanify-reader.css'), url('assets/leanify-site.css')]},
+    links: [{href: url(page), label: 'Article'}, {href: url(page + 'lean/article.lean'), label: 'Download .lean'}, {href: url(page + 'article.leanify.md'), label: 'Certificate report'}, {href: url('leanify/'), label: 'Leanify-certified articles'}],
+    reading: source => tex(source),
+    symbol: s => tex(s.startsWith('^') ? '(\\cdot)' + s : s === '\\widehat' ? '\\widehat{\\cdot}' : s),
+  }));
+  fs.writeFileSync(path.join(destination, 'lean', 'article.lean'), leanText(report, sections, {title: cleanTitle, paperId,
+    sourceURL: repositorySource ? repositorySource.replace('/blob/', '/tree/') + `Papers/${paperId}/Source` : ''}));
   // (a script, not JSON to fetch: the reader takes its proofs from `window.lmProofs`)
   fs.writeFileSync(path.join(destination, 'proofs.js'), `window.lmProofs = ${JSON.stringify(proofs).replaceAll('<', '\\u003c')};\n`);
   fs.copyFileSync(path.join(dir, 'article.tex'), path.join(destination, 'article.tex'));

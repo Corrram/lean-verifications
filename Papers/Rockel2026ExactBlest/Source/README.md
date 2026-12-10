@@ -51,7 +51,7 @@ of Remark 4.9 (a) and the areas of Section 5 are prose and are not checked.
 
 ## Read it online
 
-The [reader](https://corrram.github.io/lean-verifications/leanify/blest-spearman/)
+The [reader](https://corrram.github.io/lean-verifications/leanify/exact-blest-regions/)
 shows the article with a marker at every sentence: what Leanify read there, the Lean
 statement, and how it is verified.
 

@@ -120,7 +120,7 @@
     const name = short(item.justification);
     const api = item.justificationURL ? ` · <a href="${esc(item.justificationURL)}">API reference</a>` : '';
     if (!item.justification) return '<p class="lm-small">The certificate records no proof of this.</p>';
-    const stated = statement ? `<p class="lm-small lm-step">Statement that is proved</p><pre class="lm-code"><code>${esc(statement)}</code></pre>` : '';
+    const stated = statement ? `<p class="lm-small lm-step">Statement that is proved</p><pre class="lm-code"><code>${linkDefinitions(statement)}</code></pre>` : '';
     if (!proofs[name]) return `${stated}<p class="lm-small">${what}: <code>${esc(item.justification)}</code>${api}</p>`;
     const entry = proofs[name];
     const k = (/\d+$/.exec(name) ?? [''])[0];
@@ -143,7 +143,31 @@
       ${panels.map(([, html], i) => `<div role="tabpanel" class="lm-tabpanel" id="lm-panel-${id}-${i}" aria-labelledby="lm-tab-${id}-${i}"${i ? ' hidden' : ''}>${html}</div>`).join('')}`;
   }
   const premise = p => `<li><button type="button" class="lm-jump" data-sentence="${p.sentence}"><span class="lm-dot lm-${p.status}" aria-hidden="true"></span>Claim ${p.claim} · sentence ${p.sentence + 1}</button></li>`;
-  const copyable = code => `<div class="lm-copyable"><button type="button" class="lm-copy">Copy</button><pre class="lm-code"><code>${esc(code)}</code></pre></div>`;
+  // The definitions of the article, by their Lean names: a name in a Lean statement opens its definition.
+  const definitions = new Map();
+  for (const [k, d] of Object.entries(data)) for (const def of d.definitions) definitions.set(def.name, {...def, sentence: k, line: d.line});
+  /** Lean code as HTML, the article's definitions as buttons. A name that the code binds is a variable. */
+  function linkDefinitions(code, own = null) {
+    const bound = new Set();
+    for (const m of code.matchAll(/(?:∀|∃!?|fun|λ|∫)\s*((?:\([^()]*\)\s*)+|[A-Za-z_][\w']*(?:\s+[A-Za-z_][\w']*)*)/g))
+    for (const group of m[1].startsWith('(') ? m[1].matchAll(/\(([^():]*)/g) : [[, m[1]]])
+      for (const v of group[1].trim().split(/\s+/)) bound.add(v);
+    let out = '', at = 0;
+    for (const m of code.matchAll(/[A-Za-z_][\w'!?]*(?:\.[A-Za-z_][\w'!?]*)*/g)) {
+      out += esc(code.slice(at, m.index));
+      out += definitions.has(m[0]) && m[0] !== own && !bound.has(m[0]) ? `<button type="button" class="lm-def" data-def="${esc(m[0])}" title="Definition of ${esc(m[0])}">${esc(m[0])}</button>` : esc(m[0]);
+      at = m.index + m[0].length;
+    }
+    return out + esc(code.slice(at));
+  }
+  const definitionCard = name => {
+    const d = definitions.get(name);
+    return `<div class="lm-def-card" data-def-card="${esc(name)}"><p class="lm-small"><strong>${d.symbol}</strong> is <code>${esc(name)}</code> in Lean ·
+      <button type="button" class="lm-jump" data-sentence="${d.sentence}"><span class="lm-dot lm-definition" aria-hidden="true"></span>defined in sentence ${Number(d.sentence) + 1}, line ${d.line}</button>
+      <button type="button" class="lm-def-close" aria-label="Close the definition of ${esc(name)}">×</button></p>
+      <pre class="lm-code"><code>def ${esc(name)} :=\n${linkDefinitions(d.lean.split('\n').map(l => '  ' + l).join('\n'), name)}</code></pre></div>`;
+  };
+  const copyable = (code, own = null) => `<div class="lm-copyable"><button type="button" class="lm-copy">Copy</button><pre class="lm-code"><code>${linkDefinitions(code, own)}</code></pre></div>`;
 
   function claimHTML(c) {
     const refuted = c.status === 'refuted';
@@ -171,7 +195,7 @@
   function definitionHTML(d) {
     return `<section class="lm-claim"><h3>Definition of <span class="lm-symbol">${d.symbol}</span><span class="lm-pill lm-definition"><span class="lm-dot lm-definition" aria-hidden="true"></span>Well defined</span></h3>
       ${tabbed([
-        ['Lean value', copyable(d.lean)],
+        ['Lean value', copyable(d.lean, d.name)],
         ['Lean proof', '<p class="lm-small">That the definition makes sense:</p>' + proofPanel(d, 'Proved by')],
         ['Conditions', `<p class="lm-small">The definition makes sense under this condition:</p><pre class="lm-code"><code>${esc(d.wellDefined)}</code></pre>`],
       ])}</section>`;
@@ -218,6 +242,29 @@
     summary.querySelector('.lm-legend')?.before(index);
   }
 
+  // ---- a sentence as the article prints it, beside what Lean reads from it ----
+
+  /** Where a sentence stands: its result, the proof of a result, or the running text. */
+  function context(k) {
+    const r = results.find(x => x.keys.includes(String(k)));
+    if (r) return r.title;
+    const p = results.find(x => x.proof && sentencesIn(x.proof).includes(String(k)));
+    return p ? `Proof of ${p.title}` : data[k].environment === 'text' ? 'Running text' : esc(data[k].environment);
+  }
+  /** The printed sentence, copied from the article. A click on it shows it in the article. */
+  function quote(k) {
+    const r = range(k);
+    if (!r) return '';
+    const box = document.createElement('div');
+    box.append(r.cloneContents());
+    box.querySelectorAll('button, .lm-end, .lm-marks').forEach(e => e.remove());
+    box.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
+    box.querySelectorAll('a').forEach(a => a.replaceWith(...a.childNodes));
+    return `<div class="lm-quote lm-${data[k].status}" role="button" tabindex="0" data-goto="${k}" title="Show this sentence in the article">
+      <p class="lm-kicker"><span class="lm-dot lm-${data[k].status}" aria-hidden="true"></span>${context(k)} · sentence ${Number(k) + 1}, line ${data[k].line} <span class="lm-quote-go">show in the article ↗</span></p>
+      <div class="lm-quote-text">${box.innerHTML}</div></div>`;
+  }
+
   // ---- the inspector ----
 
   function show(html, hash) {
@@ -241,7 +288,7 @@
     show(`<header class="lm-inspector-head"><p class="lm-kicker">Sentence ${Number(k) + 1} · line ${d.line} · ${esc(d.environment)}</p>
       <p class="lm-status lm-${d.status}">${esc(d.label)}</p>${close}</header>
       ${r && r.keys.length > 1 ? `<p class="lm-small"><button type="button" class="lm-jump" data-result="${esc(r.id)}">All of ${r.title} in Lean</button></p>` : ''}
-      ${sentenceBody(d)}`, '#sentence-' + (Number(k) + 1));
+      ${quote(k)}${sentenceBody(d)}`, '#sentence-' + (Number(k) + 1));
     if (dot) { dot.setAttribute('aria-pressed', 'true'); if (scroll) bring(dot); }
     mark('lm-active', [k]);
   }
@@ -259,7 +306,7 @@
     show(`<header class="lm-inspector-head"><p class="lm-kicker">Result in Lean</p>
       <p class="lm-result-title">${r.title}</p><p class="lm-small">${verdict(r.claims)}. Each claim below is one statement that Lean reads from the text, with its proof.</p>${close}</header>
       ${r.keys.filter(k => data[k].claims.length || data[k].definitions.length).map(k =>
-        `<p class="lm-sentence-head"><button type="button" class="lm-jump" data-sentence="${k}"><span class="lm-dot lm-${data[k].status}" aria-hidden="true"></span>Sentence ${Number(k) + 1} · line ${data[k].line}</button></p>${sentenceBody(data[k])}`).join('')}
+        `<div class="lm-sentence-head">${quote(k)}</div>${sentenceBody(data[k])}`).join('')}
       ${printed}`, '#' + id);
     r.heading.querySelector('.lm-result-open')?.setAttribute('aria-pressed', 'true');
     if (scroll) bring(r.heading);
@@ -267,6 +314,13 @@
   }
 
   document.addEventListener('click', e => {
+    // the printed sentence in the inspector shows its place in the article; the inspector stays
+    const go = e.target.closest('[data-goto]');
+    if (go) {
+      const dot = document.querySelector(`.lm-dot[data-sentence="${go.dataset.goto}"]`);
+      if (dot) { bring(dot); mark('lm-hover', [go.dataset.goto]); }
+      return;
+    }
     const result = e.target.closest('[data-result]');
     if (result) { selectResult(result.dataset.result, !result.classList.contains('lm-result-open')); return; }
     const b = e.target.closest('.lm-dot[data-sentence], .lm-jump[data-sentence]');
@@ -280,6 +334,21 @@
       }
       return;
     }
+    // a definition named in a Lean statement opens under that statement, and closes again
+    const def = e.target.closest('.lm-def');
+    if (def) {
+      const block = def.closest('.lm-copyable') ?? def.closest('pre');
+      const open = [...block.parentElement.children].find(x => x.dataset?.defCard === def.dataset.def && x.compareDocumentPosition(block) & Node.DOCUMENT_POSITION_PRECEDING);
+      if (open) open.remove();
+      else {
+        let last = block;
+        while (last.nextElementSibling?.dataset?.defCard) last = last.nextElementSibling;
+        last.insertAdjacentHTML('afterend', definitionCard(def.dataset.def));
+      }
+      return;
+    }
+    const defClose = e.target.closest('.lm-def-close');
+    if (defClose) { defClose.closest('.lm-def-card').remove(); return; }
     const copy = e.target.closest('.lm-copy');
     if (copy) {
       navigator.clipboard?.writeText(copy.nextElementSibling.textContent).then(() => {
@@ -304,6 +373,7 @@
   });
   // the arrow keys move between the tabs of a claim
   document.addEventListener('keydown', e => {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('[data-goto]')) { e.preventDefault(); e.target.click(); return; }
     const tab = e.target.closest?.('.lm-tab');
     if (!tab || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) return;
     const all = [...tab.parentElement.children];
