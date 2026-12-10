@@ -83,6 +83,19 @@ preparation script refreshes HTML and this project's declarations and source
 links. Retiring a project module also clears the reference database, so removed
 modules do not survive in cached navigation, search, or tactic indexes.
 
+The finished API reference is cached under a fingerprint of everything the Lean
+build reads: the Lean sources, `Papers/*/Source`, `examples/`, `scripts/`, the
+pins, and the workflow itself. A push that changes none of these, such as an
+edit of the handbook or of `website/`, reuses that reference: it runs the checks
+that need no Lean, builds the site, and deploys within a few minutes. Its API
+pages then link to the sources at the commit they were built from. To rebuild
+regardless, start the workflow by hand with `full` set.
+
+Only `main` saves caches, one per fingerprint; branches read them. GitHub drops a
+cache that no run has read for seven days, so the workflow also runs twice a week.
+Without its cache the reference takes over an hour and needs the swap space the
+workflow adds; a build that still fails keeps its progress for the next run.
+
 The default URL prefix is `/lean-verifications/`. For an HTTP preview at `/`,
 set `SITE_BASE=/` for both build and check, then serve `dist`:
 
@@ -101,7 +114,9 @@ the publication workflow.
 ## Publication and provenance
 
 `.github/workflows/website.yml` builds proofs, doc-gen4, and the handbook on
-pushes to `main`, pull requests, and manual dispatch. Only branch builds can
+pushes to `main`, pull requests, its schedule, and manual dispatch. It runs
+every check of `.github/workflows/lean.yml`, which therefore covers the other
+branches only. Only branch builds can
 deploy. GitHub Pages must use **GitHub Actions** as its source.
 
 The deploy job receives only the Pages and OIDC permissions it needs; pull

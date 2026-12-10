@@ -2,22 +2,41 @@ name: Lean
 
 on:
   push:
+    # The website workflow builds and checks every push to main.
+    branches-ignore: [main]
   pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  # A newer push to the same branch replaces the run of the older one.
+  group: lean-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
+      - name: Restore the Lake build cache
+        # Only main saves this cache (website workflow); every branch reads it.
+        # Lake revalidates all traces, so a cache from other pins is reused
+        # for whatever did not change.
+        uses: actions/cache/restore@v5
+        with:
+          path: .lake
+          key: lake-v2-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain') }}-${{ hashFiles('lake-manifest.json') }}-${{ github.sha }}
+          restore-keys: |
+            lake-v2-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain') }}-${{ hashFiles('lake-manifest.json') }}-
+            lake-v2-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain') }}-
       - uses: leanprover/lean-action@v1
         with:
           build: "true"
           test: "false"
           use-mathlib-cache: "true"
+          use-github-cache: "false"
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'

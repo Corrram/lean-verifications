@@ -4,7 +4,16 @@ on:
   push:
     branches: [main]
   pull_request:
+  schedule:
+    # GitHub deletes a cache that no run has read for seven days, and a build
+    # without the caches takes over an hour. Two short runs a week keep them.
+    - cron: '17 4 * * 1,4'
   workflow_dispatch:
+    inputs:
+      full:
+        description: Rebuild Lean and the API reference even if their inputs are unchanged
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -31,11 +40,93 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
+      - name: Fingerprint what the Lean build and the API reference read
+        # Lean sources, the article sources Leanify compiles, the inputs of the
+        # Lean-backed companion checks, and every pin. Nothing else reaches Lean.
+        id: keys
+        env:
+          TOOLCHAIN: ${{ hashFiles('lean-toolchain') }}
+          MANIFEST: ${{ hashFiles('lake-manifest.json') }}
+          DOCS_TOOLCHAIN: ${{ hashFiles('lean-toolchain', 'docbuild/lakefile.toml') }}
+          DOCS_MANIFESTS: ${{ hashFiles('lake-manifest.json', 'docbuild/lake-manifest.json') }}
+          INPUTS: ${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json', 'docbuild/lean-toolchain', 'docbuild/lakefile.toml', 'docbuild/lake-manifest.json', '*.lean', 'Companion/**', 'Verification/**', 'Papers/**/*.lean', 'Papers/**/Source/**', 'examples/**', 'scripts/**', '.github/workflows/website.yml') }}
+        run: |
+          {
+            echo "lake=lake-v2-${RUNNER_OS}-${RUNNER_ARCH}-${TOOLCHAIN}-${MANIFEST}-${INPUTS}"
+            echo "lake-same-pins=lake-v2-${RUNNER_OS}-${RUNNER_ARCH}-${TOOLCHAIN}-${MANIFEST}-"
+            echo "lake-same-toolchain=lake-v2-${RUNNER_OS}-${RUNNER_ARCH}-${TOOLCHAIN}-"
+            echo "lake-before-v2=lake-${RUNNER_OS}-${RUNNER_ARCH}-${TOOLCHAIN}-"
+            echo "docs=docs-v2-${RUNNER_OS}-${RUNNER_ARCH}-${DOCS_TOOLCHAIN}-${DOCS_MANIFESTS}-${INPUTS}"
+            echo "docs-same-pins=docs-v2-${RUNNER_OS}-${RUNNER_ARCH}-${DOCS_TOOLCHAIN}-${DOCS_MANIFESTS}-"
+            echo "docs-same-toolchain=docs-v2-${RUNNER_OS}-${RUNNER_ARCH}-${DOCS_TOOLCHAIN}-"
+          } >> "$GITHUB_OUTPUT"
+      - name: Look for an API reference already built from exactly these inputs
+        # Such a cache is saved only after the Lean build, the Lean-backed checks
+        # and doc-gen4 have passed for these inputs, so a hit lets this run skip
+        # them and go straight to the checks that need no Lean and to the site.
+        id: built
+        if: github.event_name != 'workflow_dispatch' || !inputs.full
+        uses: actions/cache/restore@v5
+        with:
+          path: |
+            docbuild/.lake
+            .lake/packages/doc-gen4/.lake
+            .lake/packages/leansqlite/.lake
+            .lake/packages/UnicodeBasic/.lake
+            .lake/packages/BibtexQuery/.lake
+            .lake/packages/MD4Lean/.lake
+          key: ${{ steps.keys.outputs.docs }}
+          lookup-only: true
+      - name: Reuse that API reference
+        if: steps.built.outputs.cache-hit == 'true'
+        uses: actions/cache/restore@v5
+        with:
+          path: |
+            docbuild/.lake
+            .lake/packages/doc-gen4/.lake
+            .lake/packages/leansqlite/.lake
+            .lake/packages/UnicodeBasic/.lake
+            .lake/packages/BibtexQuery/.lake
+            .lake/packages/MD4Lean/.lake
+          key: ${{ steps.keys.outputs.docs }}
+          fail-on-cache-miss: true
+      - name: Restore the Lake build cache
+        # Lake revalidates all traces, so a cache from other pins is reused for
+        # whatever did not change (a new Leanify pin leaves copula built).
+        id: lake-cache
+        # A scheduled run that needs no build still reads this cache to keep it.
+        if: steps.built.outputs.cache-hit != 'true' || github.event_name == 'schedule'
+        uses: actions/cache/restore@v5
+        with:
+          path: .lake
+          key: ${{ steps.keys.outputs.lake }}
+          restore-keys: |
+            ${{ steps.keys.outputs.lake-same-pins }}
+            ${{ steps.keys.outputs.lake-same-toolchain }}
+            ${{ steps.keys.outputs.lake-before-v2 }}
+      - name: Fetch the pinned Leanify reader without Lean
+        if: steps.built.outputs.cache-hit == 'true'
+        run: |
+          read -r url rev < <(python -c "import json; p = next(p for p in json.load(open('lake-manifest.json'))['packages'] if p['name'] == 'leanify'); print(p['url'], p['rev'])")
+          git init -q .lake/packages/leanify
+          git -C .lake/packages/leanify fetch -q --depth 1 "$url" "$rev"
+          git -C .lake/packages/leanify checkout -q --detach FETCH_HEAD
+          test "$(git -C .lake/packages/leanify rev-parse HEAD)" = "$rev"
       - uses: leanprover/lean-action@v1
+        if: steps.built.outputs.cache-hit != 'true'
         with:
           build: 'true'
           test: 'false'
           use-mathlib-cache: 'true'
+          # Cached by the two steps around this one: one cache per set of
+          # inputs, saved from main only, instead of one per commit and branch.
+          use-github-cache: 'false'
+      - name: Save the Lake build cache
+        if: steps.built.outputs.cache-hit != 'true' && steps.lake-cache.outputs.cache-hit != 'true' && github.ref == 'refs/heads/main'
+        uses: actions/cache/save@v5
+        with:
+          path: .lake
+          key: ${{ steps.keys.outputs.lake }}
       - name: Check advertised verification coverage and axiom audits
         run: |
           python scripts/test_check_verification.py
@@ -46,10 +137,13 @@ jobs:
             python .lake/packages/leanify/scripts/leanify_diagnostics.py "$report" --verified
           done
       - name: Compile companion certificates and check companion freshness
+        if: steps.built.outputs.cache-hit != 'true'
         run: |
           python scripts/test_companion.py
           python scripts/companion_export.py --check
           python scripts/companion_article.py --check
+      - name: Check article sources and evidence
+        run: |
           python scripts/test_paper_source.py
           python scripts/test_article_sources.py
           python scripts/test_article_evidence.py
@@ -57,10 +151,12 @@ jobs:
       - name: Fetch the pinned documentation dependencies
         # Clone sources before restoring their .lake directories, otherwise
         # Lake treats a cache-only directory as an invalid Git checkout.
+        if: steps.built.outputs.cache-hit != 'true'
         working-directory: docbuild
         run: lake env lean --version
       - name: Restore documentation build cache
         id: docs-cache
+        if: steps.built.outputs.cache-hit != 'true'
         uses: actions/cache/restore@v5
         with:
           path: |
@@ -72,21 +168,40 @@ jobs:
             .lake/packages/MD4Lean/.lake
           # Lake revalidates module dependency traces. Reuse artifacts across copula
           # revisions while keeping the Lean toolchain and doc-gen configuration fixed.
-          key: docs-v2-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'docbuild/lakefile.toml') }}-${{ hashFiles('lake-manifest.json', 'docbuild/lake-manifest.json') }}-${{ github.sha }}
+          key: ${{ steps.keys.outputs.docs }}
           restore-keys: |
-            docs-v2-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'docbuild/lakefile.toml') }}-${{ hashFiles('lake-manifest.json', 'docbuild/lake-manifest.json') }}-
-            docs-v2-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'docbuild/lakefile.toml') }}-
-            docs-${{ runner.os }}-${{ runner.arch }}-b2255670b35a6c7ef5f21588af4db3ba09b332e6cd176a4bf1dc782182556209-
-          # The final fallback migrates the verified Lean 4.34.0/doc-gen4 cache
-          # from the preceding copula pin. Exact source pins and build checks stay enforced.
+            ${{ steps.keys.outputs.docs-same-pins }}
+            ${{ steps.keys.outputs.docs-same-toolchain }}
       - name: Include all project modules and refresh rendered documentation
+        if: steps.built.outputs.cache-hit != 'true'
         run: python scripts/prepare_docs.py
+      - name: Add swap space for the documentation build
+        # Without its cache, doc-gen4 analyses Lean core and Mathlib again and
+        # the runner has run out of memory doing so.
+        if: steps.built.outputs.cache-hit != 'true'
+        continue-on-error: true
+        run: |
+          sudo fallocate -l 8G /mnt/docs-swap
+          sudo chmod 600 /mnt/docs-swap
+          sudo mkswap /mnt/docs-swap
+          sudo swapon /mnt/docs-swap
+          free -h
+          df -h / /mnt
       - name: Build the pinned doc-gen4 reference
+        id: docs-build
+        if: steps.built.outputs.cache-hit != 'true'
         working-directory: docbuild
         env:
           LEAN_NUM_THREADS: '2'
-        run: /usr/bin/time -v lake build Handbook:docs
-      - name: Save documentation build cache
+        run: |
+          /usr/bin/time -v lake build Handbook:docs || {
+            echo "::warning::The first documentation pass failed. Resuming it with one Lean thread."
+            LEAN_NUM_THREADS=1 /usr/bin/time -v lake build Handbook:docs
+          }
+      - name: Keep the progress of a failed documentation build
+        # Under a key that is never an exact match, so that the next run resumes
+        # from it but cannot mistake it for a finished reference.
+        if: failure() && steps.docs-build.conclusion == 'failure' && github.ref == 'refs/heads/main'
         uses: actions/cache/save@v5
         with:
           path: |
@@ -96,7 +211,19 @@ jobs:
             .lake/packages/UnicodeBasic/.lake
             .lake/packages/BibtexQuery/.lake
             .lake/packages/MD4Lean/.lake
-          key: ${{ steps.docs-cache.outputs.cache-primary-key }}
+          key: ${{ steps.keys.outputs.docs-same-pins }}partial-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Save documentation build cache
+        if: steps.built.outputs.cache-hit != 'true' && steps.docs-cache.outputs.cache-hit != 'true' && github.ref == 'refs/heads/main'
+        uses: actions/cache/save@v5
+        with:
+          path: |
+            docbuild/.lake
+            .lake/packages/doc-gen4/.lake
+            .lake/packages/leansqlite/.lake
+            .lake/packages/UnicodeBasic/.lake
+            .lake/packages/BibtexQuery/.lake
+            .lake/packages/MD4Lean/.lake
+          key: ${{ steps.keys.outputs.docs }}
       - name: Build and check the handbook and API links
         working-directory: website
         run: |
