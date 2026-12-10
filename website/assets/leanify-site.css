@@ -72,3 +72,5 @@
 .lm-mark-lm-hover { background: var(--lm-hover); }
 /* a result that a link points to is marked by these boxes, not by the site's block colour (which would cover them) */
 body.lm-compiled .mirror-full-article .article-result:target { background: none; outline: 0; }
+/* the parts of a proof tab: the statement, its proof, the entry of the certificate */
+.lm-step { font-weight: 650; color: var(--lm-fg); margin: 12px 0 2px; text-transform: uppercase; letter-spacing: .05em; font-size: .72rem; }

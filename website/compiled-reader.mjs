@@ -130,7 +130,8 @@ export async function buildCompiledReader({root, out, url, api, source: reposito
     declarationURL: (name, module) => module ? api(module) + '#' + name : null,
     intro: `This page renders <code>Papers/${paperId}/Source/article.tex</code>, the text that the Lean kernel compiles. ` +
       'Every symbol it uses is defined earlier in the article. Each marker reports what the certificate checked for its sentence: ' +
-      'a green sentence follows in Lean from exactly the results it cites; a blue one is a cited result, proved through the companion development. ' +
+      'a blue sentence is proved in Lean exactly as Leanify reads it, by a Lean proof from the paper’s development that need not retrace the printed one; ' +
+      'a green sentence is, beyond that, derived in Lean from exactly the results the text cites for it. ' +
       'Every theorem, lemma, proposition and corollary has a <strong>Lean</strong> button beside its heading: it shows the statement as Lean reads it, and the Lean proof.',
   }), {source: repositorySource});
   if (own) {
