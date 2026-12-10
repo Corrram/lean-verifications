@@ -33,6 +33,25 @@ index `/leanify/`, with the counts of its report, and builds its reader at
 Leanify package). `<id>` is the identifier of the paper's companion. The reader's
 earlier address, `/lean-mirror/<id>/compiled/`, redirects.
 
+The reader shows, for every result, how Lean states it and how Lean proves it:
+
+- Each theorem, lemma, proposition and corollary has a **Lean** button beside its
+  heading, and the summary at the top lists them all. The button opens every claim
+  that Leanify reads from the result. `/leanify/<id>/#article-<label>` links to it.
+- A marker at the start of a sentence opens the claims of that sentence
+  (`#sentence-<n>`).
+- A claim has three tabs: its **Lean statement**, its **Lean proof**, and the
+  conditions under which the statement is defined. The proof tab starts at the
+  declaration that the certificate names (`Proofs.proofK`) and follows it through
+  the article's Lean files into the development under `Papers/<PaperId>/`, each
+  step with a link to its line on GitHub at the published commit.
+
+`compiled-reader.mjs` collects these proofs into `/leanify/<id>/proofs.js` from the
+Lean files beside `article.tex` and those of the paper one folder up. The page's
+client side and its styles over the package's `reader.css`, with the dark colour
+scheme of the article text, are the site's: `website/assets/leanify-site.js` and
+`leanify-site.css`.
+
 The companions of the original arXiv versions are a different thing: their links
 from a passage to a Lean theorem are written by hand. They are the `/companions/`
 section, described in [COMPANIONS.md](COMPANIONS.md).

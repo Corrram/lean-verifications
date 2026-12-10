@@ -225,7 +225,7 @@ write(`companions/${companion.id}/article.companion.json`, JSON.stringify({
 fs.cpSync(path.join(root, 'examples/paper-bridge/source/images'), path.join(out, `companions/${companion.id}/images`), { recursive: true });
 copyArticleFigures(fullArticleData,'examples/paper-bridge',`companions/${companion.id}/`);
 if (leanifyRouteByPaper.has(companion.paperId))
-  await buildCompiledReader({ root, out, url, api, route: `companions/${companion.id}/`, page: leanifyRouteByPaper.get(companion.paperId), evidence: fullArticleEvidence });
+  await buildCompiledReader({ root, out, url, api, source, route: `companions/${companion.id}/`, page: leanifyRouteByPaper.get(companion.paperId), evidence: fullArticleEvidence });
 execFileSync(process.env.PYTHON || 'python', ['scripts/bundle_companion.py', path.join(out, `companions/${companion.id}/executable.zip`)], {cwd: root, stdio: 'inherit'});
 searchIndex.push({ title: `Companion: ${fullArticleData.article.title}`, kind: 'Mathematical companion', url: url(`companions/${companion.id}/`), text: `${fullArticleData.article.title} nu rho eta Blest Spearman transpose rank weighting asymmetry copula transport dual certificate precise definitions equivalence ${companion.definitions.map((d) => d.title).join(' ')}` });
 
@@ -238,7 +238,7 @@ for(const {directory,evidence,data} of additionalArticles) {
   copyArticleFigures(data,directory,route);
   // the article as Leanify compiles it, when the paper has a certified source
   if(leanifyRouteByPaper.has(data.config.paperId))
-    await buildCompiledReader({root,out,url,api,route,page:leanifyRouteByPaper.get(data.config.paperId),evidence,paperId:data.config.paperId,example:directory,
+    await buildCompiledReader({root,out,url,api,source,route,page:leanifyRouteByPaper.get(data.config.paperId),evidence,paperId:data.config.paperId,example:directory,
       bibliography:data.config.bibliography,title:`${data.config.title}, compiled from its source`,
       sourceURL:data.config.sourceURL??''});
   execFileSync(process.env.PYTHON||'python',['scripts/bundle_companion.py',path.join(out,route,'executable.zip')],{cwd:root,stdio:'inherit'});

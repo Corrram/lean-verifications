@@ -72,6 +72,13 @@ for (const article of metadata.leanifyArticles) {
   assert.equal(article.proved, article.claims, `Leanify article ${article.id} has claims that are not proved`);
   assert.equal(article.defined, article.definitions, `Leanify article ${article.id} has definitions that are not well defined`);
   assert(leanifyIndex.includes(`href="${base}${article.route}"`), `Leanify index does not list ${article.id}`);
+  // the reader shows the Lean proof of every claim and of every definition
+  const proofs = JSON.parse(fs.readFileSync(path.join(directory, 'proofs.js'), 'utf8').replace(/^window\.lmProofs = /, '').replace(/;\s*$/, ''));
+  for (const item of [...report.claims, ...report.definitions])
+    assert(proofs[item.justification.split('.').pop()], `Leanify article ${article.id}: no Lean proof shown for ${item.justification}`);
+  const page = fs.readFileSync(path.join(directory, 'index.html'), 'utf8');
+  for (const asset of ['assets/leanify-site.css', 'assets/leanify-site.js', article.route + 'proofs.js'])
+    assert(page.includes(`"${base}${asset}"`) && fs.existsSync(path.join(out, asset)), `Leanify article ${article.id}: ${asset} missing`);
   // the address of the reader before the split
   assert(fs.readFileSync(path.join(out, 'lean-mirror', article.id, 'compiled', 'index.html'), 'utf8').includes(`url=${base}${article.route}`), `Missing redirect for ${article.id}`);
 }

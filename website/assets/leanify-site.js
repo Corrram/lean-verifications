@@ -1,0 +1,276 @@
+// Client side of the Leanify reader on this site. It reads the inspector data that the
+// pinned Leanify reader writes into the page (`lm-data`) and the Lean proofs of the
+// article (`proofs.js`), and answers two questions for every result and every sentence:
+// how does Lean state it, and where is its proof.
+(() => {
+  const data = JSON.parse(document.getElementById('lm-data').textContent);
+  const site = JSON.parse(document.getElementById('lm-site')?.textContent ?? '{}');
+  const proofs = window.lmProofs || {};
+  const panel = document.querySelector('.lm-inspector');
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const highlights = typeof CSS !== 'undefined' && CSS.highlights && typeof Highlight === 'function';
+  const short = name => String(name ?? '').split('.').pop();
+  const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+  const empty = panel.innerHTML;
+
+  function range(k) {
+    const start = document.querySelector(`.lm-dot[data-sentence="${k}"]`);
+    const end = document.querySelector(`.lm-end[data-sentence="${k}"]`);
+    if (!start || !end) return null;
+    const r = document.createRange();
+    r.setStartAfter(start);
+    r.setEndBefore(end);
+    return r;
+  }
+  function mark(name, keys) {
+    if (!highlights) return;
+    const ranges = keys.map(range).filter(Boolean);
+    if (ranges.length) CSS.highlights.set(name, new Highlight(...ranges));
+    else CSS.highlights.delete(name);
+  }
+
+  // ---- the Lean proof of a declaration, and the declarations it uses ----
+
+  const sourceLink = p => site.source ? `<a href="${esc(site.source + p.file + '#L' + p.line)}" rel="noopener">${esc(p.file.split('/').pop())}, line ${p.line}</a>` : `${esc(p.file)}, line ${p.line}`;
+  const lines = code => code.split('\n').length;
+  // A proof that only hands over to one lemma (`exact Bridge.claim7`) is not what a
+  // reader came for: the lemma opens with it, and so on down to the argument itself.
+  const handsOver = p => p.uses.length === 1 && lines(p.code) <= 8;
+  function proofBody(name, depth = 0) {
+    const p = proofs[name];
+    const next = depth < 4 && handsOver(p) ? p.uses[0] : null;
+    return `<p class="lm-small lm-where">${sourceLink(p)}</p><pre class="lm-code"><code>${esc(p.code)}</code></pre>
+      ${p.uses.length ? `<p class="lm-small lm-uses">Uses ${p.uses.map(u => `<button type="button" class="lm-lemma" data-lemma="${esc(u)}"${u === next ? ' disabled' : ''}><code>${esc(u)}</code></button>`).join(' ')}</p>` : ''}
+      ${next ? lemmaHTML(next, depth + 1) : ''}`;
+  }
+  const lemmaHTML = (name, depth = 0) =>
+    `<details class="lm-proof-lemma" open><summary><code>${esc(name)}</code></summary>${proofBody(name, depth)}</details>`;
+  // the values at which a refuted claim fails, if its refutation names them
+  const failsAt = name => {
+    const m = /-- false as it is read: at ([^\n]*)/.exec(proofs[short(name)]?.code ?? '');
+    return m ? `<p class="lm-small">It fails at <code>${esc(m[1].trim())}</code>.</p>` : '';
+  };
+  function proofPanel(item, what) {
+    const name = short(item.justification);
+    const api = item.justificationURL ? ` · <a href="${esc(item.justificationURL)}">API reference</a>` : '';
+    if (!item.justification) return '<p class="lm-small">The certificate records no proof of this.</p>';
+    if (!proofs[name]) return `<p class="lm-small">${what}: <code>${esc(item.justification)}</code>${api}</p>`;
+    return `<p class="lm-small">${what}: <code>${esc(item.justification)}</code>${api}</p>${proofBody(name)}`;
+  }
+
+  // ---- one claim, one definition ----
+
+  let tabs = 0;
+  /** `[label, html]` panels behind a row of tabs; the first one is shown. */
+  function tabbed(panels) {
+    const id = ++tabs;
+    return `<div class="lm-tabs" role="tablist">${panels.map(([label], i) =>
+      `<button type="button" role="tab" class="lm-tab" id="lm-tab-${id}-${i}" aria-controls="lm-panel-${id}-${i}" aria-selected="${i === 0}"${i ? ' tabindex="-1"' : ''}>${label}</button>`).join('')}</div>
+      ${panels.map(([, html], i) => `<div role="tabpanel" class="lm-tabpanel" id="lm-panel-${id}-${i}" aria-labelledby="lm-tab-${id}-${i}"${i ? ' hidden' : ''}>${html}</div>`).join('')}`;
+  }
+  const premise = p => `<li><button type="button" class="lm-jump" data-sentence="${p.sentence}"><span class="lm-dot lm-${p.status}" aria-hidden="true"></span>Claim ${p.claim} · sentence ${p.sentence + 1}</button></li>`;
+  const copyable = code => `<div class="lm-copyable"><button type="button" class="lm-copy">Copy</button><pre class="lm-code"><code>${esc(code)}</code></pre></div>`;
+
+  function claimHTML(c) {
+    const refuted = c.status === 'refuted';
+    const notes = [
+      c.note ? `Not verified: ${esc(c.note)}.` : '',
+      c.status === 'quoted' ? 'The article quotes this statement from the literature and does not prove it: it is an assumption of the certificate.'
+        : (c.rests ?? []).length ? `Rests on ${plural(c.rests.length, 'statement')} quoted from the literature (claim${c.rests.length > 1 ? 's' : ''} ${c.rests.join(', ')}).` : '',
+      c.hypotheses === 'open' ? 'Its hypotheses are not shown to hold together: it could be true for an empty reason.' : '',
+      (c.after ?? []).length ? `Follows ${c.after.length === 1 ? 'a sentence' : c.after.length + ' sentences'} of its result or proof that Leanify does not read (line${new Set(c.after.map(a => a.line)).size > 1 ? 's' : ''} ${[...new Set(c.after.map(a => a.line))].join(', ')}): this reading has the hypotheses of the sentences that are read. It may lack one, or keep one that has ended.` : '',
+    ].filter(Boolean);
+    const how = c.premises.length
+      ? `<p class="lm-small">Derived in Lean from ${plural(c.premises.length, 'premise')}${c.cites.length ? ' (the text cites ' + c.cites.map(esc).join(', ') + ')' : ''}, and from nothing else of the article:</p><ul class="lm-premises">${c.premises.map(premise).join('')}</ul>`
+      : c.status === 'companion' ? '<p class="lm-small">The text gives no proof that Leanify reads. The Lean proof below comes from the paper’s Lean development.</p>' : '';
+    const step = c.step === 'standard' ? '<p class="lm-small">Leanify’s standard tactic closes this step.</p>'
+      : c.step === 'argument' ? '<p class="lm-small">The standard tactic does not close this step: its proof is a longer Lean argument.</p>' : '';
+    return `<section class="lm-claim"><h3>Claim ${c.index} <span class="lm-role">${esc(c.role)}</span><span class="lm-pill lm-${c.status}"><span class="lm-dot lm-${c.status}" aria-hidden="true"></span>${esc(c.statusText)}</span></h3>
+      ${notes.map(t => `<p class="lm-small lm-note">${t}</p>`).join('')}
+      <div class="lm-reading">${c.reading}</div>
+      ${tabbed([
+        ['Lean statement', copyable(c.lean)],
+        [refuted ? 'Lean refutation' : 'Lean proof', how + step + (refuted ? failsAt(c.justification) : '') + proofPanel(c, refuted ? 'Refuted by' : 'Proved by')],
+        ['Conditions', `<p class="lm-small">${c.hypotheses === 'shown' ? 'Its hypotheses are shown to hold together. ' : ''}Every expression of the statement is defined (no division by zero, every argument in its domain) under this condition, which is proved with the claim:</p><pre class="lm-code"><code>${esc(c.meaningful)}</code></pre>`],
+      ])}</section>`;
+  }
+  function definitionHTML(d) {
+    return `<section class="lm-claim"><h3>Definition of <span class="lm-symbol">${d.symbol}</span><span class="lm-pill lm-definition"><span class="lm-dot lm-definition" aria-hidden="true"></span>Well defined</span></h3>
+      ${tabbed([
+        ['Lean value', copyable(d.lean)],
+        ['Lean proof', '<p class="lm-small">That the definition makes sense:</p>' + proofPanel(d, 'Proved by')],
+        ['Conditions', `<p class="lm-small">The definition makes sense under this condition:</p><pre class="lm-code"><code>${esc(d.wellDefined)}</code></pre>`],
+      ])}</section>`;
+  }
+  const sentenceBody = d => `${d.message ? `<p class="lm-message">${esc(d.message)}</p>` : ''}
+    ${d.status === 'prose' ? '<p class="lm-small">The fixed grammar does not read this sentence yet, so it makes no checked claim.</p>' : ''}
+    ${d.status === 'binder' ? '<p class="lm-small">The variable stays bound in the following sentences of the result (or, in the running text, of the section).</p>' : ''}
+    ${d.definitions.map(definitionHTML).join('')}${d.claims.map(claimHTML).join('')}`;
+
+  // ---- the results of the article (theorems, lemmas, propositions, corollaries) ----
+
+  const sentencesIn = el => el ? [...el.querySelectorAll('.lm-dot[data-sentence]')].map(b => b.dataset.sentence).filter(k => data[k]) : [];
+  const results = [...document.querySelectorAll('#lm-article .article-result')].map(section => {
+    const heading = section.querySelector('h3, h4');
+    const next = section.nextElementSibling;
+    const keys = sentencesIn(section);
+    const claims = keys.flatMap(k => data[k].claims);
+    return {section, heading, id: section.id, keys, claims,
+      proof: next && next.classList.contains('article-proof') ? next : null,
+      // (the heading goes into buttons: without its links)
+      title: heading ? heading.innerHTML.replace(/<\/?a\b[^>]*>/g, '').replace(/\.\s*$/, '') : 'Result'};
+  }).filter(r => r.heading && r.id && r.claims.length);
+  const worst = claims => ['refuted', 'unverified', 'quoted', 'companion', 'text'].find(st => claims.some(c => c.status === st)) ?? 'prose';
+  const verdict = claims => {
+    const proved = claims.filter(c => c.status === 'text' || c.status === 'companion').length;
+    return proved === claims.length ? `${plural(claims.length, 'claim')}, proved in Lean` : `${proved} of ${plural(claims.length, 'claim')} proved in Lean`;
+  };
+  for (const r of results) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'lm-result-open';
+    b.dataset.result = r.id;
+    b.innerHTML = `<span class="lm-dot lm-${worst(r.claims)}" aria-hidden="true"></span>Lean`;
+    b.title = `Lean statement and proof: ${verdict(r.claims)}`;
+    b.setAttribute('aria-label', `Lean statement and proof of ${r.heading.textContent.trim()}`);
+    r.heading.append(' ', b);
+  }
+  if (results.length) {
+    const summary = document.getElementById('lm-summary');
+    const index = document.createElement('details');
+    index.className = 'lm-results';
+    index.innerHTML = `<summary>Results stated in Lean <span class="lm-count">${results.length}</span></summary>
+      <ul>${results.map(r => `<li><button type="button" class="lm-result-link" data-result="${esc(r.id)}"><span class="lm-dot lm-${worst(r.claims)}" aria-hidden="true"></span><span>${r.title}</span></button><span class="lm-small">${verdict(r.claims)}</span></li>`).join('')}</ul>`;
+    summary.querySelector('.lm-legend')?.before(index);
+  }
+
+  // ---- the inspector ----
+
+  function show(html, hash) {
+    document.querySelectorAll('.lm-dot[aria-pressed], .lm-result-open[aria-pressed]').forEach(b => b.removeAttribute('aria-pressed'));
+    panel.innerHTML = html;
+    panel.scrollTop = 0;
+    panel.classList.add('lm-open');
+    history.replaceState(null, '', hash);
+  }
+  const bring = el => {
+    const go = () => el.scrollIntoView({block: matchMedia('(max-width: 900px)').matches ? 'start' : 'center', behavior: 'instant'});
+    go(); setTimeout(go, 500);
+  };
+  const close = '<button type="button" class="lm-close" aria-label="Close">×</button>';
+
+  function select(k, scroll = false) {
+    const d = data[k];
+    if (!d) return;
+    const dot = document.querySelector(`.lm-dot[data-sentence="${k}"]`);
+    const r = results.find(x => x.keys.includes(String(k)));
+    show(`<header class="lm-inspector-head"><p class="lm-kicker">Sentence ${Number(k) + 1} · line ${d.line} · ${esc(d.environment)}</p>
+      <p class="lm-status lm-${d.status}">${esc(d.label)}</p>${close}</header>
+      ${r && r.keys.length > 1 ? `<p class="lm-small"><button type="button" class="lm-jump" data-result="${esc(r.id)}">All of ${r.title} in Lean</button></p>` : ''}
+      ${sentenceBody(d)}`, '#sentence-' + (Number(k) + 1));
+    if (dot) { dot.setAttribute('aria-pressed', 'true'); if (scroll) bring(dot); }
+    mark('lm-active', [k]);
+  }
+
+  function selectResult(id, scroll = false) {
+    const r = results.find(x => x.id === id);
+    if (!r) return;
+    const steps = sentencesIn(r.proof);
+    const read = steps.filter(k => data[k].claims.length || data[k].definitions.length);
+    const printed = !r.proof ? ''
+      : `<section class="lm-claim"><h3>Printed proof</h3><p class="lm-small">${read.length
+        ? `Leanify reads ${read.length} of its ${plural(steps.length, 'sentence')} and checks each as a step:`
+        : 'Leanify reads none of its sentences. The Lean proofs above do not follow it line by line; they come from the paper’s Lean development.'}</p>
+        ${read.length ? `<ul class="lm-premises">${read.map(k => `<li><button type="button" class="lm-jump" data-sentence="${k}"><span class="lm-dot lm-${data[k].status}" aria-hidden="true"></span>Sentence ${Number(k) + 1}</button></li>`).join('')}</ul>` : ''}</section>`;
+    show(`<header class="lm-inspector-head"><p class="lm-kicker">Result in Lean</p>
+      <p class="lm-result-title">${r.title}</p><p class="lm-small">${verdict(r.claims)}. Each claim below is one statement that Lean reads from the text, with its proof.</p>${close}</header>
+      ${r.keys.filter(k => data[k].claims.length || data[k].definitions.length).map(k =>
+        `<p class="lm-sentence-head"><button type="button" class="lm-jump" data-sentence="${k}"><span class="lm-dot lm-${data[k].status}" aria-hidden="true"></span>Sentence ${Number(k) + 1} · line ${data[k].line}</button></p>${sentenceBody(data[k])}`).join('')}
+      ${printed}`, '#' + id);
+    r.heading.querySelector('.lm-result-open')?.setAttribute('aria-pressed', 'true');
+    if (scroll) bring(r.heading);
+    mark('lm-active', r.keys);
+  }
+
+  document.addEventListener('click', e => {
+    const result = e.target.closest('[data-result]');
+    if (result) { selectResult(result.dataset.result, !result.classList.contains('lm-result-open')); return; }
+    const b = e.target.closest('.lm-dot[data-sentence], .lm-jump[data-sentence]');
+    if (b) { select(b.dataset.sentence, b.classList.contains('lm-jump')); return; }
+    const tab = e.target.closest('.lm-tab');
+    if (tab) {
+      for (const t of tab.parentElement.children) {
+        t.setAttribute('aria-selected', String(t === tab));
+        t.tabIndex = t === tab ? 0 : -1;
+        document.getElementById(t.getAttribute('aria-controls')).hidden = t !== tab;
+      }
+      return;
+    }
+    const copy = e.target.closest('.lm-copy');
+    if (copy) {
+      navigator.clipboard?.writeText(copy.nextElementSibling.textContent).then(() => {
+        copy.textContent = 'Copied';
+        setTimeout(() => { copy.textContent = 'Copy'; }, 1500);
+      });
+      return;
+    }
+    // a lemma that a proof uses opens under it, with the lemmas it uses in turn
+    const lemma = e.target.closest('.lm-lemma');
+    if (lemma && proofs[lemma.dataset.lemma]) {
+      lemma.closest('p').insertAdjacentHTML('afterend', lemmaHTML(lemma.dataset.lemma, 4));
+      lemma.disabled = true;
+      return;
+    }
+    if (e.target.closest('.lm-close')) {
+      panel.classList.remove('lm-open'); mark('lm-active', []);
+      document.querySelectorAll('.lm-dot[aria-pressed], .lm-result-open[aria-pressed]').forEach(x => x.removeAttribute('aria-pressed'));
+      panel.innerHTML = empty;
+      history.replaceState(null, '', location.pathname + location.search);
+    }
+  });
+  // the arrow keys move between the tabs of a claim
+  document.addEventListener('keydown', e => {
+    const tab = e.target.closest?.('.lm-tab');
+    if (!tab || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) return;
+    const all = [...tab.parentElement.children];
+    const to = all[(all.indexOf(tab) + (e.key === 'ArrowRight' ? 1 : all.length - 1)) % all.length];
+    to.click(); to.focus();
+  });
+  document.addEventListener('mouseover', e => {
+    const b = e.target.closest('.lm-dot[data-sentence]');
+    mark('lm-hover', b ? [b.dataset.sentence] : []);
+  });
+
+  // ---- the filter of the markers ----
+
+  const boxes = [...document.querySelectorAll('[data-filter]')];
+  const all = document.querySelector('[data-filter-all]');
+  const apply = box => document.body.classList.toggle('lm-hide-' + box.dataset.filter, !box.checked);
+  // "All" is checked when every status is shown, and mixed when only some are
+  const sync = () => {
+    if (!all) return;
+    const shown = boxes.filter(box => box.checked).length;
+    all.checked = shown === boxes.length;
+    all.indeterminate = shown > 0 && shown < boxes.length;
+  };
+  boxes.forEach(box => box.addEventListener('change', () => { apply(box); sync(); }));
+  if (all) all.addEventListener('change', () => {
+    boxes.forEach(box => { box.checked = all.checked; apply(box); });
+    sync();
+  });
+  // the browser may restore the boxes of a page revisited with Back
+  boxes.forEach(apply);
+  sync();
+
+  // a link to a sentence (`#sentence-12`) or to a result (`#article-thm-main`) opens it
+  function follow() {
+    const m = location.hash.match(/^#sentence-(\d+)$/);
+    const linked = results.find(r => '#' + r.id === location.hash);
+    if (m) select(String(Number(m[1]) - 1), true);
+    else if (linked) selectResult(linked.id, true);
+  }
+  window.addEventListener('hashchange', follow);
+  // on arrival, after images and fonts have settled, so that the place stays in view
+  if (document.readyState === 'complete') follow();
+  else window.addEventListener('load', follow);
+})();
