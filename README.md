@@ -1,5 +1,16 @@
 # lean-verifications
 
+**Browse the articles: <https://corrram.github.io/lean-verifications/>**
+
+- [Leanify-certified articles](https://corrram.github.io/lean-verifications/leanify/):
+  the article text with, for every sentence, its Lean statement and Lean proof
+- [Article companions](https://corrram.github.io/lean-verifications/companions/):
+  the original arXiv versions with links to the checked Lean theorems
+- [Article supplements](https://corrram.github.io/lean-verifications/papers/):
+  one page per article with its coverage
+- [Lean API reference](https://corrram.github.io/lean-verifications/api/) and
+  [search](https://corrram.github.io/lean-verifications/search/)
+
 Lean 4 formalizations accompanying research articles by Marcus Rockel and
 collaborators. Each article has a permanent folder under [`Papers/`](Papers/README.md)
 with its bibliography, proof sources, and an explicit record of which results
