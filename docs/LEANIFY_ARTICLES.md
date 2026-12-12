@@ -89,12 +89,13 @@ the summary that the build has to print, how to see that the files are those of 
 site, and what the certificate does not cover. Its commands and numbers are filled in
 from the article's report.
 
-`/leanify/<id>/lean/` is the **Lean version** of the article: every definition and
-every claim that Leanify reads, as Lean states it, in the order of the article, with
-the place of each proof. `/leanify/<id>/lean/article.lean` is the same as one text.
-Both are made from the report. They are listings to
-read: the statements are those that Lean prints, and the files that Lean checks
-are the ones of `Papers/<PaperId>/Source`.
+`/leanify/<id>/lean/` is the **Lean version** of the article: one Lean text with every
+definition and every claim that Leanify reads, as Lean states it, in the order of the
+article, with the place of each proof. The page shows it as the file it is, with line
+numbers; `/leanify/<id>/lean/article.lean` is the same file to download. A statement
+links to its sentence in the article and to the line of its proof. It is made from
+the report, and it is a listing to read: the statements are those that Lean prints,
+and the files that Lean checks are the ones of `Papers/<PaperId>/Source`.
 
 The proofs are collected into `/leanify/<id>/proofs.js` from the Lean files beside
 `article.tex` and those of the paper one folder up. The reader's stylesheets and its
