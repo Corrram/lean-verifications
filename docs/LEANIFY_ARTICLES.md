@@ -37,8 +37,11 @@ companion's identifier under `/leanify/`, and `/lean-mirror/<id>/compiled/`.
 The reader shows, for every result, how Lean states it and how Lean proves it:
 
 - Each theorem, lemma, proposition and corollary has a **Lean** button beside its
-  heading, and the summary at the top lists them all. The button opens every claim
-  that Leanify reads from the result. `/leanify/<id>/#article-<label>` links to it.
+  heading. The button opens every claim that Leanify reads from the result.
+  `/leanify/<id>/#article-<label>` links to it.
+- The index of these results stays at hand through the article: a column left of
+  the text on a wide page, the **Results** menu of the bar on a narrower one. It
+  marks the result that is open and the one the reader has reached.
 - A marker at the start of a sentence opens the claims of that sentence
   (`#sentence-<n>`).
 - A claim has three tabs: its **Lean statement**, its **Lean proof**, and the
@@ -51,6 +54,13 @@ The reader shows, for every result, how Lean states it and how Lean proves it:
   button: it opens that definition under the statement.
 - Above the claims of a sentence, the reader shows the sentence as the article
   prints it. A click on it shows its place in the article.
+- What Lean reads from a sentence is headed **As Lean reads it**. It need not look
+  like the printed sentence: a reading repeats the hypotheses that earlier
+  sentences set, names its variables by their order (`x`, `y`, `z`: the report
+  does not keep the article's letters), and writes `a ≥ b` as `b ≤ a`. The reader
+  says so, and shows the sentences of a result that bind a variable (`Let …`)
+  before the claims that depend on them. The claims of a result are numbered
+  within it (`Claim 1 of 3`), beside their number in the certificate.
 
 `/leanify/<id>/lean/` is the **Lean version** of the article: every definition and
 every claim that Leanify reads, as Lean states it, in the order of the article, with

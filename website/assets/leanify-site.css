@@ -42,6 +42,44 @@
 .lm-result-link { font: inherit; text-align: left; border: 0; background: none; color: var(--lm-fg); padding: 2px 0; cursor: pointer; }
 .lm-result-link:hover > span:last-child { text-decoration: underline; }
 
+/* The index of the results, at hand wherever the reader is: a column left of the article on
+   a wide page, a menu of the bar on a narrower one. (`--lm-bar-h`: the height of the bar.) */
+.lm-rail { font: .86rem/1.35 system-ui, sans-serif; }
+.lm-rail .lm-kicker { margin: 0 0 6px 8px; }
+.lm-rail ul { list-style: none; margin: 0 0 8px; padding: 0; }
+.lm-rail-section { display: block; margin: 0; padding: 4px 8px; font-size: .78rem; color: var(--lm-muted); text-decoration: none; }
+:root body.lm-compiled .lm-rail a.lm-rail-section { color: var(--lm-muted); }
+:root body.lm-compiled .lm-rail a.lm-rail-section:hover { color: var(--lm-fg); text-decoration: underline; }
+.lm-rail-section .katex { font-size: 1em; }
+.lm-rail .lm-result-link { display: flex; align-items: baseline; gap: 4px; width: 100%; padding: 4px 8px 4px 6px; border-left: 2px solid transparent; border-radius: 0 6px 6px 0; font-weight: 600; }
+.lm-rail .lm-result-link .lm-dot { flex: none; }
+.lm-rail-name { display: block; font-weight: 400; font-size: .8rem; color: var(--lm-muted); }
+.lm-rail .lm-result-link:hover { background: var(--lm-hover); }
+.lm-rail .lm-result-link:hover > span:last-child { text-decoration: none; }
+.lm-rail .lm-result-link:focus-visible { outline: 2px solid var(--lm-companion); outline-offset: -2px; }
+/* the result the reader has reached, and the one that is open in the inspector */
+.lm-rail .lm-result-link.lm-here { border-left-color: var(--lm-companion); }
+.lm-rail .lm-result-link.lm-here .lm-rail-name { color: var(--lm-fg); }
+.lm-rail .lm-result-link[aria-current] { background: var(--lm-hl); }
+.lm-rail-toggle { font: 600 .8rem/1 system-ui, sans-serif; padding: 5px 10px; border: 1px solid var(--lm-line); border-radius: 999px; background: var(--lm-panel); color: var(--lm-fg); cursor: pointer; }
+.lm-rail-toggle::after { content: ' \25BE'; color: var(--lm-muted); }
+.lm-rail-toggle:hover, .lm-rail-toggle[aria-expanded="true"] { border-color: var(--lm-companion); }
+/* the bar stays in view: it keeps to one line, and its title gives way first */
+.lm-bar { align-items: center; }
+.lm-bar .lm-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 6em; }
+body.lm-compiled #lm-article h2 { scroll-margin-top: calc(var(--lm-bar-h, 46px) + 12px); }
+@media (min-width: 901px) { .lm-inspector { top: calc(var(--lm-bar-h, 40px) + 16px); max-height: calc(100vh - var(--lm-bar-h, 40px) - 32px); } }
+@media (min-width: 1500px) {
+  .lm-layout.lm-has-rail { grid-template-columns: 236px minmax(0, 1fr) minmax(340px, min(560px, 34vw)); max-width: 1820px; }
+  .lm-rail { position: sticky; top: calc(var(--lm-bar-h, 40px) + 16px); align-self: start; max-height: calc(100vh - var(--lm-bar-h, 40px) - 32px); overflow: auto; margin-top: 16px; padding-top: 2px; scrollbar-width: thin; }
+  .lm-rail-toggle { display: none; }
+}
+@media (max-width: 1499.98px) {
+  .lm-rail { display: none; position: fixed; z-index: 7; top: calc(var(--lm-bar-h, 46px) + 6px); left: 12px; width: min(400px, calc(100vw - 24px)); max-height: calc(100vh - var(--lm-bar-h, 46px) - 24px); overflow: auto;
+    padding: 12px 8px 4px; border: 1px solid var(--lm-line); border-radius: 8px; background: var(--lm-panel); box-shadow: 0 12px 32px rgba(0, 0, 0, .28); }
+  .lm-rail.lm-open { display: block; }
+}
+
 /* the inspector: a claim, its status, and the tabs for its Lean statement and proof */
 .lm-result-title { font-weight: 650; font-size: 1.05rem; margin: 2px 0 4px; }
 .lm-sentence-head { margin: 22px 0 -2px; }
@@ -49,6 +87,11 @@
 .lm-claim h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font: 650 1rem/1.3 system-ui, sans-serif; color: var(--lm-fg); }
 .lm-pill { margin-left: auto; font-weight: 500; font-size: .78rem; border: 1px solid var(--lm-line); border-radius: 999px; padding: 2px 8px 2px 5px; background: var(--lm-bg); white-space: nowrap; }
 .lm-note { border-left: 3px solid var(--lm-unverified); padding-left: 8px; }
+/* why a reading does not look like the printed sentence: said once at the head, and on each "As Lean reads it" */
+.lm-read-note { border-left: 3px solid var(--lm-line); padding-left: 8px; margin: 8px 0; }
+.lm-as-read { margin: 10px 0 0; cursor: help; }
+.lm-as-read + .lm-reading { margin-top: 2px; }
+.lm-inspector .lm-reading { overflow-y: hidden; padding: .3em 0; }
 .lm-tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--lm-line); margin-top: 8px; }
 .lm-tab { font: 600 .82rem/1 system-ui, sans-serif; padding: 8px 10px; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; background: none; color: var(--lm-muted); cursor: pointer; }
 .lm-tab:hover { color: var(--lm-fg); }
@@ -106,6 +149,7 @@ a.lm-def, body.lm-compiled a.lm-def { color: var(--lm-definition); }
 .lm-quote .lm-kicker { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 4px; text-transform: none; letter-spacing: 0; font-size: .78rem; }
 .lm-quote .lm-dot { cursor: inherit; }
 .lm-quote-go { margin-left: auto; color: var(--lm-companion); }
-.lm-quote-text { font: .95rem/1.6 Georgia, 'Times New Roman', serif; color: var(--lm-fg); overflow-x: auto; }
+/* (a fraction is taller than its line: room for it, so that the line does not scroll up and down) */
+.lm-quote-text { font: .95rem/1.6 Georgia, 'Times New Roman', serif; color: var(--lm-fg); overflow-x: auto; overflow-y: hidden; padding: .15em 0; }
 .lm-quote-text :is(p, div) { margin: 0; } .lm-quote-text .katex-display { margin: .4em 0; }
 .lm-quote-text .equation-number { display: none; }
