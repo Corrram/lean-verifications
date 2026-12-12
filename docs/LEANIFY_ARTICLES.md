@@ -29,10 +29,23 @@ certificate and its reports are those of the text that is published.
 
 `website/build.mjs` lists every paper that has `Source/article.leanify.json` on the
 index `/leanify/`, with the counts of its report, and builds its reader at
-`/leanify/<id>/` (`website/compiled-reader.mjs`, with the reader of the pinned
-Leanify package). `<id>` is the `id` of the folder's `reader.json`, and without one
+`/leanify/<id>/`. `<id>` is the `id` of the folder's `reader.json`, and without one
 the identifier of the paper's companion. Earlier addresses redirect: the
 companion's identifier under `/leanify/`, and `/lean-mirror/<id>/compiled/`.
+
+The pages are Leanify's own: its reader (`reader/pages.mjs` of the Leanify repository)
+writes the article, its Lean version and the guide, with their client side and
+styles. `website/compiled-reader.mjs` only gives them the addresses of this site (the
+index `/leanify/`, the API reference, the companion of the original article, the
+commit that is published). A change to how these pages look or work belongs in
+Leanify.
+
+The reader need not be the one of the Leanify revision that `lakefile.toml` pins for
+the certificates: it only reads their reports. `website/leanify-reader.json` names the
+revision of the reader, and `npm run reader` (which runs before `npm test` and
+`npm run build`) fetches it into `website/.leanify-reader/`. Without that file the
+reader is the one of the pinned package. `LEANIFY_READER` names a folder `reader/` of
+a working copy of Leanify to use in their place.
 
 The reader shows, for every result, how Lean states it and how Lean proves it:
 
@@ -74,20 +87,19 @@ have Lean build the article's certificate again on the reader's machine (clone a
 published commit, `lake exe cache get`, `lake build Papers.<PaperId>.Source.Certified`),
 the summary that the build has to print, how to see that the files are those of the
 site, and what the certificate does not cover. Its commands and numbers are filled in
-from the article's report (`website/verify-guide.mjs`).
+from the article's report.
 
 `/leanify/<id>/lean/` is the **Lean version** of the article: every definition and
 every claim that Leanify reads, as Lean states it, in the order of the article, with
 the place of each proof. `/leanify/<id>/lean/article.lean` is the same as one text.
-Both are made from the report (`website/lean-version.mjs`). They are listings to
+Both are made from the report. They are listings to
 read: the statements are those that Lean prints, and the files that Lean checks
 are the ones of `Papers/<PaperId>/Source`.
 
-`compiled-reader.mjs` collects these proofs into `/leanify/<id>/proofs.js` from the
-Lean files beside `article.tex` and those of the paper one folder up. The page's
-client side and its styles over the package's `reader.css`, with the dark colour
-scheme of the article text, are the site's: `website/assets/leanify-site.js` and
-`leanify-site.css`.
+The proofs are collected into `/leanify/<id>/proofs.js` from the Lean files beside
+`article.tex` and those of the paper one folder up. The reader's stylesheets and its
+script are copied to `/assets/leanify/`, and every page links them with the digest of
+their contents, so that a browser never shows a new page with old files.
 
 The companions of the original arXiv versions are a different thing: their links
 from a passage to a Lean theorem are written by hand. They are the `/companions/`

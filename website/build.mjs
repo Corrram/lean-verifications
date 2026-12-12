@@ -9,7 +9,8 @@ import { parse } from 'smol-toml';
 import { renderCompanion, validateCompanion } from './companion-page.mjs';
 import { fullArticle, renderFullArticle } from './article-companion.mjs';
 import { renderBlestReader } from './blest-reader.mjs';
-import { buildCompiledReader } from './compiled-reader.mjs';
+import { buildCompiledReader, copyReaderFiles } from './compiled-reader.mjs';
+import { readerFolder } from './reader-package.mjs';
 import { sourceLinkRewriter } from './source-links.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -67,7 +68,7 @@ const articleRouteByPaper = new Map([[companion.paperId,companion.id],...additio
 // Articles whose LaTeX source Leanify compiles and certifies (`Papers/<paper>/Source`).
 // Their readers are the `/leanify/` section; the companions of the original articles
 // are a section of their own (`/companions/`).
-const leanifyReader = fs.existsSync(path.join(root, '.lake/packages/leanify/reader/reader.mjs'));
+const leanifyReader = Boolean(readerFolder(root));
 const leanifyArticles = !leanifyReader ? [] : [[companion.paperId, companion.id], ...additionalArticles.map(({data}) => [data.config.paperId, data.config.id])]
   .filter(([paperId]) => fs.existsSync(path.join(root, 'Papers', paperId, 'Source', 'article.leanify.json')))
   // (`id` is the companion's; the address is the article's own if `reader.json` names one)
@@ -289,6 +290,7 @@ page('search/', 'Search the collection', `<div class="eyebrow">Handbook & formal
 page('404/', 'Page not found', `<div class="eyebrow">404</div><h1>This page could not be found.</h1><p class="lead">Return to the handbook or search for the article or declaration.</p><a class="button" href="${url()}">Open the handbook →</a>`, { label: 'Page not found' });
 fs.copyFileSync(path.join(out, '404/index.html'), path.join(out, '404.html'));
 fs.cpSync(path.join(here, 'assets'), path.join(out, 'assets'), { recursive: true });
+await copyReaderFiles(root, out);
 fs.cpSync(path.join(here, 'node_modules/katex/dist'), path.join(out, 'assets/katex'), { recursive: true });
 fs.copyFileSync(path.join(here, 'node_modules/katex/LICENSE'), path.join(out, 'assets/katex/LICENSE'));
 write('search-index.json', JSON.stringify(searchIndex));

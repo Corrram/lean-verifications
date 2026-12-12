@@ -3,8 +3,11 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "reader": "node reader-package.mjs",
+    "prebuild": "node reader-package.mjs",
     "build": "node build.mjs",
     "check": "node check.mjs",
+    "pretest": "node reader-package.mjs",
     "test": "node --test test-*.mjs"
   },
   "engines": { "node": ">=22" },

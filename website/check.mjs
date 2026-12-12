@@ -87,8 +87,9 @@ for (const article of metadata.leanifyArticles) {
   const guide = fs.readFileSync(path.join(directory, 'verify', 'index.html'), 'utf8');
   assert(page.includes(`href="${base}${article.route}verify/"`), `Leanify article ${article.id}: no link to the reader's guide`);
   assert(guide.includes(`lake build ${report.namespace}.Certified`) && guide.includes(report.sourceHash) && guide.includes(`git checkout ${metadata.commit}`), `Leanify article ${article.id}: the reader's guide does not name its certificate`);
-  for (const asset of ['assets/leanify-site.css', 'assets/leanify-site.js', article.route + 'proofs.js'])
-    assert(page.includes(`"${base}${asset}"`) && fs.existsSync(path.join(out, asset)), `Leanify article ${article.id}: ${asset} missing`);
+  // the reader's files, each linked with the digest of its contents (a new page never runs with old ones)
+  for (const asset of ['assets/leanify/standalone.css', 'assets/leanify/reader.css', 'assets/leanify/reader.js', article.route + 'proofs.js'])
+    assert(page.includes(`"${base}${asset}?v=`) && fs.existsSync(path.join(out, asset)), `Leanify article ${article.id}: ${asset} missing`);
   // the address of the reader before the split
   assert(fs.readFileSync(path.join(out, 'lean-mirror', article.id, 'compiled', 'index.html'), 'utf8').includes(`url=${base}${article.route}`), `Missing redirect for ${article.id}`);
 }
