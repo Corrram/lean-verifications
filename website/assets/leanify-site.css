@@ -64,7 +64,12 @@
 .lm-rail-toggle { font: 600 .8rem/1 system-ui, sans-serif; padding: 5px 10px; border: 1px solid var(--lm-line); border-radius: 999px; background: var(--lm-panel); color: var(--lm-fg); cursor: pointer; }
 .lm-rail-toggle::after { content: ' \25BE'; color: var(--lm-muted); }
 .lm-rail-toggle:hover, .lm-rail-toggle[aria-expanded="true"] { border-color: var(--lm-companion); }
-/* the bar stays in view: it keeps to one line, and its title gives way first */
+/* the bar stays in view: it keeps to one line, and its title gives way first. Its name leads back
+   to the index of the articles, and it has the other views of the article, nothing else. */
+:root body.lm-compiled a.lm-brand { color: var(--lm-fg); text-decoration: none; }
+:root body.lm-compiled a.lm-brand:hover { text-decoration: underline; }
+.lm-links { gap: 18px; flex-wrap: nowrap; white-space: nowrap; }
+.lm-more { margin: 10px 0 0; }
 .lm-bar { align-items: center; }
 .lm-bar .lm-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 6em; }
 body.lm-compiled #lm-article h2 { scroll-margin-top: calc(var(--lm-bar-h, 46px) + 12px); }
@@ -88,7 +93,10 @@ body.lm-compiled #lm-article h2 { scroll-margin-top: calc(var(--lm-bar-h, 46px) 
 .lm-pill { margin-left: auto; font-weight: 500; font-size: .78rem; border: 1px solid var(--lm-line); border-radius: 999px; padding: 2px 8px 2px 5px; background: var(--lm-bg); white-space: nowrap; }
 .lm-note { border-left: 3px solid var(--lm-unverified); padding-left: 8px; }
 /* why a reading does not look like the printed sentence: said once at the head, and on each "As Lean reads it" */
-.lm-read-note { border-left: 3px solid var(--lm-line); padding-left: 8px; margin: 8px 0; }
+.lm-read-note { border-left: 3px solid var(--lm-line); padding-left: 8px; margin: 8px 0; font-size: .82rem; color: var(--lm-muted); }
+.lm-read-note > summary { cursor: pointer; }
+.lm-read-note > summary:hover { color: var(--lm-fg); }
+.lm-read-note > p { margin: 4px 0 2px; }
 .lm-as-read { margin: 10px 0 0; cursor: help; }
 .lm-as-read + .lm-reading { margin-top: 2px; }
 .lm-inspector .lm-reading { overflow-y: hidden; padding: .3em 0; }
@@ -152,4 +160,19 @@ a.lm-def, body.lm-compiled a.lm-def { color: var(--lm-definition); }
 /* (a fraction is taller than its line: room for it, so that the line does not scroll up and down) */
 .lm-quote-text { font: .95rem/1.6 Georgia, 'Times New Roman', serif; color: var(--lm-fg); overflow-x: auto; overflow-y: hidden; padding: .15em 0; }
 .lm-quote-text :is(p, div) { margin: 0; } .lm-quote-text .katex-display { margin: .4em 0; }
+/* (a displayed formula is set for the width of the article: a little smaller here, so that it fits more often) */
+.lm-quote-text .katex-display > .katex { font-size: 1.05em; }
 .lm-quote-text .equation-number { display: none; }
+
+/* the reader's guide to a certificate (`/leanify/<id>/verify/`): numbered steps, each with its commands */
+.vg-main { max-width: 860px; font: 1rem/1.6 system-ui, sans-serif; color: var(--lm-fg); }
+.vg-main h1 { font: 650 1.6rem/1.25 system-ui, sans-serif; color: var(--lm-fg); margin: 4px 0 10px; }
+.vg-step > h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font: 650 1.2rem/1.3 system-ui, sans-serif; color: var(--lm-fg); margin: 36px 0 6px; padding-top: 14px; border-top: 1px solid var(--lm-line); }
+.vg-n { display: inline-grid; place-items: center; width: 1.7em; height: 1.7em; border-radius: 50%; background: var(--lm-companion); color: var(--lm-bg); font-size: .85em; font-variant-numeric: tabular-nums; }
+.vg-optional { font: 500 .72rem/1 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .05em; color: var(--lm-muted); border: 1px solid var(--lm-line); border-radius: 999px; padding: 4px 8px; }
+.vg-main p { margin: 8px 0; }
+.vg-main ul { margin: 8px 0; padding-left: 1.3em; }
+.vg-main li { margin: 6px 0; }
+.vg-main :not(pre) > code { font-size: .88em; overflow-wrap: anywhere; }
+.vg-main pre.lm-code { user-select: all; }
+.vg-expect { list-style: none; padding: 10px 14px; border: 1px solid var(--lm-line); border-left: 3px solid var(--lm-text); border-radius: 6px; background: var(--lm-panel); }

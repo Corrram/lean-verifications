@@ -169,9 +169,13 @@
   };
   const copyable = (code, own = null) => `<div class="lm-copyable"><button type="button" class="lm-copy">Copy</button><pre class="lm-code"><code>${linkDefinitions(code, own)}</code></pre></div>`;
 
-  // A reading is a statement on its own, so it differs from the printed sentence in ways
-  // that a reader has to be told: it is the same statement, in Lean's own words.
-  const asRead = 'Lean’s reading stands on its own. It repeats the hypotheses that earlier sentences set (“Let …”), it names the variables by their order (x, y, z, …), which need not be the article’s letters, and it writes a ≥ b as b ≤ a.';
+  // The reading of a sentence is the statement that Leanify compiles from it, printed as a
+  // formula. It is not Lean code (that is the tab under it), and it does not look like the
+  // sentence: a reader has to be told what it is, and why it differs.
+  const asRead = 'The reading is the statement that Leanify compiles from the sentence, by the fixed rules of its grammar, written as a formula. The <strong>Lean statement</strong> under it is generated from the same compiled statement, and is what Lean proves. A reading stands on its own: it repeats the hypotheses that earlier sentences set (“Let …”), names the variables by their order (x, y, z, …) and not by the article’s letters, writes a ≥ b as b ≤ a, and says of two sets that are equal that they have the same elements.';
+  const asReadPlain = asRead.replace(/<\/?strong>/g, '');
+  // (said once at the head of what the inspector shows, closed until a reader asks)
+  const asReadNote = `<details class="lm-read-note"><summary>What “As Leanify reads it” means</summary><p class="lm-small">${asRead}</p></details>`;
   function claimHTML(c) {
     const refuted = c.status === 'refuted';
     const place = placeOf.get(c.index);
@@ -189,7 +193,7 @@
       : c.step === 'argument' ? '<p class="lm-small">The standard tactic does not close this step: its proof is a longer Lean argument.</p>' : '';
     return `<section class="lm-claim"><h3>${place ? `Claim ${place.n} of ${place.of}` : `Claim ${c.index}`} <span class="lm-role">${place ? `no. ${c.index} in the certificate` : esc(c.role)}</span><span class="lm-pill lm-${c.status}"><span class="lm-dot lm-${c.status}" aria-hidden="true"></span>${esc(c.statusText)}</span></h3>
       ${notes.map(t => `<p class="lm-small lm-note">${t}</p>`).join('')}
-      <p class="lm-small lm-step lm-as-read" title="${esc(asRead)}">As Lean reads it</p>
+      <p class="lm-small lm-step lm-as-read" title="${esc(asReadPlain)}">As Leanify reads it</p>
       <div class="lm-reading">${c.reading}</div>
       ${tabbed([
         ['Lean statement', copyable(c.lean)],
@@ -207,7 +211,7 @@
   }
   const sentenceBody = d => `${d.message ? `<p class="lm-message">${esc(d.message)}</p>` : ''}
     ${d.status === 'prose' ? '<p class="lm-small">The fixed grammar does not read this sentence yet, so it makes no checked claim.</p>' : ''}
-    ${d.status === 'binder' ? '<p class="lm-small">The variable stays bound in the following sentences of the result (or, in the running text, of the section). Lean’s reading of each of them begins with it, under a name of its own.</p>' : ''}
+    ${d.status === 'binder' ? '<p class="lm-small">The variable stays bound in the following sentences of the result (or, in the running text, of the section). Leanify’s reading of each of them begins with it, under a name of its own.</p>' : ''}
     ${d.definitions.map(definitionHTML).join('')}${d.claims.map(claimHTML).join('')}`;
 
   // ---- the results of the article (theorems, lemmas, propositions, corollaries) ----
@@ -366,7 +370,7 @@
     show(`<header class="lm-inspector-head"><p class="lm-kicker">Sentence ${Number(k) + 1} · line ${d.line} · ${esc(d.environment)}</p>
       <p class="lm-status lm-${d.status}">${esc(d.label)}</p>${close}</header>
       ${r && r.keys.length > 1 ? `<p class="lm-small"><button type="button" class="lm-jump" data-result="${esc(r.id)}">All of ${r.title} in Lean</button></p>` : ''}
-      ${quote(k)}${d.claims.length ? `<p class="lm-small lm-read-note">${asRead}</p>` : ''}${sentenceBody(d)}`, '#sentence-' + (Number(k) + 1));
+      ${quote(k)}${d.claims.length ? asReadNote : ''}${sentenceBody(d)}`, '#sentence-' + (Number(k) + 1));
     if (dot) { dot.setAttribute('aria-pressed', 'true'); if (scroll) bring(dot); }
     railCurrent((r ?? results.find(x => x.proof && sentencesIn(x.proof).includes(String(k))))?.id);
     mark('lm-active', [k]);
@@ -383,8 +387,8 @@
         : 'The statements above are proved in Lean as they are read. The printed proof itself is not checked: Leanify reads none of its sentences, and the Lean proofs do not retrace it.'}</p>
         ${read.length ? `<ul class="lm-premises">${read.map(k => `<li><button type="button" class="lm-jump" data-sentence="${k}"><span class="lm-dot lm-${data[k].status}" aria-hidden="true"></span>Sentence ${Number(k) + 1}</button></li>`).join('')}</ul>` : ''}</section>`;
     show(`<header class="lm-inspector-head"><p class="lm-kicker">Result in Lean</p>
-      <p class="lm-result-title">${r.title}</p><p class="lm-small">${verdict(r.claims)}. Each claim below is one statement that Lean reads from the text, with its proof.</p>
-      <p class="lm-small lm-read-note">${asRead}</p>${close}</header>
+      <p class="lm-result-title">${r.title}</p><p class="lm-small">${verdict(r.claims)}. Each claim below is one statement that Leanify reads from the text, with its Lean proof.</p>
+      ${asReadNote}${close}</header>
       ${r.keys.filter(k => data[k].claims.length || data[k].definitions.length || data[k].status === 'binder').map(k =>
         `<div class="lm-sentence-head">${quote(k)}</div>${sentenceBody(data[k])}`).join('')}
       ${printed}`, '#' + id);

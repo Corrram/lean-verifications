@@ -84,3 +84,7 @@ what it means, and none changes the mathematics:
 lake build Papers.AnsariRockelSteinmassl2026RhoGamma.Source.Certified
 lake exe leanify check Papers/AnsariRockelSteinmassl2026RhoGamma/Source/article.tex --vocab unitsquare --claims
 ```
+
+The site has the check as a guide for a reader, step by step, with what a success means
+and what it does not cover:
+[Check it yourself](https://corrram.github.io/lean-verifications/leanify/rho-gamma/verify/).

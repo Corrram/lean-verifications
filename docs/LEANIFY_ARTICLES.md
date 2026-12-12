@@ -36,6 +36,10 @@ companion's identifier under `/leanify/`, and `/lean-mirror/<id>/compiled/`.
 
 The reader shows, for every result, how Lean states it and how Lean proves it:
 
+- The bar has the name of the section, which leads back to `/leanify/`, and the two
+  other views of the article: its Lean version and the guide **Check it yourself**.
+  The further files (the compiled source, the reports, the original article with its
+  companion) are one line of the summary.
 - Each theorem, lemma, proposition and corollary has a **Lean** button beside its
   heading. The button opens every claim that Leanify reads from the result.
   `/leanify/<id>/#article-<label>` links to it.
@@ -54,13 +58,23 @@ The reader shows, for every result, how Lean states it and how Lean proves it:
   button: it opens that definition under the statement.
 - Above the claims of a sentence, the reader shows the sentence as the article
   prints it. A click on it shows its place in the article.
-- What Lean reads from a sentence is headed **As Lean reads it**. It need not look
-  like the printed sentence: a reading repeats the hypotheses that earlier
-  sentences set, names its variables by their order (`x`, `y`, `z`: the report
-  does not keep the article's letters), and writes `a ≥ b` as `b ≤ a`. The reader
-  says so, and shows the sentences of a result that bind a variable (`Let …`)
+- The formula headed **As Leanify reads it** is the statement that Leanify compiles
+  from the sentence, printed as a formula (the report's `reading`). It is not Lean
+  code: the **Lean statement** under it is generated from the same compiled statement
+  and is what Lean proves. It need not look like the printed sentence: a reading
+  repeats the hypotheses that earlier sentences set, names its variables by their
+  order (`x`, `y`, `z`: the report does not keep the article's letters), writes
+  `a ≥ b` as `b ≤ a`, and says of two equal sets that they have the same elements.
+  The reader says so, and shows the sentences of a result that bind a variable (`Let …`)
   before the claims that depend on them. The claims of a result are numbered
   within it (`Claim 1 of 3`), beside their number in the certificate.
+
+`/leanify/<id>/verify/` is the reader's guide **Check it yourself**: the commands that
+have Lean build the article's certificate again on the reader's machine (clone at the
+published commit, `lake exe cache get`, `lake build Papers.<PaperId>.Source.Certified`),
+the summary that the build has to print, how to see that the files are those of the
+site, and what the certificate does not cover. Its commands and numbers are filled in
+from the article's report (`website/verify-guide.mjs`).
 
 `/leanify/<id>/lean/` is the **Lean version** of the article: every definition and
 every claim that Leanify reads, as Lean states it, in the order of the article, with

@@ -108,7 +108,7 @@ named, not repeated. The files that Lean checks are in Papers/${paperId}/Source$
 }
 
 /** The Lean version as a page beside the reader. `reading(tex)` renders a formal reading. */
-export function renderLeanVersion(report, sections, {title, paperId, assets, links, reader, source = '', download, reading, symbol}) {
+export function renderLeanVersion(report, sections, {title, paperId, assets, links, reader, home = '', source = '', download, reading, symbol}) {
   const n = (k, word) => `${k} ${word}${k === 1 ? '' : 's'}`;
   const place = p => source ? `<a href="${esc(source + p.file + '#L' + p.line)}" rel="noopener">${esc(p.file.split('/').pop())}, line ${p.line}</a>` : `${esc(p.file)}, line ${p.line}`;
   const proofLine = item => {
@@ -138,7 +138,7 @@ export function renderLeanVersion(report, sections, {title, paperId, assets, lin
 <title>${esc(title)} · Lean version · Leanify</title>
 ${assets.icon ? `<link rel="icon" href="${esc(assets.icon)}" type="image/svg+xml">` : ''}${assets.styles.map(href => `<link rel="stylesheet" href="${esc(href)}">`).join('')}</head>
 <body class="lm-compiled lv-page"><a class="lm-skip" href="#lv-main">Skip to the Lean version</a>
-<header class="lm-bar"><span class="lm-brand">Leanify</span><span class="lm-title">${esc(title)}: Lean version</span>
+<header class="lm-bar">${home ? `<a class="lm-brand" href="${esc(home)}" title="All Leanify-certified articles">Leanify</a>` : '<span class="lm-brand">Leanify</span>'}<span class="lm-title">${esc(title)}: Lean version</span>
 <nav class="lm-links">${links.map(l => `<a href="${esc(l.href)}">${esc(l.label)}</a>`).join('')}</nav></header>
 <main id="lv-main" class="lv-main" tabindex="-1">
 <section class="lm-summary"><p class="lm-kicker">The article as Lean states it</p>
