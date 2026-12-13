@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {buildCompiledReader, copyReaderFiles, publishedAt} from './compiled-reader.mjs';
-import {readerFolder, readerPin} from './reader-package.mjs';
+import {packagePin, readerFolder, readerPin} from './reader-package.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');
@@ -54,8 +54,8 @@ function repository() {
 }
 
 test('the reader is the one that is pinned for the site', () => {
-  const pin = readerPin();
-  if (pin) assert.match(pin.rev, /^[0-9a-f]{40}$/);
+  assert.match(readerPin().rev, /^[0-9a-f]{40}$/);
+  assert.match(packagePin().url, /^https:\/\/github\.com\/[\w.-]+\/leanify$/);
   assert(reader && fs.existsSync(path.join(reader, 'pages.mjs')), 'npm run reader fetches it');
 });
 

@@ -196,15 +196,15 @@ theorem intervalIntegrable_ite_le' {p q : ℝ → ℝ} (hp : Continuous p)
   have hqI : Integrable q (volume.restrict (Set.uIoc a b)) := intervalIntegrable_iff.mp (hq a b)
   exact Integrable.piecewise measurableSet_Iic hpI.integrableOn hqI.integrableOn
 
-theorem kappa38_eq {b : ℝ} (hb : 0 < b ∧ b < 1 / 2) : kappa38 b = 2 * (1 - b) / b := by
-  unfold kappa38
+theorem kappa37_eq {b : ℝ} (hb : 0 < b ∧ b < 1 / 2) : kappa37 b = 2 * (1 - b) / b := by
+  unfold kappa37
   rw [ite_eq_right (show ¬(1 / 2 ≤ b ∧ b < 1) from fun h => by linarith [h.1, hb.2]), ite_eq_left hb]
 
-theorem varphi41_eq {b : ℝ} (hb : 0 < b ∧ b < 1 / 2) (x : I) :
-    varphi41 b x = Papers.Rockel2026ExactBlest.paperPhiB b x := by
+theorem varphi40_eq {b : ℝ} (hb : 0 < b ∧ b < 1 / 2) (x : I) :
+    varphi40 b x = Papers.Rockel2026ExactBlest.paperPhiB b x := by
   have hx0 := x.2.1
   have hx1 := x.2.2
-  unfold varphi41
+  unfold varphi40
   rw [ite_eq_right (show ¬(1 / 2 ≤ b ∧ b < 1) from fun h => by linarith [h.1, hb.2]), ite_eq_left hb]
   refine eq_integral_of_deriv (s := {1 - b, 1}) (by simp) (Papers.Rockel2026ExactBlest.continuous_phiB _)
     (Papers.Rockel2026ExactBlest.paperPotentialsB_normalized b hb.1 hb.2).1
@@ -217,19 +217,19 @@ theorem varphi41_eq {b : ℝ} (hb : 0 < b ∧ b < 1 / 2) (x : I) :
   have hpos : 0 < t := lt_of_le_of_lt (le_min (by linarith [hb.2]) hx0) hmem.1
   have hle : t ≤ 1 := le_trans hmem.2 (max_le (by linarith [hb.1]) hx1)
   have hlt : t < 1 := lt_of_le_of_ne hle ht2
-  rw [kappa38_eq hb]
+  rw [kappa37_eq hb]
   unfold zMinus
   by_cases h : t ≤ 1 - b
   · rw [ite_eq_left (show 0 < t ∧ t < 1 - b from ⟨hpos, lt_of_le_of_ne h ht1⟩), ite_eq_left h]
   · rw [ite_eq_right (show ¬(0 < t ∧ t < 1 - b) from fun h' => h h'.2.le),
       ite_eq_left (show 1 - b < t ∧ t < 1 from ⟨not_le.mp h, hlt⟩), ite_eq_right h]
 
-theorem psi42_eq {b : ℝ} (hb : 0 < b ∧ b < 1 / 2) (z : I) :
-    psi42 b z = Papers.Rockel2026ExactBlest.paperPsiB b z := by
+theorem psi41_eq {b : ℝ} (hb : 0 < b ∧ b < 1 / 2) (z : I) :
+    psi41 b z = Papers.Rockel2026ExactBlest.paperPsiB b z := by
   have hz0 := z.2.1
   have hz1 := z.2.2
   have h1b : 0 < 1 - 2 * b := by linarith [hb.2]
-  unfold psi42
+  unfold psi41
   rw [ite_eq_right (show ¬(1 / 2 ≤ b ∧ b < 1) from fun h => by linarith [h.1, hb.2]), ite_eq_left hb]
   have hg' : (fun t : ℝ => Papers.Rockel2026ExactBlest.paperR b t * (Papers.Rockel2026ExactBlest.paperR b t - 2 * (2 * (1 - b) / b) * t)) =
       fun t => if t ≤ b / (2 * (1 - b)) then
@@ -257,7 +257,7 @@ theorem psi42_eq {b : ℝ} (hb : 0 < b ∧ b < 1 / 2) (z : I) :
   have hpos : 0 < t := by rw [min_eq_left hz0] at hmem; exact hmem.1
   have hle : t ≤ 1 := le_trans hmem.2 (max_le (by norm_num) hz1)
   have hlt : t < 1 := lt_of_le_of_ne hle ht3
-  rw [kappa38_eq hb]
+  rw [kappa37_eq hb]
   unfold RMinus RPlus Papers.Rockel2026ExactBlest.Source.z Papers.Rockel2026ExactBlest.paperR
   by_cases h1 : t ≤ b / (2 * (1 - b))
   · rw [ite_eq_left (show 0 < t ∧ t < b / (2 * (1 - b)) from ⟨hpos, lt_of_le_of_ne h1 ht1⟩), ite_eq_left h1]
@@ -271,12 +271,12 @@ theorem psi42_eq {b : ℝ} (hb : 0 < b ∧ b < 1 / 2) (z : I) :
 
 theorem claim54 : claim54 := by
   intro b hb x z
-  rw [varphi41_eq hb, psi42_eq hb, d_eq, kappa38_eq hb]
+  rw [varphi40_eq hb, psi41_eq hb, d_eq, kappa37_eq hb]
   exact Papers.Rockel2026ExactBlest.paper_dualB b x z hb.1 hb.2 x.2 z.2
 
 theorem claim55 : claim55 := by
   intro b hb x z
-  rw [varphi41_eq hb, psi42_eq hb, d_eq, kappa38_eq hb, R_eq_paperR,
+  rw [varphi40_eq hb, psi41_eq hb, d_eq, kappa37_eq hb, R_eq_paperR,
     ← Papers.Rockel2026ExactBlest.paper_contactB b x z hb.1 hb.2 x.2 z.2]
   exact sub_eq_zero.symm
 

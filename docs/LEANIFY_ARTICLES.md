@@ -40,12 +40,12 @@ index `/leanify/`, the API reference, the companion of the original article, the
 commit that is published). A change to how these pages look or work belongs in
 Leanify.
 
-The reader need not be the one of the Leanify revision that `lakefile.toml` pins for
-the certificates: it only reads their reports. `website/leanify-reader.json` names the
-revision of the reader, and `npm run reader` (which runs before `npm test` and
-`npm run build`) fetches it into `website/.leanify-reader/`. Without that file the
-reader is the one of the pinned package. `LEANIFY_READER` names a folder `reader/` of
-a working copy of Leanify to use in their place.
+The reader is the one of the Leanify revision that `lakefile.toml` pins for the
+certificates. `npm run reader` (which runs before `npm test` and `npm run build`)
+fetches it into `website/.leanify-reader/`. The reader only reads the reports, so it
+can also be newer than that revision: a file `website/leanify-reader.json`,
+`{"url": …, "rev": …}`, names another one. `LEANIFY_READER` names a folder `reader/`
+of a working copy of Leanify to use in their place.
 
 The reader shows, for every result, how Lean states it and how Lean proves it:
 

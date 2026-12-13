@@ -208,74 +208,44 @@ theorem defined36 : wellDefined36 := by
   unfold wellDefined36
   definedness []
 
-/-- Definition 37: `F` is well defined. -/
+/-- Definition 37: `kappa37` (`\kappa_{\cdot}`) is well defined. -/
 theorem defined37 : wellDefined37 := by
   unfold wellDefined37
   definedness []
 
-/-- Definition 38: `kappa38` (`\kappa_{\cdot}`) is well defined. -/
+/-- Definition 38: `RMinus` (`R^-_{\cdot}`) is well defined. -/
 theorem defined38 : wellDefined38 := by
   unfold wellDefined38
   definedness []
 
-/-- Definition 39: `RMinus` (`R^-_{\cdot}`) is well defined. -/
+/-- Definition 39: `RPlus` (`R^+_{\cdot}`) is well defined. -/
 theorem defined39 : wellDefined39 := by
   unfold wellDefined39
   definedness []
 
-/-- Definition 40: `RPlus` (`R^+_{\cdot}`) is well defined. -/
+/-- Definition 40: `varphi40` (`\varphi_{\cdot}`) is well defined. -/
 theorem defined40 : wellDefined40 := by
   unfold wellDefined40
   definedness []
 
-/-- Definition 41: `varphi41` (`\varphi_{\cdot}`) is well defined. -/
+/-- Definition 41: `psi41` (`\psi_{\cdot}`) is well defined. -/
 theorem defined41 : wellDefined41 := by
   unfold wellDefined41
   definedness []
 
-/-- Definition 42: `psi42` (`\psi_{\cdot}`) is well defined. -/
+/-- Definition 42: `Delta42` (`\Delta`) is well defined. -/
 theorem defined42 : wellDefined42 := by
   unfold wellDefined42
   definedness []
 
-/-- Definition 43: `Delta43` (`\Delta`) is well defined. -/
+/-- Definition 43: `n` (`n_{\cdot}`) is well defined. -/
 theorem defined43 : wellDefined43 := by
   unfold wellDefined43
   definedness []
 
-/-- Definition 44: `ellMinus` (`\ell_-`) is well defined. -/
+/-- Definition 44: `Lambda` (`\Lambda`) is well defined. -/
 theorem defined44 : wellDefined44 := by
   unfold wellDefined44
-  definedness []
-
-/-- Definition 45: `ellPlus` (`\ell_+`) is well defined. -/
-theorem defined45 : wellDefined45 := by
-  unfold wellDefined45
-  definedness []
-
-/-- Definition 46: `FMinus` (`F_-`) is well defined. -/
-theorem defined46 : wellDefined46 := by
-  unfold wellDefined46
-  definedness []
-
-/-- Definition 47: `FPlus` (`F_+`) is well defined. -/
-theorem defined47 : wellDefined47 := by
-  unfold wellDefined47
-  definedness []
-
-/-- Definition 48: `n` (`n_{\cdot}`) is well defined. -/
-theorem defined48 : wellDefined48 := by
-  unfold wellDefined48
-  definedness []
-
-/-- Definition 49: `Lambda` (`\Lambda`) is well defined. -/
-theorem defined49 : wellDefined49 := by
-  unfold wellDefined49
-  definedness []
-
-/-- Definition 50: `L` is well defined. -/
-theorem defined50 : wellDefined50 := by
-  unfold wellDefined50
   definedness []
 
 /-- Claim 0, text (line 139; no premises):

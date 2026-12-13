@@ -16,10 +16,10 @@ writes it with every certificate. In short:
 
 | | |
 | --- | --- |
-| Definitions | 51, each shown to be well defined |
+| Definitions | 45, each shown to be well defined |
 | Claims | 71: 67 proved through the formalization in the parent folder, 4 derived in the text from the claims they cite; none assumed, none unverified |
 | Axioms | `propext`, `Classical.choice`, `Quot.sound` (the standard axioms of Lean), nothing else |
-| Sentences | 79 of 465 are read; the others are prose and assert nothing that is checked |
+| Sentences | 76 of 461 are read; the others are prose and assert nothing that is checked |
 
 The statements of all lemmas, propositions, theorems and corollaries are read completely
 and certified:
@@ -63,7 +63,7 @@ statement, and how it is verified.
 | `Compiled.lean` | `#leanify_article`: the kernel proves that the compiled document is the compilation of the file's contents, which the last string pins. |
 | `Article.lean` | `#leanify_semantics`: every definition, claim (`claimK`) and definedness condition (`meaningfulK`, `wellDefinedI`) as a Lean statement, tied to the compiled document by kernel `rfl` theorems. |
 | `Bridge.lean`, `Bridge2.lean`, `Bridge3.lean`, `Facts.lean` | The article's objects are those of the formalization: a copula of the article (a distribution function on the square) is a copula of the library (a probability measure with uniform marginals), and `rho`, `nu`, `eta`, the families and the boundary functions agree. |
-| `Defined.lean`, `Examples.lean`, `Proofs.lean` | The proofs of the 51 definedness conditions and the 71 claims, from the theorems of `Papers/Rockel2026ExactBlest`. |
+| `Defined.lean`, `Examples.lean`, `Proofs.lean` | The proofs of the 45 definedness conditions and the 71 claims, from the theorems of `Papers/Rockel2026ExactBlest`. |
 | `Certified.lean` | `#leanify_certify`: the kernel checks the certificate, and the command writes `article.leanify.md`, `article.leanify.json` (every sentence with its reading and Lean statement) and `article.leanify.tex` (the margin marks of `leanify.sty`). |
 
 ## Reproduce

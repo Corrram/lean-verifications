@@ -11,7 +11,7 @@ source with [Leanify](https://github.com/Corrram/leanify):
 
 * [**Report**](Source/article.leanify.md): for every lemma, proposition, theorem and
   corollary of the revised manuscript, which sentences are read and how their claims are
-  verified. All 71 claims that are read are proved and all 51 definitions are well
+  verified. All 71 claims that are read are proved and all 45 definitions are well
   defined, with the standard axioms of Lean only.
 * [**Reader**](https://corrram.github.io/lean-verifications/leanify/exact-blest-regions/):
   the article with the status and the Lean statement of every sentence.
