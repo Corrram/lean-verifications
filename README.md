@@ -29,17 +29,20 @@ declaration advertised as verified.
 
 ## Articles compiled from their LaTeX source
 
-Two articles are also checked directly from their LaTeX source with
+Three articles are also checked directly from their LaTeX source with
 [Leanify](https://github.com/Corrram/leanify): the kernel compiles the
 `.tex` file, states every definition and claim as Lean, and certifies each claim
 from the results it cites or through the paper's development.
 [Rockel2026ExactBlest/Source](Papers/Rockel2026ExactBlest/Source/README.md)
 (the revised manuscript: all 13 lemmas, propositions, theorems and corollaries, 71 claims
 and 51 definitions, with a [report](Papers/Rockel2026ExactBlest/Source/article.leanify.md)
-of what is read and how it is verified) and
+of what is read and how it is verified),
 [AnsariRockelSteinmassl2026RhoGamma/Source](Papers/AnsariRockelSteinmassl2026RhoGamma/Source/README.md)
 (Theorem 1.1, Corollaries 2.1 and 2.4, Proposition 2.3; its folder lists the
-edits the conventions asked for, `article-edits.diff`).
+edits the conventions asked for, `article-edits.diff`) and
+[Rockel2026XiTau/Source](Papers/Rockel2026XiTau/Source/README.md)
+(the xi-tau and xi-rho bounds: every theorem, lemma, proposition and example, 43 claims
+and 26 definitions, with a [report](Papers/Rockel2026XiTau/Source/article.leanify.md)).
 
 They are published as the site's
 [Leanify section](https://corrram.github.io/lean-verifications/leanify/)

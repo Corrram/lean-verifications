@@ -1,0 +1,745 @@
+diff --git a/article.tex b/article.tex
+index 1dd3c29..0cd0596 100644
+--- a/article.tex
++++ b/article.tex
+@@ -5,6 +5,7 @@
+ \usepackage{graphicx}
+ \usepackage[numbers]{natbib}
+ \usepackage{hyperref}
++\usepackage{leanify}
+ 
+ \hypersetup{
+     colorlinks=true,
+@@ -77,7 +78,7 @@ Like Kendall's tau and Spearman's rho, in the case of continuous marginals, it d
+ The precise definitions are given in Section~\ref{sec:preliminaries}.
+ 
+ Let \(C\) be a bivariate copula, that is, a distribution function on \([0,1]^2\) with uniform marginals.
+-Let \(\xi(C)\) denote Chatterjee's rank correlation, \(\tau(C)\) Kendall's tau, and \(\rho(C)\) Spearman's rho.
++Chatterjee's rank correlation, Kendall's tau and Spearman's rho of \(C\) are denoted by \(\xi(C)\), \(\tau(C)\) and \(\rho(C)\), respectively.
+ For stochastically increasing copulas, as defined in \eqref{eq:si_definition} below, it is known that
+ \begin{equation}\label{eq:known-inequalities}
+ \tau(C)\leq\rho(C) \quad \text{and} \quad \xi(C)\leq\rho(C).
+@@ -89,16 +90,17 @@ Numerical evidence across a wide variety of copula families led \cite{ansari2023
+     \xi(C)\leq\tau(C)
+ \)
+ also holds for stochastically increasing copulas.
+-Our main result confirms this conjecture:
++Our main result confirms this conjecture and shows that the bound is sharp, in the sense that equality holds at every value in \([0,1]\):
+ 
+ \begin{theorem}[SI implies \(\xi\leq\tau\)]
+ \label{thm:main}
+-If \(C\) is a stochastically increasing bivariate copula,
+-then
++Every stochastically increasing bivariate copula \(C\) satisfies
+ \[ 
+     \xi(C)\leq \tau(C).
+ \]
+-Similarly, if \(C\) is stochastically decreasing, then \(\xi(C)\leq -\tau(C)\), and both inequalities are sharp.
++For every \(x\in[0,1]\) there is a stochastically increasing bivariate copula \(C\) with \(\xi(C)=\tau(C)=x\).
++Similarly, every stochastically decreasing bivariate copula \(C\) satisfies \(\xi(C)\leq -\tau(C)\).
++For every \(x\in[0,1]\) there is a stochastically decreasing bivariate copula \(C\) with \(\xi(C)=-\tau(C)=x\).
+ \end{theorem}
+ 
+ The proof is based on a sharp two-sample stochastic-order inequality which is
+@@ -121,13 +123,13 @@ Counterexamples for the reversed order are given in Example~\ref{rem:si-kendall-
+ 
+ \begin{theorem}[LTD and RTI together imply \(\xi\leq\rho\)]
+ \label{thm:ltd-rti-xi-rho}
+-Let \(C\) be left-tail decreasing and right-tail increasing.
++Let \(C\) be a left-tail decreasing and right-tail increasing copula.
+ Then
+ \[
+     \xi(C)\leq \rho(C),
+ \]
+ with equality if and only if \(C\in\{\Pi,M\}\).
+-Similarly, if \(C\) is left-tail increasing and right-tail decreasing, then
++Similarly, every left-tail increasing and right-tail decreasing copula \(C\) satisfies
+ \(
+     \xi(C)\leq -\rho(C),
+ \)
+@@ -273,12 +275,12 @@ For probability measures \(\mu,\nu\) on \([0,1]\), write
+ where \(F_\mu,F_\nu\) are the corresponding distribution functions.
+ The stochastic-increasing condition used below is the copula-kernel formulation of positive regression dependence, see \cite{lehmann1966dependence}.
+ For the copula-theoretic formulations of SI, LTD, and RTI used here, we follow \cite[Ch.~5]{nelsen2006introduction}.
+-We call a copula \(C\) \emph{stochastically increasing} (\emph{SI}) if its Markov kernel can be chosen such that, for every \(v\in(0,1)\), the map
++A copula \(C\) is \emph{stochastically increasing} (\emph{SI}) precisely when its Markov kernel can be chosen such that, for every \(v\in(0,1)\), the map
+ \begin{equation}\label{eq:si_definition}
+     t\mapsto K_C(t,[0,v])
+ \end{equation}
+ is non-increasing.
+-Similarly, \(C\) is called \emph{stochastically decreasing} (\emph{SD}) if its Markov kernel can be chosen such that, for every \(v\in(0,1)\), the map
++Similarly, \(C\) is \emph{stochastically decreasing} (\emph{SD}) precisely when its Markov kernel can be chosen such that, for every \(v\in(0,1)\), the map
+ \(
+     t\mapsto K_C(t,[0,v])
+ \)
+@@ -287,13 +289,13 @@ Throughout, whenever \(C\) is SI or SD, we fix such a monotone
+ version of \(K_C\).
+ 
+ We also use the following classical tail-monotonicity notions.
+-\(C\) is \emph{left-tail decreasing} (\emph{LTD}) if, for every \(v\in(0,1)\),
++\(C\) is \emph{left-tail decreasing} (\emph{LTD}) precisely when, for every \(v\in(0,1)\),
+ \begin{equation}\label{eq:ltd_definition}
+     u\longmapsto \frac{C(u,v)}{u},
+     \qquad u\in(0,1],
+ \end{equation}
+ is non-increasing.
+-Further, \(C\) is \emph{right-tail increasing} (\emph{RTI}) if, for every
++Further, \(C\) is \emph{right-tail increasing} (\emph{RTI}) precisely when, for every
+ \(v\in(0,1)\),
+ \begin{equation}\label{eq:rti_definition}
+     u\longmapsto \frac{v-C(u,v)}{1-u},
+@@ -302,11 +304,11 @@ Further, \(C\) is \emph{right-tail increasing} (\emph{RTI}) if, for every
+ is non-increasing, cf.~\cite[Thm.~5.2.5]{nelsen2006introduction}.
+ It is classical that a stochastically increasing copula is necessarily both LTD and RTI, see \cite[Thm.~5.2.12]{nelsen2006introduction}, so the assumption in Theorem~\ref{thm:main} is stronger than the assumption in Theorem~\ref{thm:ltd-rti-xi-rho}.
+ Similarly to \eqref{eq:ltd_definition} and \eqref{eq:rti_definition}, one may also define the opposite tail monotonicity conditions.
+-\(C\) is \emph{left-tail increasing} (\emph{LTI}) if, for every \(v\in(0,1)\),
++\(C\) is \emph{left-tail increasing} (\emph{LTI}) precisely when, for every \(v\in(0,1)\),
+ \(
+     u\mapsto \frac{C(u,v)}{u},
+ \)
+-is non-decreasing for \(u\in(0,1]\), and \(C\) is \emph{right-tail decreasing} (\emph{RTD}) if, for every
++is non-decreasing for \(u\in(0,1]\), and \(C\) is \emph{right-tail decreasing} (\emph{RTD}) precisely when, for every
+ \(v\in(0,1)\),
+ \(
+     u\mapsto \frac{v-C(u,v)}{1-u},
+@@ -401,24 +403,33 @@ Thus Theorem~\ref{thm:pairwise} provides the pointwise estimate whose integrated
+ 
+ \begin{theorem}[Sharp order-violation bound under stochastic order]
+ \label{thm:pairwise}
+-Let \(F\) and \(G\) be continuous distribution functions on \([0,1]\), satisfying
+-\(
+-    F(0)=G(0)=0
+-\)
+-and
+-\(
+-    F(1)=G(1)=1,
+-\)
+-let \(F\) be strictly increasing, and assume
++Let \(F,G\colon[0,1]\to\R\) be continuous with \(F(0)=G(0)=0\) and \(F(1)=G(1)=1\).
++Suppose that \(F\) and \(G\) are nondecreasing.
++Suppose that \(F\) is strictly increasing.
++Suppose that
+ \[
+     F(y)\geq G(y)
+     \qquad
+     \text{for all }y\in[0,1].
+ \]
+-Let \(X\sim F\) and \(Z\sim G\) be independent.
++Let \(H\) be a distribution function on \([0,1]^2\) with \(H(x,z)=F(x)G(z)\) for all \(x,z\in[0,1]\).
+ Then
+ \begin{equation}
+ \label{eq:pairwise-bound}
++    P_H(U_1>V_1)
++    \leq
++    \frac32
++    \left\{
++        \E_H\bigl[F(V_1)(1-F(V_1))\bigr]
++        +
++        \E_H\bigl[G(U_1)(1-G(U_1))\bigr]
++    \right\}.
++\end{equation}
++\end{theorem}
++
++In Theorem~\ref{thm:pairwise}, \(F\) and \(G\) are continuous distribution functions on \([0,1]\), and the pair \(X\coloneqq U_1\), \(Z\coloneqq V_1\) with joint distribution function \(H\) consists of independent random variables \(X\sim F\) and \(Z\sim G\).
++In this notation, \eqref{eq:pairwise-bound} reads
++\[
+     \Prob(X>Z)
+     \leq
+     \frac32
+@@ -427,8 +438,7 @@ Then
+         +
+         \int_0^1 G(y)(1-G(y))\de F(y)
+     \right\}.
+-\end{equation}
+-\end{theorem}
++\]
+ 
+ The bound is independent of the copula setting.
+ If \(F\geq G\), then \(X\sim F\) is stochastically no larger than \(Z\sim G\), and the event \(\{X>Z\}\) is the pairwise order violation of this stochastic ordering.
+@@ -456,11 +466,7 @@ For the proof, we first isolate a simple deterministic inequality for monotone m
+ 
+ \begin{lemma}
+ \label{lem:monotone-eta}
+-Let \(\eta\colon[0,1]\to[0,1]\) be non-decreasing and satisfy
+-\(
+-    \eta(t)\leq t
+-    \text{ for all }t\in[0,1].
+-\)
++Let \(\eta\colon[0,1]\to\R\) be nondecreasing with \(0\leq\eta(t)\leq t\) for all \(t\in[0,1]\).
+ Then
+ \begin{equation}
+ \label{eq:eta-ineq}
+@@ -478,7 +484,7 @@ Thus \(r-\eta(r)\) measures, in the \(F\)-quantile scale, the separation between
+ 
+ \begin{figure}[t!]
+   \centering
+-  \includegraphics[width=0.95\textwidth]{images/monotone_eta.pdf}
++  \includegraphics[width=0.95\textwidth]{images/monotone_eta.png}
+   \caption{The vertices of the feasible polytope in the proof of Lemma~\ref{lem:monotone-eta}, illustrated for \(n=6\).
+   Feasible grid step functions \(\eta\equiv x_i\) on \([(i-1)/n,i/n)\) (blue) obey the monotonicity constraints \(0\leq x_1\leq\cdots\leq x_n\) and the caps \(x_i\leq(i-1)/n\) in \eqref{eq:eta-proof-grid-constraints}.
+   The dashed ceiling marks the caps, which coincide with the diagonal \(y=t\) at the left edge of each cell.
+@@ -727,22 +733,14 @@ The regularity assumption is then removed by a Gaussian-copula regularization ar
+ 
+ \begin{definition}[Kernel regularity]
+ \label{def:regular}
+-    We call the chosen Markov kernel \(K_C\) \emph{kernel-regular} if, for
+-    \(\lambda\)-a.e.~\(t\), the conditional distribution function
+-    \(
+-        v\mapsto h_v(t)=K_C(t,[0,v])
+-    \)
+-    is continuous on \([0,1]\), strictly increasing in \(v\), and satisfies
+-    \(
+-        h_0(t)=0
+-        \text{ and }
+-        h_1(t)=1.
+-    \)
++    We call a copula \(C\) \emph{kernel-regular} if there are a Borel measurable function \(h\colon[0,1]^2\to[0,1]\) and a Borel set \(T\) with \(\lambda(T)=1\) such that \(C(u,v)=\int_0^u h(t,v)\de t\) for all \(u,v\in[0,1]\), \(h(t,v)\geq h(s,v)\) for all \(t,s,v\in[0,1]\) with \(t\leq s\) and \(0<v<1\), \(h(t,0)=0\) for all \(t\in T\), \(h(t,1)=1\) for all \(t\in T\), \(h(t,v)<h(t,w)\) for all \(t\in T\) and all \(v,w\in[0,1]\) with \(v<w\), and the map \(v\mapsto h(t,v)\) is continuous on \([0,1]\) for all \(t\in T\).
+ \end{definition}
+ 
++Thus \(C\) is kernel-regular if its SI Markov kernel can be chosen such that, for \(\lambda\)-a.e.~\(t\), the conditional distribution function \(v\mapsto h_v(t)=K_C(t,[0,v])\) is continuous on \([0,1]\), strictly increasing in \(v\), and satisfies \(h_0(t)=0\) and \(h_1(t)=1\).
++
+ \begin{proposition}
+ \label{prop:regular-proof}
+-If \(C\) is an SI copula whose chosen SI Markov kernel is kernel-regular,
++If \(C\) is a stochastically increasing and kernel-regular copula,
+ then
+ \(
+     \xi(C)\leq\tau(C).
+@@ -829,7 +827,7 @@ The family is illustrated in Figure~\ref{fig:ordinal-sums}.
+ 
+ \begin{figure}[t!]
+   \centering
+-  \includegraphics[width=\textwidth]{images/ordinal_sums.pdf}
++  \includegraphics[width=\textwidth]{images/ordinal_sums.png}
+   \caption{Supports of ordinal sums of product copulas for three partitions of \([0,1]\) with interval lengths \(p_j\), the equality family of Proposition~\ref{prop:ordinal-sum}: the mass is distributed uniformly over the union of the shaded squares \(I_j^2\), and \(\xi(C)=\tau(C)=1-\sum_j p_j^2\) in each case.
+   Refining the partition increases both coefficients towards \(1\), while the trivial partition gives \(C=\Pi\) with \(\xi=\tau=0\).
+   The family thus interpolates the equality \(\xi=\tau\) across the whole admissible range.}
+@@ -838,15 +836,29 @@ The family is illustrated in Figure~\ref{fig:ordinal-sums}.
+ 
+ \begin{proposition}[Ordinal sums of product copulas]
+ \label{prop:ordinal-sum}
+-Let \(\{I_j\}_{j\in J}\) be a finite or countable family of pairwise disjoint
+-non-degenerate intervals such that \(\lambda([0,1]\setminus\bigcup_j I_j)=0\), and put \(p_j=\lambda(I_j)>0\).
+-Consider the copula obtained as follows: choose \(j\) with probability \(p_j\), and conditionally on \(j\), let \(U\) and \(V\) be independent uniform random variables on the same interval \(I_j\).
+-Then \(C\) is SI and
++Let \(a,b\colon\mathbb{N}\to\R\) be functions with \(0\leq a_j\leq b_j\leq1\) for all \(j\).
++Suppose that \(\sum_{j=0}^\infty(b_j-a_j)\) converges.
++Suppose that \(\sum_{j=0}^\infty(b_j-a_j)=1\).
++Suppose that \(b_j\leq a_k\) or \(b_k\leq a_j\) for all \(j,k\in\mathbb{N}\) with \(j\neq k\).
++Let \(C\colon[0,1]^2\to\R\) be a function with
+ \[
+-    \xi(C)=\tau(C)=1-\sum_{j\in J}p_j^2.
++    C(u,v)=\sum_{j=0}^\infty
++    \begin{cases}
++        \dfrac{\min\{\max\{u-a(j),0\},b(j)-a(j)\}\,\min\{\max\{v-a(j),0\},b(j)-a(j)\}}{b(j)-a(j)}, & a(j)<b(j),\\
++                0, & a(j)=b(j)
++    \end{cases}
++\]
++for all \(u,v\in[0,1]\).
++Then \(C\) is a stochastically increasing copula.
++Moreover,
++\[
++    \xi(C)=\tau(C)=1-\sum_{j=0}^\infty(b_j-a_j)^2.
+ \]
+ \end{proposition}
+ 
++In Proposition~\ref{prop:ordinal-sum}, the intervals \((a_j,b_j)\) with \(a_j<b_j\) form a finite or countable family of pairwise disjoint non-degenerate intervals whose union has full Lebesgue measure in \([0,1]\). We denote these intervals by \(I_j\) and their lengths by \(p_j=b_j-a_j\); terms with \(a_j=b_j\) contribute nothing.
++The copula \(C\) is obtained as follows: choose \(j\) with probability \(p_j\), and conditionally on \(j\), let \(U\) and \(V\) be independent uniform random variables on the same interval \(I_j\).
++
+ \begin{proof}
+     We take a disjoint Borel version of the interval partition, changing only endpoints if necessary.
+ At common endpoints of adjacent intervals, the conditional law may be chosen arbitrarily, for instance according to the interval on the right.
+@@ -922,7 +934,7 @@ Thus \(\xi(C)=\tau(C)\).
+ We are now ready to prove the main theorem in full generality.
+ 
+ \begin{proof}[Proof of Theorem~\ref{thm:main}]
+-Let \(C\) be SI.
++Let \(C\) be a stochastically increasing copula.
+ By Proposition~\ref{prop:regular-proof}, if the chosen SI Markov kernel of \(C\) is  kernel-regular, then \(\xi(C)\leq\tau(C)\).
+ It hence remains to remove the regularity assumption.
+ 
+@@ -1088,7 +1100,7 @@ We close this section with two examples that clarify the scope of Theorem~\ref{t
+ Their mass distributions are shown in Figure~\ref{fig:checkerboards}.
+ \begin{figure}[t!]
+   \centering
+-  \includegraphics[width=\textwidth]{images/checkerboards.pdf}
++  \includegraphics[width=\textwidth]{images/checkerboards.png}
+   \caption{Densities of the four checkerboard copulas used in Example~\ref{rem:ltd-rti-kendall-bound}, Examples~\ref{rem:si-kendall-bound-directional} and~\ref{rem:ltd-rti-spearman-bound-directional} (same copula), Example~\ref{rem:ltd-alone-not-sufficient}, and Example~\ref{rem:rti-alone-not-sufficient} (left to right).
+   Darker cells carry more mass, and thin lines mark the cells \(I_i\times I_j\) with \(I_i=[\frac{i-1}{4},\frac{i}{4}]\).
+   The first copula is LTD and RTI but not SI and violates \(\xi\leq\tau\); the second is SI, but its reversed coefficient \(\xi(C^\top)\) exceeds both \(\tau(C)\) and \(\rho(C)\).
+@@ -1114,12 +1126,14 @@ for \(i=1,2,3\) and
+ Values of the conditional kernel on the finitely many grid boundaries may be chosen arbitrarily, or by the right-continuous strip convention.
+ These boundary choices are \(\lambda\)-null and do not affect the copula or any of the rank coefficients.
+ All stripwise monotonicity checks below refer to this chosen version.
++For \(i\in\{1,2,3,4\}\) and \(t\in[0,1]\), set \(\ell_i(t)\coloneqq\min\{\max\{4t-i+1,0\},1\}\).
++Thus \(\ell_i(t)\) is the proportion of \(I_i\) that lies in \([0,t]\), and the checkerboard copula with cell probabilities \(p_{ij}\) is the map \((u,v)\mapsto\sum_{i,j}p_{ij}\ell_i(u)\ell_j(v)\).
+ 
+ \begin{example}[LTD and RTI jointly do not suffice for $\xi\leq\tau$]
+ \label{rem:ltd-rti-kendall-bound}
+ Theorem~\ref{thm:ltd-rti-xi-rho} shows that the same-direction LTD and RTI assumptions are sufficient for the Spearman bound \(\xi(C)\leq\rho(C)\).
+ They are not, however, sufficient for the sharper Kendall bound \(\xi(C)\leq\tau(C)\).
+-Let \(C\) be the checkerboard copula on the partition
++Consider the checkerboard copula on the partition
+ \(
+     I_i=\left[\frac{i-1}{4},\frac{i}{4}\right]
+ \)
+@@ -1138,8 +1152,12 @@ with cell probabilities \(p_{ij}=m_{ij}/4\), where
+         0&0&0&1
+     \end{pmatrix}.
+ \]
+-Equivalently, \(C\) has density \(4m_{ij}\) on \(I_i\times I_j\), shown in the first panel of Figure~\ref{fig:checkerboards}.
+-Since \(M\) is doubly stochastic, \(C\) is a copula.
++For \(u,v\in[0,1]\), this copula is
++\[
++    C_{\mathrm{I}}(u,v)\coloneqq \frac14\Bigl(\ell_1(u)\ell_1(v)+\frac13\ell_2(u)\ell_2(v)+\frac23\ell_2(u)\ell_3(v)+\frac23\ell_3(u)\ell_2(v)+\frac13\ell_3(u)\ell_3(v)+\ell_4(u)\ell_4(v)\Bigr).
++\]
++Equivalently, \(C_{\mathrm{I}}\) has density \(4m_{ij}\) on \(I_i\times I_j\), shown in the first panel of Figure~\ref{fig:checkerboards}.
++Since \(M\) is doubly stochastic, \(C_{\mathrm{I}}\) is a copula.
+ 
+ We first verify the LTD and RTI conditions.
+ A version of the conditional kernel is constant on each vertical strip.
+@@ -1182,9 +1200,9 @@ Hence, for every \(y\),
+     u\longmapsto \Prob(V\leq y\mid U>u)
+ \]
+ are non-increasing.
+-Thus \(C\) is LTD and RTI in the stated direction.
++Thus \(C_{\mathrm{I}}\) is left-tail decreasing and right-tail increasing.
+ Since \(M\) is symmetric, the same is true with \(U\) and \(V\) interchanged.
+-However, \(C\) is not SI.
++\(C_{\mathrm{I}}\) is not SI.
+ Indeed,
+ \(
+     H_2(1/2)=\frac13
+@@ -1201,21 +1219,13 @@ Let
+     \Delta=(p_{ij})_{i,j=1}^4=\frac14 M
+ \)
+ be the associated \(4\times4\) checkerboard matrix.
+-Applying the explicit checkerboard formulas from \cite[Prop.~3.3]{rockel2025measures} with \(m=n=4\) gives
+-\(
+-    \xi(C)
+-    =
+-    \frac{23}{36},
+-\)
+-and
+-\(
+-    \tau(C)
+-    =
+-    \frac{7}{12}.
+-\)
++We apply the explicit checkerboard formulas from \cite[Prop.~3.3]{rockel2025measures} with \(m=n=4\).
++Hence \(\xi(C_{\mathrm{I}})=\frac{23}{36}\).
++Hence \(\tau(C_{\mathrm{I}})=\frac{7}{12}\).
++Hence \(\rho(C_{\mathrm{I}})=\frac{13}{16}\).
+ Consequently,
+ \(
+-    \xi(C)-\tau(C)
++    \xi(C_{\mathrm{I}})-\tau(C_{\mathrm{I}})
+     =
+     \frac1{18}>0.
+ \)
+@@ -1229,7 +1239,7 @@ In general, stochastic increasingness of \(C\) does not imply that
+ \(
+     \xi(C^\top)\leq \tau(C).
+ \)
+-Let \(C\) be the checkerboard copula on the partition
++Consider the checkerboard copula on the partition
+ \(
+     I_i=\left[\frac{i-1}{4},\frac{i}{4}\right]
+ \)
+@@ -1248,8 +1258,13 @@ with cell probabilities \(p_{ij}=m_{ij}/4\), where
+         0&1/2&0&1/2
+     \end{pmatrix}.
+ \]
+-Since \(M\) is doubly stochastic, this defines a copula, and its density is shown in the second panel of Figure~\ref{fig:checkerboards}.
+-We first check that \(C\) is SI.
++For \(u,v\in[0,1]\), this copula is
++\[
++    C_{\mathrm{II}}(u,v)\coloneqq \frac18\bigl(\ell_1(u)+\ell_2(u)\bigr)\bigl(\ell_1(v)+\ell_3(v)\bigr)+\frac18\bigl(\ell_3(u)+\ell_4(u)\bigr)\bigl(\ell_2(v)+\ell_4(v)\bigr).
++\]
++Since \(M\) is doubly stochastic, \(C_{\mathrm{II}}\) is a copula.
++Its density is shown in the second panel of Figure~\ref{fig:checkerboards}.
++We first check that \(C_{\mathrm{II}}\) is SI.
+ For \(u\in I_1\cup I_2\), the conditional law is
+ \(
+     A\coloneqq \frac12\,\mathrm{Unif}(I_1)+\frac12\,\mathrm{Unif}(I_3),
+@@ -1266,23 +1281,13 @@ for
+ \(
+ 0\leq y\leq1.
+ \)
+-Thus \(u\mapsto K_C(u,[0,y])\) is non-increasing for every \(y\), and hence
+-\(C\) is SI.
+-However, for the transpose direction, applying the explicit checkerboard formulas from \cite[Prop.~3.3]{rockel2025measures} with
+-\(
+-    \Delta=(p_{ij})_{i,j=1}^4=\frac14 M
+-\)
+-gives
+-\(
+-    \xi(C^\top)=\frac12
+-\)
+-and
+-\(
+-    \tau(C)=\frac14.
+-\)
++Thus \(u\mapsto K_C(u,[0,y])\) is non-increasing for every \(y\).
++Hence \(C_{\mathrm{II}}\) is SI.
++However, for the transpose direction, we apply the explicit checkerboard formulas from \cite[Prop.~3.3]{rockel2025measures} with \(\Delta=(p_{ij})_{i,j=1}^4=\frac14 M\).
++Hence \(\xi(C_{\mathrm{II}}^\top)=\frac12\) and \(\tau(C_{\mathrm{II}})=\frac14\).
+ Consequently,
+ \(
+-    \xi(C^\top)>\tau(C).
++    \xi(C_{\mathrm{II}}^\top)>\tau(C_{\mathrm{II}}).
+ \)
+ Thus, the Kendall bound in Theorem~\ref{thm:main} holds for the same direction in which the copula is stochastically increasing, but not necessarily for the reversed Chatterjee coefficient.
+ \end{example}
+@@ -1292,45 +1297,41 @@ Thus, the Kendall bound in Theorem~\ref{thm:main} holds for the same direction i
+ 
+ In this section, we prove Theorem~\ref{thm:ltd-rti-xi-rho}.
+ For the equality case, we first establish two auxiliary one-dimensional lemmas that characterize the extremal behavior in the estimates underlying Theorem~\ref{thm:ltd-rti-xi-rho}.
+-For \(g\in L^\infty(0,1)\) with antiderivative \(G(u)\coloneqq \int_0^u g(t)\de t\), define
++For a bounded Borel measurable function \(g\colon[0,1]\to\R\), define
+ \begin{equation}\label{eq:one-dimensional-quantities}
+     Q(g)\coloneqq \int_0^1 g(u)^2\de u,
+     \qquad
+-    B(g)\coloneqq \int_0^1 G(u)\de u,
++    B(g)\coloneqq \int_0^1 \int_0^u g(t)\de t\de u,
+     \qquad
+-    P(g)\coloneqq \int_0^1 g(u)_+\de u,
++    P(g)\coloneqq \int_0^1 \max\{g(u),0\}\de u.
+ \end{equation}
+-where \(g_+(u)\coloneqq \max\{g(u),0\}\) and similarly \(g_-(u)\coloneqq -\min\{g(u),0\}\).
++In the proofs, \(G(u)\) denotes the antiderivative \(\int_0^u g(t)\de t\) of \(g\in L^\infty(0,1)\), so that \(B(g)=\int_0^1 G(u)\de u\), and we write \(g_+(u)\) for \(\max\{g(u),0\}\) and \(g_-(u)\) for \(-\min\{g(u),0\}\), so that \(P(g)=\int_0^1 g_+(u)\de u\).
+ 
+ \begin{lemma}%[One-dimensional estimate]
+ \label{lem:xi-rho-section-estimate}
+-    Fix \(v\in(0,1)\), and let \(g\in L^\infty(0,1)\) satisfy \(-v\leq g(u)\leq 1-v\) for a.e.~\(u\in(0,1)\), \(\int_0^1 g(u)\de u=0\), and
+-\[
+-    G(u)\geq0,
+-    \qquad
+-    ug(u)\leq G(u),
+-    \qquad
+-    -(1-u)g(u)\leq G(u)
+-    \qquad\text{for a.e.~}u\in(0,1).
+-\]
+-    Then
++Let \(v\in(0,1)\), and let \(g\colon[0,1]\to\R\) be a bounded Borel measurable function with \(\int_0^1 g(u)\de u=0\).
++Suppose that \(\lambda(\{u\in[0,1]:-v\leq g(u)\leq 1-v\})=1\).
++Suppose that \(\lambda(\{u\in[0,1]:\int_0^u g(t)\de t\geq0\})=1\).
++Suppose that \(\lambda(\{u\in[0,1]:ug(u)\leq\int_0^u g(t)\de t\})=1\).
++Suppose that \(\lambda(\{u\in[0,1]:-(1-u)g(u)\leq\int_0^u g(t)\de t\})=1\).
++Then
+     \begin{align}
+     \label{eq:one-dimensional-QP-deficit}
+         P(g)-Q(g)
+         &=
+-        \int_0^1 g_+(u)\bigl((1-v)-g_+(u)\bigr)\de u
++        \int_0^1 \max\{g(u),0\}\bigl((1-v)-\max\{g(u),0\}\bigr)\de u
+         +
+-        \int_0^1 g_-(u)\bigl(v-g_-(u)\bigr)\de u, \\
++        \int_0^1 \max\{-g(u),0\}\bigl(v-\max\{-g(u),0\}\bigr)\de u, \\
+     \label{eq:one-dimensional-PB-deficit}
+         2B(g)-P(g)
+         &=
+-        \int_{\{g>0\}}G(u)-ug(u)\de u
++        \int_0^1\mathbf 1_{\{g(u)>0\}}\Bigl(\int_0^u g(t)\de t-ug(u)\Bigr)\de u
+         +
+-        \int_{\{g<0\}}G(u)+(1-u)g(u)\de u
++        \int_0^1\mathbf 1_{\{g(u)<0\}}\Bigl(\int_0^u g(t)\de t+(1-u)g(u)\Bigr)\de u
+         +
+-        \int_{\{g=0\}}G(u)\de u,
++        \int_0^1\mathbf 1_{\{g(u)=0\}}\int_0^u g(t)\de t\de u.
+     \end{align}
+-    and in particular \(Q(g)\leq P(g)\leq 2B(g)\).
++    In particular, \(Q(g)\leq P(g)\leq 2B(g)\).
+ \end{lemma}
+ 
+ \begin{proof}
+@@ -1388,28 +1389,12 @@ where \(g_+(u)\coloneqq \max\{g(u),0\}\) and similarly \(g_-(u)\coloneqq -\min\{
+ 
+ \begin{lemma}%[Equality case in the one-dimensional bound]
+ \label{lem:xi-rho-equality-section}
+-Fix \(v\in(0,1)\), and let \(g\in L^\infty(0,1)\) satisfy \(-v\leq g(u)\leq 1-v\) for a.e.~\(u\in(0,1)\), \(\int_0^1 g(u)\de u=0\), and
+-\[
+-    G(u)\geq0,
+-    \qquad
+-    ug(u)\leq G(u),
+-    \qquad
+-    -(1-u)g(u)\leq G(u)
+-    \qquad\text{for a.e.~}u\in(0,1).
+-\]
+-If \(Q(g) = 2B(g)\), then either
+-\[
+-    g(u)=0
+-    \quad\text{ for a.e.~}u\in(0,1),
+-    \qquad\text{or}\qquad
+-    g(u)
+-    =
+-    \begin{cases}
+-        1-v, & 0<u<v,\\
+-        -v, & v<u<1,
+-    \end{cases}
+-    \quad\text{for a.e.~}u\in(0,1).
+-\]
++Let \(v\in(0,1)\), and let \(g\colon[0,1]\to\R\) be a bounded Borel measurable function with \(\int_0^1 g(u)\de u=0\).
++Suppose that \(\lambda(\{u\in[0,1]:-v\leq g(u)\leq 1-v\})=1\).
++Suppose that \(\lambda(\{u\in[0,1]:\int_0^u g(t)\de t\geq0\})=1\).
++Suppose that \(\lambda(\{u\in[0,1]:ug(u)\leq\int_0^u g(t)\de t\})=1\).
++Suppose that \(\lambda(\{u\in[0,1]:-(1-u)g(u)\leq\int_0^u g(t)\de t\})=1\).
++If \(Q(g) = 2B(g)\), then \(\lambda(\{u\in[0,1]:g(u)=0\})=1\) or \(\lambda(\{u\in[0,1]:g(u)=\mathbf 1_{\{u\leq v\}}-v\})=1\).
+ \end{lemma}
+ 
+ Lemma~\ref{lem:xi-rho-equality-section} will be applied for the equality case sectionwise in the second coordinate, with
+@@ -1556,7 +1541,7 @@ This is the second alternative, and the proof is complete.
+ \end{proof}
+ 
+ \begin{proof}[Proof of Theorem~\ref{thm:ltd-rti-xi-rho}]
+-Fix \(v\in(0,1)\).
++Let \(C\) be a left-tail decreasing and right-tail increasing copula, and fix \(v\in(0,1)\).
+ We use the kernel version \(h_v(u)=K_C(u,[0,v])\) from \eqref{eq:h-definitions}.
+ For fixed \(v\), the identity
+ \[
+@@ -1733,7 +1718,7 @@ that, for every \(v\in E\), the identity \(h_v(u)=v\) holds for
+ \]
+ Since \(E\) has full measure in \((0,1)\), it is dense in \([0,1]\). For
+ fixed \(u\), both maps \(v\mapsto C(u,v)\) and \(v\mapsto uv\) are continuous,
+-so the identity extends to every \(v\in[0,1]\). Thus \(C=\Pi\).
++so the identity extends to every \(v\in[0,1]\). Thus \(C\) coincides with \(\Pi\).
+ 
+ If \(V_\Pi\) is null, then
+ \(h_v(u)=\mathbf 1_{\{u\leq v\}}\) for \(\lambda^2\)-a.e.~\((u,v)\).
+@@ -1748,10 +1733,10 @@ Hence, for every \(v\in E\) and every \(u\in[0,1]\),
+     \min\{u,v\}.
+ \]
+ Again \(E\) is dense, and continuity in \(v\) extends the identity to every
+-\(v\in[0,1]\). Thus \(C=M\).
++\(v\in[0,1]\). Thus \(C\) coincides with \(M\).
+ 
+ It remains to prove the statement for LTI and RTD copulas.
+-Assume that \(C\) is LTI and RTD.
++Let \(C\) be a left-tail increasing and right-tail decreasing copula.
+ Let \(C^\sigma\) be the copula of \((U,1-V)\), where \((U,V)\sim C\), that is, \(C^\sigma(u,v)=u-C(u,1-v)\).
+ If \(C\) is LTI and RTD, then \(C^\sigma\) is LTD and RTI: both \(C^\sigma(u,v)/u=1-C(u,1-v)/u\) and \((v-C^\sigma(u,v))/(1-u)=1-((1-v)-C(u,1-v))/(1-u)\) are non-increasing in \(u\).
+ Applying the first part to \(C^\sigma\) gives
+@@ -1776,7 +1761,7 @@ We conclude the paper with examples illustrating that both tail conditions in Th
+ \begin{example}[LTD alone does not imply \(\xi\leq\rho\)]
+ \label{rem:ltd-alone-not-sufficient}
+ The RTI assumption in Theorem~\ref{thm:ltd-rti-xi-rho} cannot be omitted.
+-Let \(C\) be the checkerboard copula on the partition
++Consider the checkerboard copula on the partition
+ \(
+     I_i=\left[\frac{i-1}{4},\frac{i}{4}\right]
+ \)
+@@ -1795,6 +1780,10 @@ with cell probabilities \(p_{ij}=m_{ij}/4\), where
+         1/4&1/4&1/4&1/4
+     \end{pmatrix}.
+ \]
++For \(u,v\in[0,1]\), this copula is
++\[
++    C_{\mathrm{III}}(u,v)\coloneqq \frac18\ell_1(u)\bigl(\ell_1(v)+\ell_2(v)\bigr)+\frac18\ell_2(u)\bigl(\ell_3(v)+\ell_4(v)\bigr)+\frac1{16}\bigl(\ell_3(u)+\ell_4(u)\bigr)\bigl(\ell_1(v)+\ell_2(v)+\ell_3(v)+\ell_4(v)\bigr).
++\]
+ Since \(M\) is doubly stochastic, this defines a copula.
+ Its density is shown in the third panel of Figure~\ref{fig:checkerboards}.
+ For \(u\in I_i\), write
+@@ -1831,8 +1820,9 @@ Hence, for every \(y\),
+     \qquad
+     H_4(y)=\frac{H_1(y)+H_2(y)+H_3(y)}{3}.
+ \]
+-Thus, the left-tail averages are non-increasing, and \(C\) is LTD.
+-However, \(C\) is not RTI.
++Thus, the left-tail averages are non-increasing.
++Hence \(C_{\mathrm{III}}\) is LTD.
++\(C_{\mathrm{III}}\) is not RTI.
+ Indeed, at \(y=1/2\) one has
+ \[
+     (H_1(1/2),H_2(1/2),H_3(1/2),H_4(1/2))
+@@ -1844,17 +1834,11 @@ Consider the associated \(4\times4\) checkerboard matrix
+ \(
+     \Delta=(p_{ij})_{i,j=1}^4=\frac14 M.
+ \)
+-Applying the explicit checkerboard formulas from \cite[Prop.~3.3]{rockel2025measures} gives
+-\(
+-    \xi(C)=\frac14
+-\)
+-and
+-\(
+-    \rho(C)=\frac{3}{16}.
+-\)
++We apply the explicit checkerboard formulas from \cite[Prop.~3.3]{rockel2025measures}.
++Hence \(\xi(C_{\mathrm{III}})=\frac14\) and \(\rho(C_{\mathrm{III}})=\frac{3}{16}\).
+ Consequently,
+ \(
+-    \xi(C)-\rho(C)
++    \xi(C_{\mathrm{III}})-\rho(C_{\mathrm{III}})
+     =
+     \frac1{16}>0.
+ \)
+@@ -1864,7 +1848,7 @@ Thus LTD alone is not sufficient for \(\xi(C)\leq\rho(C)\).
+ \begin{example}[RTI alone does not imply \(\xi\leq\rho\)]
+ \label{rem:rti-alone-not-sufficient}
+ The LTD assumption in Theorem~\ref{thm:ltd-rti-xi-rho} cannot be omitted.
+-Let \(C\) be the checkerboard copula with matrix
++Consider the checkerboard copula with matrix
+ \[
+     M
+     =
+@@ -1875,11 +1859,15 @@ Let \(C\) be the checkerboard copula with matrix
+         0&0&1/2&1/2
+     \end{pmatrix}.
+ \]
++For \(u,v\in[0,1]\), this copula is
++\[
++    C_{\mathrm{IV}}(u,v)\coloneqq \frac1{16}\bigl(\ell_1(u)+\ell_2(u)\bigr)\bigl(\ell_1(v)+\ell_2(v)+\ell_3(v)+\ell_4(v)\bigr)+\frac18\ell_3(u)\bigl(\ell_1(v)+\ell_2(v)\bigr)+\frac18\ell_4(u)\bigl(\ell_3(v)+\ell_4(v)\bigr).
++\]
+ This is the \(180^\circ\)-rotation of the checkerboard matrix in
+ Example~\ref{rem:ltd-alone-not-sufficient}, and is again doubly stochastic.
+ Hence it defines a copula, and its density is shown in the fourth panel of Figure~\ref{fig:checkerboards}.
+ 
+-We verify that \(C\) is RTI.
++We verify that \(C_{\mathrm{IV}}\) is RTI.
+ As before, a version of the conditional kernel is constant on each vertical strip.
+ For \(u\in I_i\), write
+ \[
+@@ -1912,8 +1900,7 @@ For a step function with equal-width steps, RTI is equivalent to the condition t
+     \qquad m=1,2,3.
+ \]
+ These inequalities are immediate from the preceding formulas.
+-Indeed, if
+-\(0\leq y\leq1/2\), then
++Indeed, in the range \(0\leq y\leq1/2\), the three inequalities read
+ \[
+     a_1(y)=y
+     =
+@@ -1925,7 +1912,7 @@ Indeed, if
+     \qquad
+     a_3(y)=2y\geq0=a_4(y).
+ \]
+-If \(1/2\leq y\leq1\), then
++In the range \(1/2\leq y\leq1\), they read
+ \[
+     a_1(y)=y
+     =
+@@ -1941,8 +1928,9 @@ Consequently, for every \(y\),
+ \(
+     u\longmapsto \Prob(V\leq y\mid U>u)
+ \)
+-is non-increasing, and hence \(C\) is RTI.
+-However, \(C\) is not LTD.
++is non-increasing.
++Hence \(C_{\mathrm{IV}}\) is RTI.
++\(C_{\mathrm{IV}}\) is not LTD.
+ Taking \(y=1/2\), the left-tail averages
+ satisfy
+ \[
+@@ -1966,20 +1954,11 @@ Thus the map
+     =
+     \Prob(V\leq1/2\mid U\leq u)
+ \)
+-is not non-increasing, so \(C\) is not LTD.
+-Finally, applying the checkerboard formulas gives
+-\(
+-    \xi(C)=\frac14
+-\)
+-and
+-\(
+-    \rho(C)=\frac{3}{16}.
+-\)
+-Therefore
+-\(
+-    \xi(C)-\rho(C)=\frac1{16}>0,
+-\)
+-so RTI alone is not sufficient for \(\xi(C)\leq\rho(C)\).
++is not non-increasing, so \(C_{\mathrm{IV}}\) is not LTD.
++Finally, we apply the checkerboard formulas.
++Hence \(\xi(C_{\mathrm{IV}})=\frac14\) and \(\rho(C_{\mathrm{IV}})=\frac{3}{16}\).
++Therefore \(\xi(C_{\mathrm{IV}})-\rho(C_{\mathrm{IV}})=\frac1{16}>0\).
++So RTI alone is not sufficient for \(\xi(C)\leq\rho(C)\).
+ \end{example}
+ 
+ \begin{example}[The Spearman bound is directional]
+@@ -1991,7 +1970,7 @@ In general, LTD and RTI do \emph{not} imply
+     \xi(C^\top)\leq\rho(C).
+ \)
+ 
+-Let \(C\) be the checkerboard copula on the partition
++Consider again the checkerboard copula on the partition
+ \(
+     I_i=\left[\frac{i-1}{4},\frac{i}{4}\right]
+ \)
+@@ -2007,30 +1986,60 @@ with cell probabilities \(p_{ij}=m_{ij}/4\), where
+         1/2&0&1/2&0\\
+         1/2&0&1/2&0\\
+         0&1/2&0&1/2\\
+-        0&1/2&0&1/2
++                0&1/2&0&1/2
+     \end{pmatrix}.
+ \]
+-\(M\) is doubly stochastic and \(C\) is SI, so \(C\) is in particular LTD and RTI.
+-$C$ is the same as the copula of Example~\ref{rem:si-kendall-bound-directional}, shown in the second panel of Figure~\ref{fig:checkerboards}.
+-Applying the explicit checkerboard formulas from \cite[Prop.~3.3]{rockel2025measures} with
++For \(u,v\in[0,1]\), this copula is
+ \[
+-    \Delta=(p_{ij})_{i,j=1}^4=\frac14 M
++    C_{\mathrm{II}}(u,v)\coloneqq \frac18\bigl(\ell_1(u)+\ell_2(u)\bigr)\bigl(\ell_1(v)+\ell_3(v)\bigr)+\frac18\bigl(\ell_3(u)+\ell_4(u)\bigr)\bigl(\ell_2(v)+\ell_4(v)\bigr).
+ \]
+-gives
+-\(
+-    \xi(C^\top)=\frac12
+-\)
+-and
+-\(
+-    \rho(C)=\frac38.
+-\)
+-Consequently,
+-\(
+-    \xi(C^\top)>\rho(C).
+-\)
+-Thus, the Spearman bound in Theorem~\ref{thm:ltd-rti-xi-rho} holds for \(\xi(C)\), but not necessarily for the reversed coefficient \(\xi(C^\top)\).
++As shown in Example~\ref{rem:si-kendall-bound-directional}, \(C_{\mathrm{II}}\) is SI.
++Hence \(C_{\mathrm{II}}\) is LTD and RTI.
++It is the copula \(C_{\mathrm{II}}\) of Example~\ref{rem:si-kendall-bound-directional}, shown in the second panel of Figure~\ref{fig:checkerboards}.
++We apply the explicit checkerboard formulas from \cite[Prop.~3.3]{rockel2025measures} with
++\[
++    \Delta=(p_{ij})_{i,j=1}^4=\frac14 M.
++\]
++Hence \(\xi(C_{\mathrm{II}}^\top)=\frac12\) and \(\rho(C_{\mathrm{II}})=\frac38\).
++Consequently, \(\xi(C_{\mathrm{II}}^\top)>\rho(C_{\mathrm{II}})\).
++Thus, the Spearman bound in Theorem~\ref{thm:ltd-rti-xi-rho} holds for Chatterjee's rank correlation of a copula, but not necessarily for that of its transpose.
+ \end{example}
+ 
++\appendix
++\section{The notions in formal terms}
++\label{sec:notions}
++
++The following paragraphs restate the notions of Section~\ref{sec:preliminaries} in the form in which the statements of this paper are checked with Leanify.
++A stochastically increasing copula is described by a Borel version \(h(t,v)=K_C(t,[0,v])\) of its monotone Markov kernel, and Kendall's tau by two independent copies \((U_1,V_1)\) and \((U_2,V_2)\) of a pair with copula \(C\).
++
++\begin{leanifynotions}
++Let $\mathcal C$ denote the class of bivariate copulas, that is, distribution functions on $[0,1]^2$ with uniform marginals.
++
++We write $\lambda$ for the Lebesgue measure on $[0,1]$.
++
++For $u,v\in[0,1]$, set $\Pi(u,v)\coloneqq uv$, $M(u,v)\coloneqq\min\{u,v\}$ and $W(u,v)\coloneqq\max\{u+v-1,0\}$.
++
++For a copula $C$, we write $h_C$ for the conditional distribution function of $C$.
++
++We call a copula $C$ \emph{stochastically increasing} (\emph{SI}) if there is a Borel measurable function $h:[0,1]^2\to[0,1]$ such that $C(u,v)=\int_0^u h(t,v)\de t$ for all $u,v\in[0,1]$ and $h(t,v)\ge h(s,v)$ for all $t,s,v\in[0,1]$ with $t\le s$ and $0<v<1$.
++
++We call a copula $C$ \emph{stochastically decreasing} (\emph{SD}) if there is a Borel measurable function $h:[0,1]^2\to[0,1]$ such that $C(u,v)=\int_0^u h(t,v)\de t$ for all $u,v\in[0,1]$ and $h(t,v)\le h(s,v)$ for all $t,s,v\in[0,1]$ with $t\le s$ and $0<v<1$.
++
++A copula $C$ is called \emph{left-tail decreasing} (\emph{LTD}) if, for every $v\in(0,1)$, the map \[ u\longmapsto \frac{C(u,v)}{u},\qquad u\in(0,1], \] is non-increasing.
++
++A copula $C$ is called \emph{right-tail increasing} (\emph{RTI}) if, for every $v\in(0,1)$, the map \[ u\longmapsto \frac{v-C(u,v)}{1-u},\qquad u\in[0,1), \] is non-increasing.
++
++A copula $C$ is called \emph{left-tail increasing} (\emph{LTI}) if, for every $v\in(0,1)$, the map \[ u\longmapsto \frac{C(u,v)}{u},\qquad u\in(0,1], \] is non-decreasing.
++
++A copula $C$ is called \emph{right-tail decreasing} (\emph{RTD}) if, for every $v\in(0,1)$, the map \[ u\longmapsto \frac{v-C(u,v)}{1-u},\qquad u\in[0,1), \] is non-decreasing.
++
++For a copula $C$, Spearman's rho is \[ \rho(C)\coloneqq12\int_0^1\int_0^1 C(u,v)\de u\de v-3. \]
++
++For a copula $C$, Kendall's tau is \[ \tau(C)\coloneqq P_C\bigl((U_1-U_2)(V_1-V_2)>0\bigr)-P_C\bigl((U_1-U_2)(V_1-V_2)<0\bigr). \]
++
++For a copula $C$, Chatterjee's rank correlation is \[ \xi(C)\coloneqq 6\int_0^1\int_0^1 h_C(u,v)^2\de u\de v-2. \]
++\end{leanifynotions}
++
+ \bibliographystyle{plainnat}
+ \bibliography{Literature}
+ 
