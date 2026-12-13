@@ -1,7 +1,7 @@
 # Blest's rank correlation: the article, checked from its LaTeX source
 
 `article.tex` is the manuscript *Rank weighting and asymmetry in Blest's rank
-correlation: exact regions with Spearman's rho and with the symmetrized coefficient*
+correlation: exact regions with Spearman's rho and with the symmetrized Blest coefficient*
 (Marcus Rockel; revised version for *Fuzzy Sets and Systems*, first version
 arXiv:2609.27634). [Leanify](https://github.com/Corrram/leanify) reads this file, states
 its definitions and claims in Lean as they are printed, and Lean's kernel checks a proof of
