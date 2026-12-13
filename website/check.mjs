@@ -105,8 +105,8 @@ for (const article of metadata.leanifyArticles) {
   // the reader's files, each linked with the digest of its contents (a new page never runs with old ones)
   for (const asset of ['assets/leanify/standalone.css', 'assets/leanify/reader.css', 'assets/leanify/reader.js', article.route + 'proofs.js'])
     assert(page.includes(`"${base}${asset}?v=`) && fs.existsSync(path.join(out, asset)), `Leanify article ${article.id}: ${asset} missing`);
-  // the address of the reader before the split
-  assert(fs.readFileSync(path.join(out, 'lean-mirror', article.id, 'compiled', 'index.html'), 'utf8').includes(`url=${base}${article.route}`), `Missing redirect for ${article.id}`);
+  // the address of the reader before the split (an article with a companion had one)
+  if (article.companion) assert(fs.readFileSync(path.join(out, 'lean-mirror', article.id, 'compiled', 'index.html'), 'utf8').includes(`url=${base}${article.route}`), `Missing redirect for ${article.id}`);
 }
 assert(fs.readFileSync(path.join(out, 'lean-mirror', 'index.html'), 'utf8').includes(`url=${base}companions/`), 'Missing redirect for the companions index');
 for (const article of metadata.articles) {
