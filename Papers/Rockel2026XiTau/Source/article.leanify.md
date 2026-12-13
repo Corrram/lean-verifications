@@ -1,11 +1,12 @@
 # Leanify report: article.tex
 
-Written by Leanify 0.10.0 for the article with pin `fnv1a64:4bb42abfe8d268b8`, each time the article is compiled or certified. Do not edit.
+Written by Leanify 0.10.0 for the article with pin `fnv1a64:5f8ff5f49a0b029a`, each time the article is compiled or certified. Do not edit.
 
 ## Summary
 
-- **Claims:** 43 read from the article. None is verified yet: the certificate has not been built.
-- **Definitions:** 26, of which 0 are shown to be well defined.
+- **Claims:** 43 read from the article: 0 derived in the text from the claims they cite, 43 justified by companion proofs, 0 quoted from the literature and assumed, 0 refuted, 0 not verified.
+- **Definitions:** 26, of which 26 are shown to be well defined.
+- **Axioms of the certificate:** `propext`, `Classical.choice`, `Quot.sound` (the standard axioms of Lean). Nothing else is assumed.
 - **Taken as given, not defined in the article:** markov kernel.
 - **Sentences:** 85 of 508 are read. Of the 353 sentences of results and proofs, 272 are not read; the other sentences that are not read are running text.
 
@@ -26,20 +27,20 @@ Written by Leanify 0.10.0 for the article with pin `fnv1a64:4bb42abfe8d268b8`, e
 | definition `—` | 2034 | 1 of 1 | 0 | none | no proof |  |
 | definition `—` | 2036 | 1 of 1 | 0 | none | no proof |  |
 | definition `—` | 2038 | 1 of 1 | 0 | none | no proof |  |
-| theorem `thm:main` | 97 | 4 of 4 | 4 | 4 not verified | 1 of 49 | none |
-| theorem `thm:ltd-rti-xi-rho` | 126 | 3 of 3 | 4 | 4 not verified | 3 of 53 | 1 not verified |
-| theorem `thm:pairwise` | 406 | 6 of 6 | 1 | 1 not verified | 0 of 21 | none |
-| lemma `lem:monotone-eta` | 469 | 2 of 2 | 1 | 1 not verified | 1 of 24 | none |
+| theorem `thm:main` | 97 | 4 of 4 | 4 | 4 companion proof | 1 of 49 | none |
+| theorem `thm:ltd-rti-xi-rho` | 126 | 3 of 3 | 4 | 4 companion proof | 3 of 53 | 1 companion proof |
+| theorem `thm:pairwise` | 406 | 6 of 6 | 1 | 1 companion proof | 0 of 21 | none |
+| lemma `lem:monotone-eta` | 469 | 2 of 2 | 1 | 1 companion proof | 1 of 24 | none |
 | definition `def:regular` | 736 | 1 of 1 | 0 | none | no proof |  |
-| proposition `prop:regular-proof` | 743 | 1 of 1 | 1 | 1 not verified | 0 of 14 | none |
-| proposition `prop:ordinal-sum` | 839 | 7 of 7 | 2 | 2 not verified | 2 of 22 | 2 not verified |
-| example `rem:ltd-rti-kendall-bound` | 1134 | 5 of 23 | 6 | 6 not verified | no proof |  |
-| example `rem:si-kendall-bound-directional` | 1235 | 4 of 11 | 4 | 4 not verified | no proof |  |
-| lemma `lem:xi-rho-section-estimate` | 1310 | 7 of 7 | 2 | 2 not verified | 0 of 9 | none |
-| lemma `lem:xi-rho-equality-section` | 1390 | 6 of 6 | 1 | 1 not verified | 1 of 30 | none |
-| example `rem:ltd-alone-not-sufficient` | 1761 | 4 of 13 | 4 | 4 not verified | no proof |  |
-| example `rem:rti-alone-not-sufficient` | 1848 | 6 of 23 | 6 | 6 not verified | no proof |  |
-| example `rem:ltd-rti-spearman-bound-directional` | 1964 | 4 of 11 | 4 | 4 not verified | no proof |  |
+| proposition `prop:regular-proof` | 743 | 1 of 1 | 1 | 1 companion proof | 0 of 14 | none |
+| proposition `prop:ordinal-sum` | 839 | 7 of 7 | 2 | 2 companion proof | 2 of 22 | 2 companion proof |
+| example `rem:ltd-rti-kendall-bound` | 1134 | 5 of 23 | 6 | 6 companion proof | no proof |  |
+| example `rem:si-kendall-bound-directional` | 1235 | 4 of 11 | 4 | 4 companion proof | no proof |  |
+| lemma `lem:xi-rho-section-estimate` | 1310 | 7 of 7 | 2 | 2 companion proof | 0 of 9 | none |
+| lemma `lem:xi-rho-equality-section` | 1390 | 6 of 6 | 1 | 1 companion proof | 1 of 30 | none |
+| example `rem:ltd-alone-not-sufficient` | 1761 | 4 of 13 | 4 | 4 companion proof | no proof |  |
+| example `rem:rti-alone-not-sufficient` | 1848 | 6 of 23 | 6 | 6 companion proof | no proof |  |
+| example `rem:ltd-rti-spearman-bound-directional` | 1964 | 4 of 11 | 4 | 4 companion proof | no proof |  |
 
 ## Claims in the running text
 
