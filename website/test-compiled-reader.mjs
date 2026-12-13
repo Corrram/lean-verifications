@@ -40,4 +40,10 @@ test('the page learns where the repository is, before the inspector data', () =>
   const html = withSiteLayer('<body><script id="lm-data" type="application/json">{}</script></body>', {source: 'https://example.org/blob/abc/'});
   assert.match(html, /<script id="lm-site" type="application\/json">\{"source":"https:\/\/example.org\/blob\/abc\/"\}<\/script><script id="lm-data"/);
   assert.throws(() => withSiteLayer('<body></body>', {source: ''}));
+  // the name in the bar leads back to the index, and the further files stand before the legend
+  const page = '<header class="lm-bar"><span class="lm-brand">Leanify</span></header><fieldset class="lm-legend"></fieldset><script id="lm-data" type="application/json">{}</script>';
+  const layered = withSiteLayer(page, {source: '', home: '/s/leanify/', more: [{href: '/s/a.tex', label: 'the source & more'}]});
+  assert(layered.includes('<a class="lm-brand" href="/s/leanify/"'));
+  assert(layered.includes('<p class="lm-small lm-more">Further files: <a href="/s/a.tex">the source &amp; more</a></p><fieldset class="lm-legend">'));
+  assert.throws(() => withSiteLayer('<script id="lm-data" type="application/json">{}</script>', {source: '', home: '/s/leanify/'}));
 });

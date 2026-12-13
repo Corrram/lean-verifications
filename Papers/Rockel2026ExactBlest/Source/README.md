@@ -74,5 +74,7 @@ lake build Papers.Rockel2026ExactBlest.Source.Certified
 ```
 
 The build fails if the article does not match its pin, if a claim is not proved, or if a
-proof uses an axiom beyond the three above. To see what Leanify reads without Lean's
+proof uses an axiom beyond the three above. The site has this as a guide for a reader, step
+by step, with what a success means and what it does not cover:
+[Check it yourself](https://corrram.github.io/lean-verifications/leanify/exact-blest-regions/verify/). To see what Leanify reads without Lean's
 proofs: `lake exe leanify check Papers/Rockel2026ExactBlest/Source/article.tex --claims`.

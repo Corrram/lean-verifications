@@ -7,6 +7,7 @@ import {pathToFileURL} from 'node:url';
 import {createHash} from 'node:crypto';
 import katex from 'katex';
 import {leanSections, leanText, renderLeanVersion} from './lean-version.mjs';
+import {gitBlobId, renderVerifyGuide} from './verify-guide.mjs';
 
 /**
  * Build the reader of `Papers/<paperId>/Source/article.tex` at `page` (the article's
@@ -56,11 +57,22 @@ export function proofFiles(root, paperId) {
 /**
  * The reader's page with the site's own layer: its stylesheet after the reader's, and
  * the address of the repository at the published commit, for links to proofs.
+ *
+ * The bar keeps to what a reader comes for. `home` makes its name the way back to the
+ * index of the certified articles, and `more` (`{href, label}`) are the further files of
+ * the article: they stand in one line of the summary, not in the bar.
  */
-export function withSiteLayer(html, {source}) {
+export function withSiteLayer(html, {source, home = '', more = []}) {
+  const once = (text, mark, to, what) => {
+    if (text.split(mark).length !== 2) throw new Error(`The reader page has no ${what}`);
+    return text.replace(mark, to);
+  };
+  const escape = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
   const data = '<script id="lm-data" type="application/json">';
-  if (html.split(data).length !== 2) throw new Error('The reader page has no inspector data');
-  return html.replace(data, () => `<script id="lm-site" type="application/json">${JSON.stringify({source}).replaceAll('<', '\\u003c')}</script>${data}`);
+  html = once(html, data, () => `<script id="lm-site" type="application/json">${JSON.stringify({source}).replaceAll('<', '\\u003c')}</script>${data}`, 'inspector data');
+  if (home) html = once(html, '<span class="lm-brand">Leanify</span>', () => `<a class="lm-brand" href="${escape(home)}" title="All Leanify-certified articles">Leanify</a>`, 'name in its bar');
+  if (more.length) html = once(html, '<fieldset class="lm-legend">', () => `<p class="lm-small lm-more">Further files: ${more.map(l => `<a href="${escape(l.href)}">${escape(l.label)}</a>`).join(' · ')}</p><fieldset class="lm-legend">`, 'legend');
+  return html;
 }
 
 export async function buildCompiledReader({root, out, url, api, source: repositorySource = '', route, page = route + 'compiled/', evidence, paperId = 'Rockel2026ExactBlest',
@@ -127,15 +139,17 @@ export async function buildCompiledReader({root, out, url, api, source: reposito
     sourceURL, sourceDate: config.sourceDate ?? '',
     assets: {icon: url('assets/favicon.svg'), styles: [url('assets/katex/katex.min.css'), url('assets/style.css'), url('assets/leanify-reader.css'), url('assets/leanify-site.css')],
       script: url('assets/leanify-site.js'), proofs: url(page + 'proofs.js')},
-    links: [{href: url('leanify/'), label: 'Leanify-certified articles'}, {href: url(page + 'lean/'), label: 'Lean version'}, {href: url(route), label: 'Original article + companion'}, {href: url(page + 'article.tex'), label: 'Compiled source'},
-      {href: url(page + 'article.leanify.json'), label: 'Certificate report'}],
+    // (the bar: the two other views of the article. Its further files are in the summary: `withSiteLayer`)
+    links: [{href: url(page + 'lean/'), label: 'Lean version'}, {href: url(page + 'verify/'), label: 'Check it yourself'}],
     declarationURL: (name, module) => module ? api(module) + '#' + name : null,
     intro: `This page renders <code>Papers/${paperId}/Source/article.tex</code>, the text that the Lean kernel compiles. ` +
       'Every symbol it uses is defined earlier in the article. Each marker reports what the certificate checked for its sentence: ' +
       'a blue sentence is proved in Lean exactly as Leanify reads it, by a Lean proof from the paper’s development that need not retrace the printed one; ' +
       'a green sentence is, beyond that, derived in Lean from exactly the results the text cites for it. ' +
-      'Every theorem, lemma, proposition and corollary has a <strong>Lean</strong> button beside its heading: it shows the statement as Lean reads it, and the Lean proof.',
-  }), {source: repositorySource});
+      'Every theorem, lemma, proposition and corollary has a <strong>Lean</strong> button beside its heading: it shows the statement as Lean reads it, and the Lean proof. ' +
+      `To have Lean check all of this on your own machine, see <a href="${url(page + 'verify/')}">Check it yourself</a>.`,
+  }), {source: repositorySource, home: url('leanify/'), more: [{href: url(page + 'article.tex'), label: 'the LaTeX source that is compiled'},
+    {href: url(page + 'article.leanify.md'), label: 'the certificate’s report'}, {href: url(page + 'article.leanify.json'), label: 'the report as data'}, {href: url(route), label: 'the original article with its companion'}]});
   if (own) {
     if (lenient.skipped.length) console.warn(`${paperId}: shown as source, not rendered: ${[...new Set(lenient.skipped)].join(', ')}`);
     lenient(false);
@@ -159,14 +173,29 @@ export async function buildCompiledReader({root, out, url, api, source: reposito
   const cleanTitle = title.replace(/, compiled from its source$/, '');
   fs.mkdirSync(path.join(destination, 'lean'), {recursive: true});
   fs.writeFileSync(path.join(destination, 'lean', 'index.html'), renderLeanVersion(report, sections, {
-    title: cleanTitle, paperId, reader: url(page), source: repositorySource, download: url(page + 'lean/article.lean'),
+    title: cleanTitle, paperId, reader: url(page), home: url('leanify/'), source: repositorySource, download: url(page + 'lean/article.lean'),
     assets: {icon: url('assets/favicon.svg'), styles: [url('assets/katex/katex.min.css'), url('assets/style.css'), url('assets/leanify-reader.css'), url('assets/leanify-site.css')]},
-    links: [{href: url(page), label: 'Article'}, {href: url(page + 'lean/article.lean'), label: 'Download .lean'}, {href: url(page + 'article.leanify.md'), label: 'Certificate report'}, {href: url('leanify/'), label: 'Leanify-certified articles'}],
+    links: [{href: url(page), label: 'Article'}, {href: url(page + 'verify/'), label: 'Check it yourself'}],
     reading: source => tex(source),
     symbol: s => tex(s.startsWith('^') ? '(\\cdot)' + s : s === '\\widehat' ? '\\widehat{\\cdot}' : s),
   }));
   fs.writeFileSync(path.join(destination, 'lean', 'article.lean'), leanText(report, sections, {title: cleanTitle, paperId,
     sourceURL: repositorySource ? repositorySource.replace('/blob/', '/tree/') + `Papers/${paperId}/Source` : ''}));
+  // The reader's guide: how to have Lean check the certificate on one's own machine.
+  {
+    const [, repository = 'https://github.com/Corrram/lean-verifications', commit = ''] = /^(https:\/\/github\.com\/[^/]+\/[^/]+)\/blob\/([0-9a-f]{40})\/$/.exec(repositorySource) ?? [];
+    const manifest = path.join(root, 'lake-manifest.json');
+    const leanifyRevision = fs.existsSync(manifest) ? JSON.parse(fs.readFileSync(manifest, 'utf8')).packages.find(p => p.name === 'leanify')?.rev ?? '' : '';
+    fs.mkdirSync(path.join(destination, 'verify'), {recursive: true});
+    fs.writeFileSync(path.join(destination, 'verify', 'index.html'), renderVerifyGuide(report, {
+      title: cleanTitle, paperId, reader: url(page), home: url('leanify/'), leanVersion: url(page + 'lean/'), articleURL: url(page + 'article.tex'),
+      repository, commit, toolchain: fs.readFileSync(path.join(root, 'lean-toolchain'), 'utf8').trim(), leanifyRevision,
+      // (the file is published byte for byte, so its id is that of the published file)
+      articleBlob: gitBlobId(fs.readFileSync(path.join(dir, 'article.tex'))), readme: fs.existsSync(path.join(dir, 'README.md')),
+      assets: {icon: url('assets/favicon.svg'), styles: [url('assets/katex/katex.min.css'), url('assets/style.css'), url('assets/leanify-reader.css'), url('assets/leanify-site.css')]},
+      links: [{href: url(page), label: 'Article'}, {href: url(page + 'lean/'), label: 'Lean version'}],
+    }));
+  }
   // (a script, not JSON to fetch: the reader takes its proofs from `window.lmProofs`)
   fs.writeFileSync(path.join(destination, 'proofs.js'), `window.lmProofs = ${JSON.stringify(proofs).replaceAll('<', '\\u003c')};\n`);
   fs.copyFileSync(path.join(dir, 'article.tex'), path.join(destination, 'article.tex'));

@@ -169,8 +169,16 @@
   };
   const copyable = (code, own = null) => `<div class="lm-copyable"><button type="button" class="lm-copy">Copy</button><pre class="lm-code"><code>${linkDefinitions(code, own)}</code></pre></div>`;
 
+  // The reading of a sentence is the statement that Leanify compiles from it, printed as a
+  // formula. It is not Lean code (that is the tab under it), and it does not look like the
+  // sentence: a reader has to be told what it is, and why it differs.
+  const asRead = 'The reading is the statement that Leanify compiles from the sentence, by the fixed rules of its grammar, written as a formula. The <strong>Lean statement</strong> under it is generated from the same compiled statement, and is what Lean proves. A reading stands on its own: it repeats the hypotheses that earlier sentences set (“Let …”), names the variables by their order (x, y, z, …) and not by the article’s letters, writes a ≥ b as b ≤ a, and says of two sets that are equal that they have the same elements.';
+  const asReadPlain = asRead.replace(/<\/?strong>/g, '');
+  // (said once at the head of what the inspector shows, closed until a reader asks)
+  const asReadNote = `<details class="lm-read-note"><summary>What “As Leanify reads it” means</summary><p class="lm-small">${asRead}</p></details>`;
   function claimHTML(c) {
     const refuted = c.status === 'refuted';
+    const place = placeOf.get(c.index);
     const notes = [
       c.note ? `Not verified: ${esc(c.note)}.` : '',
       c.status === 'quoted' ? 'The article quotes this statement from the literature and does not prove it: it is an assumption of the certificate.'
@@ -183,8 +191,9 @@
       : c.status === 'companion' ? '<p class="lm-small">Lean proves this statement exactly as Leanify reads it from the text. The proof below is a Lean proof of its own, from the paper’s Lean development: it does not retrace the printed proof sentence by sentence.</p>' : '';
     const step = c.step === 'standard' ? '<p class="lm-small">Leanify’s standard tactic closes this step.</p>'
       : c.step === 'argument' ? '<p class="lm-small">The standard tactic does not close this step: its proof is a longer Lean argument.</p>' : '';
-    return `<section class="lm-claim"><h3>Claim ${c.index} <span class="lm-role">${esc(c.role)}</span><span class="lm-pill lm-${c.status}"><span class="lm-dot lm-${c.status}" aria-hidden="true"></span>${esc(c.statusText)}</span></h3>
+    return `<section class="lm-claim"><h3>${place ? `Claim ${place.n} of ${place.of}` : `Claim ${c.index}`} <span class="lm-role">${place ? `no. ${c.index} in the certificate` : esc(c.role)}</span><span class="lm-pill lm-${c.status}"><span class="lm-dot lm-${c.status}" aria-hidden="true"></span>${esc(c.statusText)}</span></h3>
       ${notes.map(t => `<p class="lm-small lm-note">${t}</p>`).join('')}
+      <p class="lm-small lm-step lm-as-read" title="${esc(asReadPlain)}">As Leanify reads it</p>
       <div class="lm-reading">${c.reading}</div>
       ${tabbed([
         ['Lean statement', copyable(c.lean)],
@@ -202,7 +211,7 @@
   }
   const sentenceBody = d => `${d.message ? `<p class="lm-message">${esc(d.message)}</p>` : ''}
     ${d.status === 'prose' ? '<p class="lm-small">The fixed grammar does not read this sentence yet, so it makes no checked claim.</p>' : ''}
-    ${d.status === 'binder' ? '<p class="lm-small">The variable stays bound in the following sentences of the result (or, in the running text, of the section).</p>' : ''}
+    ${d.status === 'binder' ? '<p class="lm-small">The variable stays bound in the following sentences of the result (or, in the running text, of the section). Leanify’s reading of each of them begins with it, under a name of its own.</p>' : ''}
     ${d.definitions.map(definitionHTML).join('')}${d.claims.map(claimHTML).join('')}`;
 
   // ---- the results of the article (theorems, lemmas, propositions, corollaries) ----
@@ -233,13 +242,85 @@
     b.setAttribute('aria-label', `Lean statement and proof of ${r.heading.textContent.trim()}`);
     r.heading.append(' ', b);
   }
-  if (results.length) {
-    const summary = document.getElementById('lm-summary');
-    const index = document.createElement('details');
-    index.className = 'lm-results';
-    index.innerHTML = `<summary>Results stated in Lean <span class="lm-count">${results.length}</span></summary>
-      <ul>${results.map(r => `<li><button type="button" class="lm-result-link" data-result="${esc(r.id)}"><span class="lm-dot lm-${worst(r.claims)}" aria-hidden="true"></span><span>${r.title}</span></button><span class="lm-small">${verdict(r.claims)}</span></li>`).join('')}</ul>`;
-    summary.querySelector('.lm-legend')?.before(index);
+  // The claims of a result are numbered within it (`Claim 1 of 3`); the certificate numbers
+  // them through the article, and its proofs and premises go by that number.
+  const placeOf = new Map();
+  for (const r of results) if (r.claims.length > 1) r.claims.forEach((c, i) => placeOf.set(c.index, {n: i + 1, of: r.claims.length}));
+
+  // ---- the index of the results: at hand wherever the reader is in the article ----
+  // Beside the article on a wide page, and a menu of the bar (which stays in view) on a
+  // narrower one. It shows the result that is open and the one the reader has reached.
+
+  const bar = document.querySelector('.lm-bar');
+  let rail = null, railToggle = null;
+  const openRail = open => {
+    if (!rail) return;
+    rail.classList.toggle('lm-open', open);
+    railToggle.setAttribute('aria-expanded', String(open));
+  };
+  const railCurrent = id => rail?.querySelectorAll('.lm-result-link').forEach(b => b.dataset.result === id ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'));
+  if (results.length && bar) {
+    // `Lemma 2.1 (Coupling representation)`: the number, and the name under it
+    const entry = r => {
+      const m = /^([^<(]*\d)\s*\(\s*(.*?)\s*\)$/s.exec(r.title.trim());
+      return m ? `<span>${m[1]}<span class="lm-rail-name">${m[2]}</span></span>` : `<span>${r.title}</span>`;
+    };
+    // the results stand under the section of the article that states them
+    const sections = [...article.querySelectorAll('h2[id]')];
+    const groups = [];
+    for (const r of results) {
+      const section = sections.filter(h => h.compareDocumentPosition(r.section) & Node.DOCUMENT_POSITION_FOLLOWING).pop() ?? null;
+      if (!groups.length || groups.at(-1).section !== section) groups.push({section, results: []});
+      groups.at(-1).results.push(r);
+    }
+    rail = document.createElement('nav');
+    rail.className = 'lm-rail';
+    rail.id = 'lm-rail';
+    rail.setAttribute('aria-label', 'Results stated in Lean');
+    rail.innerHTML = `<p class="lm-kicker">Results stated in Lean <span class="lm-count">${results.length}</span></p>
+      ${groups.map(g => `${g.section ? `<a class="lm-rail-section" href="#${esc(g.section.id)}">${g.section.innerHTML.replace(/<\/?a\b[^>]*>/g, '')}</a>` : ''}
+      <ul>${g.results.map(r => `<li><button type="button" class="lm-result-link" data-result="${esc(r.id)}" title="${esc(verdict(r.claims))}"><span class="lm-dot lm-${worst(r.claims)}" aria-hidden="true"></span>${entry(r)}</button></li>`).join('')}</ul>`).join('')}`;
+    const layout = document.querySelector('.lm-layout');
+    layout.classList.add('lm-has-rail');
+    layout.prepend(rail);
+    railToggle = document.createElement('button');
+    railToggle.type = 'button';
+    railToggle.className = 'lm-rail-toggle';
+    railToggle.setAttribute('aria-controls', 'lm-rail');
+    railToggle.setAttribute('aria-expanded', 'false');
+    railToggle.innerHTML = `Results <span class="lm-count">${results.length}</span>`;
+    const brand = bar.querySelector('.lm-brand');
+    if (brand) brand.after(railToggle); else bar.prepend(railToggle);
+
+    // (the title of the article is cut short where the bar is full: its whole text on hover)
+    const barTitle = bar.querySelector('.lm-title');
+    if (barTitle) barTitle.title = barTitle.textContent;
+    // the bar can take two lines: what sticks under it follows its height
+    const barHeight = () => document.documentElement.style.setProperty('--lm-bar-h', bar.offsetHeight + 'px');
+    barHeight();
+    if (typeof ResizeObserver === 'function') new ResizeObserver(barHeight).observe(bar);
+
+    // The result the reader has reached: the last one whose heading is in the upper part of the
+    // window or above it. (A chosen result is brought just below the middle: it counts as reached.)
+    let waiting = false;
+    const reached = () => {
+      waiting = false;
+      let at = null;
+      for (const r of results) { if (r.heading.getBoundingClientRect().top > innerHeight / 2 + 100) break; at = r; }
+      for (const b of rail.querySelectorAll('.lm-result-link')) {
+        const here = b.dataset.result === at?.id;
+        if (here && !b.classList.contains('lm-here') && rail.scrollHeight > rail.clientHeight) {
+          // (kept in view in the index, without moving the page)
+          const top = b.offsetTop, slack = rail.clientHeight / 3;
+          if (top < rail.scrollTop + slack || top + b.offsetHeight > rail.scrollTop + rail.clientHeight - slack) rail.scrollTop = top - rail.clientHeight / 2;
+        }
+        b.classList.toggle('lm-here', here);
+      }
+    };
+    const later = () => { if (!waiting) { waiting = true; requestAnimationFrame(reached); } };
+    window.addEventListener('scroll', later, {passive: true});
+    window.addEventListener('resize', later);
+    reached();
   }
 
   // ---- a sentence as the article prints it, beside what Lean reads from it ----
@@ -269,6 +350,7 @@
 
   function show(html, hash) {
     document.querySelectorAll('.lm-dot[aria-pressed], .lm-result-open[aria-pressed]').forEach(b => b.removeAttribute('aria-pressed'));
+    railCurrent(null);
     panel.innerHTML = html;
     panel.scrollTop = 0;
     panel.classList.add('lm-open');
@@ -288,8 +370,9 @@
     show(`<header class="lm-inspector-head"><p class="lm-kicker">Sentence ${Number(k) + 1} · line ${d.line} · ${esc(d.environment)}</p>
       <p class="lm-status lm-${d.status}">${esc(d.label)}</p>${close}</header>
       ${r && r.keys.length > 1 ? `<p class="lm-small"><button type="button" class="lm-jump" data-result="${esc(r.id)}">All of ${r.title} in Lean</button></p>` : ''}
-      ${quote(k)}${sentenceBody(d)}`, '#sentence-' + (Number(k) + 1));
+      ${quote(k)}${d.claims.length ? asReadNote : ''}${sentenceBody(d)}`, '#sentence-' + (Number(k) + 1));
     if (dot) { dot.setAttribute('aria-pressed', 'true'); if (scroll) bring(dot); }
+    railCurrent((r ?? results.find(x => x.proof && sentencesIn(x.proof).includes(String(k))))?.id);
     mark('lm-active', [k]);
   }
 
@@ -304,16 +387,21 @@
         : 'The statements above are proved in Lean as they are read. The printed proof itself is not checked: Leanify reads none of its sentences, and the Lean proofs do not retrace it.'}</p>
         ${read.length ? `<ul class="lm-premises">${read.map(k => `<li><button type="button" class="lm-jump" data-sentence="${k}"><span class="lm-dot lm-${data[k].status}" aria-hidden="true"></span>Sentence ${Number(k) + 1}</button></li>`).join('')}</ul>` : ''}</section>`;
     show(`<header class="lm-inspector-head"><p class="lm-kicker">Result in Lean</p>
-      <p class="lm-result-title">${r.title}</p><p class="lm-small">${verdict(r.claims)}. Each claim below is one statement that Lean reads from the text, with its proof.</p>${close}</header>
-      ${r.keys.filter(k => data[k].claims.length || data[k].definitions.length).map(k =>
+      <p class="lm-result-title">${r.title}</p><p class="lm-small">${verdict(r.claims)}. Each claim below is one statement that Leanify reads from the text, with its Lean proof.</p>
+      ${asReadNote}${close}</header>
+      ${r.keys.filter(k => data[k].claims.length || data[k].definitions.length || data[k].status === 'binder').map(k =>
         `<div class="lm-sentence-head">${quote(k)}</div>${sentenceBody(data[k])}`).join('')}
       ${printed}`, '#' + id);
     r.heading.querySelector('.lm-result-open')?.setAttribute('aria-pressed', 'true');
+    railCurrent(id);
     if (scroll) bring(r.heading);
     mark('lm-active', r.keys);
   }
 
   document.addEventListener('click', e => {
+    // the menu of the results opens from the bar, and closes on a choice or a click beside it
+    if (e.target.closest('.lm-rail-toggle')) { openRail(!rail.classList.contains('lm-open')); return; }
+    if (rail?.classList.contains('lm-open') && (!e.target.closest('.lm-rail') || e.target.closest('[data-result], a'))) openRail(false);
     // the printed sentence in the inspector shows its place in the article; the inspector stays
     const go = e.target.closest('[data-goto]');
     if (go) {
@@ -367,12 +455,14 @@
     if (e.target.closest('.lm-close')) {
       panel.classList.remove('lm-open'); mark('lm-active', []);
       document.querySelectorAll('.lm-dot[aria-pressed], .lm-result-open[aria-pressed]').forEach(x => x.removeAttribute('aria-pressed'));
+      railCurrent(null);
       panel.innerHTML = empty;
       history.replaceState(null, '', location.pathname + location.search);
     }
   });
   // the arrow keys move between the tabs of a claim
   document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && rail?.classList.contains('lm-open')) { openRail(false); railToggle.focus(); return; }
     if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('[data-goto]')) { e.preventDefault(); e.target.click(); return; }
     const tab = e.target.closest?.('.lm-tab');
     if (!tab || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) return;
