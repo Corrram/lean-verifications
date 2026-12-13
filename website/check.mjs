@@ -82,10 +82,12 @@ for (const article of metadata.leanifyArticles) {
   const leanPage = fs.readFileSync(path.join(directory, 'lean', 'index.html'), 'utf8');
   report.claims.forEach((c, k) => assert(lean.includes(`theorem claim${k} :`) && leanPage.includes(`id="claim-${k}"`), `Leanify article ${article.id}: claim ${k} missing from the Lean version`));
   report.definitions.forEach((d, i) => assert(lean.includes(d.undefined ? `-- ${d.name}:` : `def ${d.name} :=`) && leanPage.includes(`id="definition-${i}"`), `Leanify article ${article.id}: definition ${d.name} missing from the Lean version`));
-  assert(page.includes(`href="${base}${article.route}lean/"`), `Leanify article ${article.id}: no link to the Lean version`);
-  // the reader's guide gives the commands of this article, at the commit that is published
+  // the page of the files and the reader's guide: the article links it, and it lists the files of the article
   const guide = fs.readFileSync(path.join(directory, 'verify', 'index.html'), 'utf8');
-  assert(page.includes(`href="${base}${article.route}verify/"`), `Leanify article ${article.id}: no link to the reader's guide`);
+  assert(page.includes(`href="${base}${article.route}verify/"`), `Leanify article ${article.id}: no link to the files and the reader's guide`);
+  for (const file of ['lean/', 'lean/article.lean', 'article.tex', 'article.leanify.md', 'article.leanify.json'])
+    assert(guide.includes(`href="${base}${article.route}${file}"`), `Leanify article ${article.id}: ${file} is not in the list of the files`);
+  // the guide gives the commands of this article, at the commit that is published
   assert(guide.includes(`lake build ${report.namespace}.Certified`) && guide.includes(report.sourceHash) && guide.includes(`git checkout ${metadata.commit}`), `Leanify article ${article.id}: the reader's guide does not name its certificate`);
   // the reader's files, each linked with the digest of its contents (a new page never runs with old ones)
   for (const asset of ['assets/leanify/standalone.css', 'assets/leanify/reader.css', 'assets/leanify/reader.js', article.route + 'proofs.js'])

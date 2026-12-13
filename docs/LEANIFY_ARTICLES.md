@@ -49,15 +49,18 @@ a working copy of Leanify to use in their place.
 
 The reader shows, for every result, how Lean states it and how Lean proves it:
 
-- The bar has the name of the section, which leads back to `/leanify/`, and the two
-  other views of the article: its Lean version and the guide **Verify the article yourself**.
-  The further files (the compiled source, the reports, the original article with its
-  companion) are one line of the summary.
-- The summary says the verdict in one sentence ("All 71 claims that Leanify reads in
-  this article are proved in Lean"), then lists the statuses of the sentences with
-  their numbers. The arrows of a status lead to its sentence before and after, so the
-  few sentences proved step by step as in the article are found at once. How to read
-  the page is in a box that opens.
+- The bar has the name of the section, which leads back to `/leanify/`, and one link,
+  **Source files and verification**. The files of the article (the compiled source,
+  the Lean version, the Lean files, the reports, the original article with its
+  companion) are listed on that page.
+- The article begins the reading column. Beside it an overview says the verdict in one
+  sentence ("All 71 claims that Leanify reads in this article are proved in Lean"),
+  then lists the statuses of the sentences with their numbers. The arrows of a status
+  lead to its sentence before and after, so the few sentences proved step by step as
+  in the article are found at once. How to read the page is in a box that opens.
+- A sentence that is false as stated, not compiled or not verified is at hand
+  everywhere: the bar has a button for each such status, which goes to its next
+  sentence, and the overview lists these sentences first.
 - Each theorem, lemma, proposition and corollary has a **Lean** button beside its
   heading. The button opens every claim that Leanify reads from the result.
   `/leanify/<id>/#article-<label>` links to it.
@@ -66,11 +69,13 @@ The reader shows, for every result, how Lean states it and how Lean proves it:
   marks the result that is open and the one the reader has reached.
 - A marker at the start of a sentence opens the claims of that sentence
   (`#sentence-<n>`).
-- A claim has three tabs: its **Lean statement**, its **Lean proof**, and the
-  conditions under which the statement is defined. The proof tab starts at the
-  declaration that the certificate names (`Proofs.proofK`) and follows it through
-  the article's Lean files into the development under `Papers/<PaperId>/`, each
-  step with a link to its line on GitHub at the published commit.
+- A selected sentence or result takes the place of the overview. A claim is read from
+  top to bottom: its reading, its **Lean statement**, its **Lean proof**; the
+  conditions under which the statement is defined are folded under the proof. The
+  proof starts at the declaration that the certificate names (`Proofs.proofK`) and
+  follows it through the article's Lean files into the development under
+  `Papers/<PaperId>/`, each step with a link to its line on GitHub at the published
+  commit. The button at the head fills the page with the claim (Esc: back).
 
 - In a Lean statement, the name of a definition of the article (`Phi`, `rho`) is a
   button: it opens that definition under the statement.
@@ -79,7 +84,8 @@ The reader shows, for every result, how Lean states it and how Lean proves it:
 - The formula headed **As Leanify reads it** is the statement that Leanify compiles
   from the sentence, printed as a formula (the report's `reading`). It is not Lean
   code: the **Lean statement** under it is generated from the same compiled statement
-  and is what Lean proves. It need not look like the printed sentence: a reading
+  and is what Lean proves. A long one is set in lines (binders, each hypothesis, each
+  statement of a conjunction). It need not look like the printed sentence: a reading
   repeats the hypotheses that earlier sentences set, names its variables by their
   order (`x`, `y`, `z`: the report does not keep the article's letters), writes
   `a ≥ b` as `b ≤ a`, and says of two equal sets that they have the same elements.
@@ -87,7 +93,8 @@ The reader shows, for every result, how Lean states it and how Lean proves it:
   before the claims that depend on them. The claims of a result are numbered
   within it (`Claim 1 of 3`), beside their number in the certificate.
 
-`/leanify/<id>/verify/` is the reader's guide **Verify the article yourself**: the commands that
+`/leanify/<id>/verify/` is the page **Source files and verification**: the files of the
+article, and the reader's guide, the commands that
 have Lean build the article's certificate again on the reader's machine (clone at the
 published commit, `lake exe cache get`, `lake build Papers.<PaperId>.Source.Certified`),
 the summary that the build has to print, how to see that the files are those of the
