@@ -9,6 +9,9 @@ with the standard axioms only.
 * [**Report**](Source/article.leanify.md): for every result, which sentences are read
   and how their claims are verified. All 43 claims are proved, all 26 definitions are
   well defined, and all 10 sets of hypotheses are satisfiable.
+* [**Coverage map**](COVERAGE.md): each result with its Lean declarations; axiom
+  reports in [Axioms.lean](Axioms.lean), notions in [Definitions.lean](Definitions.lean),
+  entry point [Main.lean](Main.lean).
 * [**Source folder**](Source/README.md): the checked source, the edits to its wording,
   what is not read, and how to reproduce the check.
 

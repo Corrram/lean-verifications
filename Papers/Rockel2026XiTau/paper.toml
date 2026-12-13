@@ -1,0 +1,15 @@
+schema_version = 1
+id = "Rockel2026XiTau"
+title = "Kendall and Spearman bounds for Chatterjee's rank correlation under positive dependence"
+authors = ["Marcus Rockel"]
+publication_status = "preprint"
+year = "2026"
+journal = ""
+doi = ""
+arxiv = ""
+arxiv_version = ""
+source_for_numbering = "Author's preprint, LaTeX source certified in Source/article.tex (Leanify pin fnv1a64:bad5975ba987b67b)"
+verification_status = "complete-for-scope"
+scope = "Every theorem, lemma, proposition and example statement: Theorem 1.1 with its sharpness, Theorem 1.2 with its equality cases, Theorem 3.1, Lemmas 3.2, 5.1 and 5.2, Propositions 4.2 and 4.3, and Examples 4.4, 4.5 and 5.3-5.5. All 43 claims are read from the LaTeX source by Leanify and proved; sentences that Leanify does not read are listed in its report and are not covered."
+entrypoint = "Papers.Rockel2026XiTau.Main"
+coverage = "COVERAGE.md"

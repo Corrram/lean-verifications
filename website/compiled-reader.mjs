@@ -38,6 +38,7 @@ export async function buildCompiledReader({root, out, url, api, source: reposito
     return null;
   }
   const dir = path.join(root, 'Papers', paperId, 'Source');
+  if (!route && !fs.existsSync(path.join(dir, 'article.bbl'))) throw new Error(`${paperId}: an article without a companion needs article.bbl beside article.tex`);
   const texPath = path.join(dir, 'article.tex');
   if (!fs.existsSync(path.join(dir, 'article.leanify.json'))) {
     console.warn(`Skipping the compiled-source reader of ${paperId}: build Papers.${paperId}.Source.Certified first`);
@@ -70,7 +71,7 @@ export async function buildCompiledReader({root, out, url, api, source: reposito
     // (the proofs hand over to the paper's development, one folder up)
     development: ['..'],
     home: {href: url('leanify/'), title: 'All Leanify-certified articles'},
-    more: [{href: url(route), label: 'the original article with its companion'}],
+    more: route ? [{href: url(route), label: 'the original article with its companion'}] : [],
     declarationURL: (name, module) => module ? api(module) + '#' + name : null,
   });
   if (pages.skipped.length) console.warn(`${paperId}: shown as source, not rendered: ${pages.skipped.join(', ')}`);

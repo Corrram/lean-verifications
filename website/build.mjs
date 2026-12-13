@@ -69,14 +69,21 @@ const articleRouteByPaper = new Map([[companion.paperId,companion.id],...additio
 // Their readers are the `/leanify/` section; the companions of the original articles
 // are a section of their own (`/companions/`).
 const leanifyReader = Boolean(readerFolder(root));
+// An article without a companion is listed when its source folder is complete in itself
+// (`article.bbl` and `reader.json` beside `article.tex`, see compiled-reader.mjs).
+const certifiedOnly = fs.readdirSync(path.join(root, 'Papers'), {withFileTypes: true})
+  .filter((d) => d.isDirectory() && !articleRouteByPaper.has(d.name)
+    && ['article.leanify.json', 'article.bbl', 'reader.json'].every((f) => fs.existsSync(path.join(root, 'Papers', d.name, 'Source', f))))
+  .map((d) => [d.name, undefined]);
 const leanifyArticles = !leanifyReader ? [] : [[companion.paperId, companion.id], ...additionalArticles.map(({data}) => [data.config.paperId, data.config.id])]
   .filter(([paperId]) => fs.existsSync(path.join(root, 'Papers', paperId, 'Source', 'article.leanify.json')))
+  .concat(certifiedOnly)
   // (`id` is the companion's; the address is the article's own if `reader.json` names one)
-  .map(([paperId, id]) => {
+  .map(([paperId, companionId]) => {
     const meta = path.join(root, 'Papers', paperId, 'Source', 'reader.json');
-    const slug = (fs.existsSync(meta) ? JSON.parse(fs.readFileSync(meta, 'utf8')).id : undefined) ?? id;
-    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) throw new Error(`${paperId}: the id of reader.json must be lowercase words joined by hyphens`);
-    return {paperId, id, slug, route: `leanify/${slug}/`};
+    const slug = (fs.existsSync(meta) ? JSON.parse(fs.readFileSync(meta, 'utf8')).id : undefined) ?? companionId;
+    if (!slug || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) throw new Error(`${paperId}: the id of reader.json must be lowercase words joined by hyphens`);
+    return {paperId, id: companionId ?? slug, slug, route: `leanify/${slug}/`, companion: Boolean(companionId)};
   });
 if (new Set(leanifyArticles.map((a) => a.slug)).size !== leanifyArticles.length) throw new Error('Two Leanify articles have the same address');
 const leanifyRouteByPaper = new Map(leanifyArticles.map((a) => [a.paperId, a.route]));
@@ -209,7 +216,7 @@ for (const p of papers) {
   const coverage = read(dir + p.coverage);
   const arxiv = p.arxiv ? `${p.arxiv}${p.arxiv_version || ''}` : '';
   const bib = read(dir + 'references.bib');
-  const links = [articleRouteByPaper.has(p.id) && leanifyRouteByPaper.has(p.id) && `<a href="${url(leanifyRouteByPaper.get(p.id))}">Leanify-certified article →</a>`, articleRouteByPaper.has(p.id) && `<a href="${url(`companions/${articleRouteByPaper.get(p.id)}/`)}">Article companion →</a>`, p.doi && `<a href="https://doi.org/${esc(p.doi)}">Journal article ↗</a>`, arxiv && `<a href="https://arxiv.org/abs/${esc(arxiv)}">arXiv:${esc(arxiv)} ↗</a>`, `<a href="${repo}/tree/${sha}/${dir}">Source folder ↗</a>`, `<a href="${api(p.entrypoint)}">Lean module ↗</a>`].filter(Boolean).join('');
+  const links = [leanifyRouteByPaper.has(p.id) && `<a href="${url(leanifyRouteByPaper.get(p.id))}">Leanify-certified article →</a>`, articleRouteByPaper.has(p.id) && `<a href="${url(`companions/${articleRouteByPaper.get(p.id)}/`)}">Article companion →</a>`, p.doi && `<a href="https://doi.org/${esc(p.doi)}">Journal article ↗</a>`, arxiv && `<a href="https://arxiv.org/abs/${esc(arxiv)}">arXiv:${esc(arxiv)} ↗</a>`, `<a href="${repo}/tree/${sha}/${dir}">Source folder ↗</a>`, `<a href="${api(p.entrypoint)}">Lean module ↗</a>`].filter(Boolean).join('');
   page(`papers/${p.id}/`, p.title, `<article class="prose paper-detail"><div class="eyebrow">Article supplement / ${esc(p.year)}</div><h1>${esc(p.title)}</h1><p class="authors">${esc(p.authors.join(' · '))}</p><p class="publication">${esc(p.journal || 'arXiv preprint')}${p.doi ? ` · DOI ${esc(p.doi)}` : ''}</p><div class="paper-links">${links}</div><div class="scope-note"><div>${badge(p)}<p>${esc(p.scope)}</p></div></div>${sourceNotice(p)}<dl class="metadata"><div><dt>Stable identifier</dt><dd><code>${esc(p.id)}</code></dd></div><div><dt>Source for numbering</dt><dd>${esc(p.source_for_numbering)}</dd></div><div><dt>Lean entry point</dt><dd><a href="${api(p.entrypoint)}"><code>${esc(p.entrypoint)}</code></a></dd></div></dl><section class="coverage">${render(coverage.replace(/^# Coverage\s*\n/, '## Verification map\n'), source + dir)}</section><h2>Inspect the formalization</h2><div class="module-links">${['Definitions', 'Main', 'Axioms'].map((m) => `<a href="${api(`Papers.${p.id}.${m}`)}">${m}<span>Generated Lean documentation →</span></a>`).join('')}</div><h2>Reproduce this snapshot</h2><p>Run the full project build to check every source file. The pinned toolchain and dependencies live at the repository root.</p><pre><code>git clone ${repo}.git
 cd lean-verifications
 git checkout --detach ${sha}
@@ -253,6 +260,10 @@ for(const {directory,evidence,data} of additionalArticles) {
   searchIndex.push({title:`Companion: ${data.config.title}`,kind:'Mathematical companion',url:url(route),text:data.config.title+' '+data.config.verificationScope});
 }
 
+// Certified articles without a companion: their reader only.
+for (const a of leanifyArticles.filter((a) => !a.companion))
+  await buildCompiledReader({root, out, url, api, source, page: a.route, paperId: a.paperId});
+
 // The Leanify section: what each certificate establishes, read from its report.
 const leanifyCards = leanifyArticles.map((a) => {
   const dir = path.join(root, 'Papers', a.paperId, 'Source');
@@ -266,7 +277,7 @@ const leanifyCards = leanifyArticles.map((a) => {
   const sentences = report.sentences.length, read = report.sentences.filter((s) => s.outcome === 'compiled').length;
   searchIndex.push({ title: `Leanify: ${title}`, kind: 'Leanify-certified article', url: url(a.route), text: `${title} Leanify certified article compiled from its LaTeX source claims definitions ${a.paperId}` });
   return { ...a, title, claims, proved, quoted, definitions, defined, sentences, read, version: report.leanify,
-    html: `<a class="mirror-example-link" href="${url(a.route)}"><span class="eyebrow">Certified by Leanify ${esc(report.leanify)}</span><h2>${esc(title)}</h2><span>${proved} of ${claims} claims proved${quoted ? `, ${quoted} quoted from the literature` : ''} · ${defined} of ${definitions} definitions well defined · ${read} of ${sentences} sentences read →</span></a>${given.length ? `<p class="leanify-links">Taken as given, not defined in the article: ${esc(given.join(', '))}.</p>` : ''}<p class="leanify-links"><a href="${url(a.route + 'lean/')}">Lean version</a> · <a href="${url(a.route + 'verify/')}">Check it yourself</a> · <a href="${url(a.route + 'article.leanify.md')}">Report</a> · <a href="${repo}/tree/${sha}/Papers/${a.paperId}/Source">Checked source and Lean files ↗</a> · <a href="${url(`companions/${a.id}/`)}">Companion of the original article</a> · <a href="${url(`papers/${a.paperId}/`)}">Article supplement</a></p>` };
+    html: `<a class="mirror-example-link" href="${url(a.route)}"><span class="eyebrow">Certified by Leanify ${esc(report.leanify)}</span><h2>${esc(title)}</h2><span>${proved} of ${claims} claims proved${quoted ? `, ${quoted} quoted from the literature` : ''} · ${defined} of ${definitions} definitions well defined · ${read} of ${sentences} sentences read →</span></a>${given.length ? `<p class="leanify-links">Taken as given, not defined in the article: ${esc(given.join(', '))}.</p>` : ''}<p class="leanify-links"><a href="${url(a.route + 'lean/')}">Lean version</a> · <a href="${url(a.route + 'verify/')}">Check it yourself</a> · <a href="${url(a.route + 'article.leanify.md')}">Report</a> · <a href="${repo}/tree/${sha}/Papers/${a.paperId}/Source">Checked source and Lean files ↗</a>${a.companion ? ` · <a href="${url(`companions/${a.id}/`)}">Companion of the original article</a>` : ''}${papers.some((p) => p.id === a.paperId) ? ` · <a href="${url(`papers/${a.paperId}/`)}">Article supplement</a>` : ''}</p>` };
 });
 page('leanify/', 'Leanify-certified articles', `<article class="prose"><div class="eyebrow">Compiled from the LaTeX source</div><h1>Leanify-certified articles</h1><p class="lead">Articles whose own text is read by Leanify, stated in Lean, and proved.</p><p><a href="https://github.com/Corrram/leanify">Leanify</a> reads the LaTeX source of an article and states its definitions and claims in Lean as they are printed. No statement is written by hand. The Lean kernel then checks a proof of every claim that is read, and that every definition is well defined. The proofs come from the formalization in this repository and need not follow the printed ones.</p>${leanifyCards.map((c) => c.html).join('') || '<p>No certified article is built in this preview.</p>'}<h2>What a certificate covers</h2><p>Each page shows the article with a marker at every sentence: what Leanify read there, the Lean statement, and how it is verified. A sentence that is not read, as most sentences of printed proofs and of remarks, is shown as such and is not certified. The counts above are those of the certificate’s report.</p><h2>What is trusted</h2><p>The meaning of a sentence rests on Leanify’s grammar and on the vocabulary it is read with. Both are fixed parts of Leanify and are named in the report. Everything proved from there is checked by the kernel, with the three standard axioms of Lean only.</p><h2>Check it yourself</h2><p>Nothing here has to be taken from this website. Each article has a page <strong>Check it yourself</strong> with the commands that have Lean build its certificate again on your own machine, what a success means, and what it does not cover.</p><p>The original arXiv versions of these and further articles, with hand-maintained links to Lean theorems, are the <a href="${url('companions/')}">article companions</a>.</p></article>`, { active: 'leanify', label: 'Leanify', sourcePath: 'docs/LEANIFY_ARTICLES.md' });
 
@@ -277,9 +288,9 @@ redirect('lean-mirror/', 'companions/');
 redirect(`lean-mirror/${companion.id}/`, `companions/${companion.id}/`);
 redirect(`lean-mirror/${companion.id}/corollary-3-2/`, `companions/${companion.id}/corollary-3-2/`);
 for (const {data} of additionalArticles) redirect(`lean-mirror/${data.config.id}/`, `companions/${data.config.id}/`);
-for (const a of leanifyArticles) redirect(`lean-mirror/${a.id}/compiled/`, a.route);
+for (const a of leanifyArticles.filter((a) => a.companion)) redirect(`lean-mirror/${a.id}/compiled/`, a.route);
 // An article that got an address of its own was at the companion's before.
-for (const a of leanifyArticles) if (a.slug !== a.id && !leanifyArticles.some((b) => b.slug === a.id)) {
+for (const a of leanifyArticles) if (a.companion && a.slug !== a.id && !leanifyArticles.some((b) => b.slug === a.id)) {
   redirect(`leanify/${a.id}/`, a.route);
   redirect(`leanify/${a.id}/lean/`, a.route + 'lean/');
   redirect(`leanify/${a.id}/verify/`, a.route + 'verify/');
@@ -295,7 +306,7 @@ fs.cpSync(path.join(here, 'node_modules/katex/dist'), path.join(out, 'assets/kat
 fs.copyFileSync(path.join(here, 'node_modules/katex/LICENSE'), path.join(out, 'assets/katex/LICENSE'));
 write('search-index.json', JSON.stringify(searchIndex));
 write('.nojekyll', '');
-write('build-info.json', JSON.stringify({ commit: sha, lean: read('lean-toolchain').trim(), docGen4: 'a6521b2d0c93dcdf2d640089f95548df5dd8bf46', leanify: mirrorRevision, leanifyArticles: leanifyCards.map(({ id, paperId, route, claims, proved, definitions, defined }) => ({ id, paperId, route, claims, proved, definitions, defined })), fullArticles: [{ id: companion.id, stats: fullArticleData.stats, declarations: Object.keys(fullArticleData.evidence) },...additionalArticles.map(({data})=>({id:data.config.id,stats:data.stats,declarations:Object.keys(data.evidence)}))], companions: [{ id: companion.id, declarations: [companion.target, companion.equivalence, companion.verified, ...companion.document.results.flatMap(r => [r.certificate, r.correspondence, r.verified]), ...companion.definitions.map((d) => d.bridge).filter((b) => !b.startsWith('Foundation:'))] }], articles: papers.map(({ id, verification_status, verified_declarations, version_warning, source_discrepancies }) => ({ id, verification_status, verified_declarations, version_warning: version_warning || null, source_discrepancies: source_discrepancies || [] })) }, null, 2));
+write('build-info.json', JSON.stringify({ commit: sha, lean: read('lean-toolchain').trim(), docGen4: 'a6521b2d0c93dcdf2d640089f95548df5dd8bf46', leanify: mirrorRevision, leanifyArticles: leanifyCards.map(({ id, paperId, route, companion, claims, proved, definitions, defined }) => ({ id, paperId, route, companion, claims, proved, definitions, defined })), fullArticles: [{ id: companion.id, stats: fullArticleData.stats, declarations: Object.keys(fullArticleData.evidence) },...additionalArticles.map(({data})=>({id:data.config.id,stats:data.stats,declarations:Object.keys(data.evidence)}))], companions: [{ id: companion.id, declarations: [companion.target, companion.equivalence, companion.verified, ...companion.document.results.flatMap(r => [r.certificate, r.correspondence, r.verified]), ...companion.definitions.map((d) => d.bridge).filter((b) => !b.startsWith('Foundation:'))] }], articles: papers.map(({ id, verification_status, verified_declarations, version_warning, source_discrepancies }) => ({ id, verification_status, verified_declarations, version_warning: version_warning || null, source_discrepancies: source_discrepancies || [] })) }, null, 2));
 const docs = path.join(root, 'docbuild/.lake/build/doc');
 if (fs.existsSync(path.join(docs, 'index.html'))) {
   fs.cpSync(docs, path.join(out, 'api'), { recursive: true });
