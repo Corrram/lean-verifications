@@ -75,7 +75,7 @@ test('the pages of an article are Leanify’s, at the addresses of this site', a
   const page = fs.readFileSync(path.join(folder, 'index.html'), 'utf8');
   // the bar: the way back to the index, and one link, to the files of the article and the guide
   assert(page.includes('<a class="lm-brand" href="/s/leanify/" title="All Leanify-certified articles">Leanify</a>'));
-  assert(page.includes('<nav class="lm-links"><a href="/s/leanify/p/verify/">Source files and verification</a></nav>'));
+  assert(page.includes('<nav class="lm-links"><a href="/s/leanify/p/verify/">Source files and verification</a><a href="https://corrram.github.io/leanify/">What is Leanify?</a></nav>'));
   // the article begins the reading column: the further files are on the page of the guide
   assert.match(page, /<main id="lm-article" tabindex="-1">\s*<article class="mirror-full-article">/);
   assert(!page.includes('/s/companions/p/') && !page.includes('href="/s/leanify/p/lean/"'));
