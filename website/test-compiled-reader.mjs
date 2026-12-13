@@ -75,7 +75,7 @@ test('the pages of an article are Leanify’s, at the addresses of this site', a
   const page = fs.readFileSync(path.join(folder, 'index.html'), 'utf8');
   // the bar: the way back to the index, and the two other views of the article
   assert(page.includes('<a class="lm-brand" href="/s/leanify/" title="All Leanify-certified articles">Leanify</a>'));
-  assert(page.includes('<a href="/s/leanify/p/lean/">Lean version</a><a href="/s/leanify/p/verify/">Check it yourself</a>'));
+  assert(page.includes('<a href="/s/leanify/p/lean/">Lean version</a><a href="/s/leanify/p/verify/">Verify the article yourself</a>'));
   assert(page.includes('<a href="/s/companions/p/">the original article with its companion</a>'));
   // the site's own KaTeX, and the reader's files with the digest of their contents
   assert(page.includes('href="/s/assets/katex/katex.min.css"'));
@@ -88,7 +88,7 @@ test('the pages of an article are Leanify’s, at the addresses of this site', a
   assert(page.includes('"justificationURL":"/s/api/Papers/P/Source/Proofs.html#Papers.P.Source.Proofs.proof0"'));
   // the two pages beside it go by the title of the article
   const guide = fs.readFileSync(path.join(folder, 'verify/index.html'), 'utf8');
-  assert(guide.includes('<title>The note · Check it yourself · Leanify</title>'));
+  assert(guide.includes('<title>The note · Verify the article yourself · Leanify</title>'));
   for (const line of ['git clone https://github.com/Corrram/lean-verifications.git', `git checkout ${'a'.repeat(40)}`, 'lake build Papers.P.Source.Certified',
     'git hash-object Papers/P/Source/article.tex', 'from the formalization in <code>Papers/P</code>'])
     assert(guide.includes(line), line);

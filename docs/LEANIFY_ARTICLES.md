@@ -50,9 +50,14 @@ a working copy of Leanify to use in their place.
 The reader shows, for every result, how Lean states it and how Lean proves it:
 
 - The bar has the name of the section, which leads back to `/leanify/`, and the two
-  other views of the article: its Lean version and the guide **Check it yourself**.
+  other views of the article: its Lean version and the guide **Verify the article yourself**.
   The further files (the compiled source, the reports, the original article with its
   companion) are one line of the summary.
+- The summary says the verdict in one sentence ("All 71 claims that Leanify reads in
+  this article are proved in Lean"), then lists the statuses of the sentences with
+  their numbers. The arrows of a status lead to its sentence before and after, so the
+  few sentences proved step by step as in the article are found at once. How to read
+  the page is in a box that opens.
 - Each theorem, lemma, proposition and corollary has a **Lean** button beside its
   heading. The button opens every claim that Leanify reads from the result.
   `/leanify/<id>/#article-<label>` links to it.
@@ -82,7 +87,7 @@ The reader shows, for every result, how Lean states it and how Lean proves it:
   before the claims that depend on them. The claims of a result are numbered
   within it (`Claim 1 of 3`), beside their number in the certificate.
 
-`/leanify/<id>/verify/` is the reader's guide **Check it yourself**: the commands that
+`/leanify/<id>/verify/` is the reader's guide **Verify the article yourself**: the commands that
 have Lean build the article's certificate again on the reader's machine (clone at the
 published commit, `lake exe cache get`, `lake build Papers.<PaperId>.Source.Certified`),
 the summary that the build has to print, how to see that the files are those of the
