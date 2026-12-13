@@ -7,6 +7,15 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const out = path.join(root, 'dist');
 const base = process.env.SITE_BASE ?? '/lean-verifications/';
 const preview = process.argv.includes('--handbook-only');
+// The API reference may predate this commit (the site is published before doc-gen4
+// rebuilds it): what is missing from it is reported, and checked again with it rebuilt.
+const staleApi = process.argv.includes('--stale-api');
+const staleWarnings = [];
+const need = (condition, message) => {
+  if (condition) return;
+  if (staleApi) staleWarnings.push(message);
+  else assert.fail(message);
+};
 const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)]);
 const pages = walk(out).filter((p) => p.endsWith('.html') && !p.startsWith(path.join(out, 'api') + path.sep));
 const errors = [];
@@ -21,7 +30,9 @@ for (const file of pages) {
     const rel = decodeURIComponent(href.slice(base.length));
     if (preview && rel.startsWith('api/')) continue;
     const target = path.join(out, rel, rel.endsWith('/') || !rel ? 'index.html' : '');
-    if (!fs.existsSync(target)) errors.push(`${path.relative(out, file)} → ${href}`);
+    if (fs.existsSync(target)) continue;
+    if (staleApi && rel.startsWith('api/')) staleWarnings.push(`Not in the API reference yet: ${path.relative(out, file)} → ${href}`);
+    else errors.push(`${path.relative(out, file)} → ${href}`);
   }
 }
 const index = JSON.parse(fs.readFileSync(path.join(out, 'search-index.json')));
@@ -111,17 +122,20 @@ assert.equal((catalog.match(/class="source-flag"/g) || []).length,
 if (!preview) {
   const data = JSON.parse(fs.readFileSync(path.join(out, 'api/declarations/declaration-data.bmp')));
   for (const companion of metadata.companions) for (const name of companion.declarations) {
-    assert(data.declarations[name], `Companion proof missing from generated API: ${name}`);
+    need(data.declarations[name], `Companion proof missing from generated API: ${name}`);
   }
-  for(const article of metadata.fullArticles)for(const name of article.declarations)assert(data.declarations[name],`Article evidence missing from generated API: ${name}`);
+  for(const article of metadata.fullArticles)for(const name of article.declarations)need(data.declarations[name],`Article evidence missing from generated API: ${name}`);
   for (const name of ['ProbabilityTheory.Copula', 'ProbabilityTheory.Copula.cdf_one', 'ProbabilityTheory.Copula.cdf_nonneg']) assert(data.declarations[name], `Missing generated declaration: ${name}`);
-  for (const article of metadata.articles) for (const module of ['Main', 'Definitions', 'Axioms']) assert(fs.existsSync(path.join(out, 'api/Papers', article.id, `${module}.html`)), `Missing API module: ${article.id}.${module}`);
+  for (const article of metadata.articles) for (const module of ['Main', 'Definitions', 'Axioms']) need(fs.existsSync(path.join(out, 'api/Papers', article.id, `${module}.html`)), `Missing API module: ${article.id}.${module}`);
   for (const article of metadata.articles) for (const name of article.verified_declarations) {
-    assert(data.declarations[name], `Verified theorem missing from generated Lean API: ${name}`);
+    need(data.declarations[name], `Verified theorem missing from generated Lean API: ${name}`);
+    if (!data.declarations[name]) continue;
     const docLink = data.declarations[name].docLink.replace(/^\//, '');
-    assert(fs.existsSync(path.join(out, 'api', docLink.split('#')[0])), `Verified theorem page missing: ${name}`);
+    need(fs.existsSync(path.join(out, 'api', docLink.split('#')[0])), `Verified theorem page missing: ${name}`);
   }
   assert(fs.readFileSync(path.join(out, 'api/index.html'), 'utf8').includes('Mathematical handbook'), 'API back link missing');
 }
 assert.equal(errors.length, 0, `Broken local links:\n${errors.join('\n')}`);
+for (const message of staleWarnings) console.log(message);
+if (staleWarnings.length) console.log(`::warning::${staleWarnings.length} references into the API reference wait for its rebuild in the api job.`);
 console.log(`Checked ${pages.length} handbook pages, ${metadata.articles.length} supplements, local links, search metadata${preview ? ' (handbook preview)' : ', and generated Lean declarations'}.`);

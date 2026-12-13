@@ -23,14 +23,28 @@ concurrency:
   # Let a running build/deployment finish and populate its reusable cache.
   cancel-in-progress: false
 
+# Two passes. `site` builds Lean, runs the checks and publishes the site with the
+# last API reference in the cache, so that a change is online after the Lean build.
+# `api` then rebuilds the API reference (doc-gen4 takes most of a run's time),
+# checks every link into it, and publishes the site again. When the cache already
+# holds the reference of exactly these inputs, `site` publishes it and `api` is skipped.
 jobs:
-  build:
+  site:
     runs-on: ubuntu-latest
-    # Without its cache the API reference alone takes hours; see the build step.
+    # Without the Lake cache the Lean build alone takes over an hour.
     timeout-minutes: 300
     env:
       SITE_BASE: /lean-verifications/
       SOURCE_SHA: ${{ github.sha }}
+    outputs:
+      lake: ${{ steps.keys.outputs.lake }}
+      lake-same-pins: ${{ steps.keys.outputs.lake-same-pins }}
+      lake-same-toolchain: ${{ steps.keys.outputs.lake-same-toolchain }}
+      lake-before-v2: ${{ steps.keys.outputs.lake-before-v2 }}
+      docs: ${{ steps.keys.outputs.docs }}
+      docs-same-pins: ${{ steps.keys.outputs.docs-same-pins }}
+      docs-same-toolchain: ${{ steps.keys.outputs.docs-same-toolchain }}
+      api-current: ${{ steps.built.outputs.cache-hit == 'true' }}
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: actions/setup-node@v6
@@ -123,6 +137,7 @@ jobs:
           # inputs, saved from main only, instead of one per commit and branch.
           use-github-cache: 'false'
       - name: Save the Lake build cache
+        # The `api` job of this run restores it by its exact key.
         if: steps.built.outputs.cache-hit != 'true' && steps.lake-cache.outputs.cache-hit != 'true' && github.ref == 'refs/heads/main'
         uses: actions/cache/save@v5
         with:
@@ -149,15 +164,111 @@ jobs:
           python scripts/test_article_sources.py
           python scripts/test_article_evidence.py
           python scripts/check_article_sources.py
+      - name: Restore the last API reference
+        # Its pages may predate this commit: links into it are checked by `api`.
+        # Restored only now, after every step that runs Lake in this job.
+        if: steps.built.outputs.cache-hit != 'true'
+        uses: actions/cache/restore@v5
+        with:
+          path: |
+            docbuild/.lake
+            .lake/packages/doc-gen4/.lake
+            .lake/packages/leansqlite/.lake
+            .lake/packages/UnicodeBasic/.lake
+            .lake/packages/BibtexQuery/.lake
+            .lake/packages/MD4Lean/.lake
+          key: ${{ steps.keys.outputs.docs }}
+          restore-keys: |
+            ${{ steps.keys.outputs.docs-same-pins }}
+            ${{ steps.keys.outputs.docs-same-toolchain }}
+      - name: Build and check the handbook
+        working-directory: website
+        env:
+          API_CURRENT: ${{ steps.built.outputs.cache-hit == 'true' }}
+        run: |
+          npm ci
+          npm ci --prefix ../.lake/packages/leanify
+          npm test
+          if [ "$API_CURRENT" = true ]; then
+            npm run build
+            npm run check
+          elif [ -f ../docbuild/.lake/build/doc/index.html ]; then
+            npm run build
+            npm run check -- --stale-api
+          else
+            echo "::warning::No API reference in the cache. The site is published without it until the api job has built it."
+            npm run build -- --handbook-only
+            npm run check -- --handbook-only
+          fi
+      - name: Check that dependency pins are unchanged
+        run: git diff --exit-code -- lean-toolchain lakefile.toml lake-manifest.json docbuild/lean-toolchain docbuild/lakefile.toml docbuild/lake-manifest.json website/package-lock.json
+      - name: Configure GitHub Pages
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/configure-pages@v5
+      - name: Upload the website
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: site
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish on GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+  api:
+    needs: site
+    if: needs.site.outputs.api-current != 'true'
+    runs-on: ubuntu-latest
+    # Without its cache the API reference alone takes hours; see the build step.
+    timeout-minutes: 300
+    env:
+      SITE_BASE: /lean-verifications/
+      SOURCE_SHA: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: website/package-lock.json
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Restore the Lake build of the site job
+        # An exact hit on main. A pull request saves no cache, so it rebuilds
+        # what changed from the latest cache of main.
+        uses: actions/cache/restore@v5
+        with:
+          path: .lake
+          key: ${{ needs.site.outputs.lake }}
+          restore-keys: |
+            ${{ needs.site.outputs.lake-same-pins }}
+            ${{ needs.site.outputs.lake-same-toolchain }}
+            ${{ needs.site.outputs.lake-before-v2 }}
+      - uses: leanprover/lean-action@v1
+        with:
+          build: 'true'
+          test: 'false'
+          use-mathlib-cache: 'true'
+          use-github-cache: 'false'
       - name: Fetch the pinned documentation dependencies
         # Clone sources before restoring their .lake directories, otherwise
         # Lake treats a cache-only directory as an invalid Git checkout.
-        if: steps.built.outputs.cache-hit != 'true'
         working-directory: docbuild
         run: lake env lean --version
       - name: Restore documentation build cache
         id: docs-cache
-        if: steps.built.outputs.cache-hit != 'true'
         uses: actions/cache/restore@v5
         with:
           path: |
@@ -169,16 +280,14 @@ jobs:
             .lake/packages/MD4Lean/.lake
           # Lake revalidates module dependency traces. Reuse artifacts across copula
           # revisions while keeping the Lean toolchain and doc-gen configuration fixed.
-          key: ${{ steps.keys.outputs.docs }}
+          key: ${{ needs.site.outputs.docs }}
           restore-keys: |
-            ${{ steps.keys.outputs.docs-same-pins }}
-            ${{ steps.keys.outputs.docs-same-toolchain }}
+            ${{ needs.site.outputs.docs-same-pins }}
+            ${{ needs.site.outputs.docs-same-toolchain }}
       - name: Include all project modules and refresh rendered documentation
-        if: steps.built.outputs.cache-hit != 'true'
         run: python scripts/prepare_docs.py
       - name: Give the documentation build memory to spare
         # Without its cache, doc-gen4 analyses Lean core and Mathlib again.
-        if: steps.built.outputs.cache-hit != 'true'
         continue-on-error: true
         run: |
           sudo sysctl -w vm.overcommit_memory=1
@@ -190,7 +299,6 @@ jobs:
           df -h / /mnt
       - name: Build the pinned doc-gen4 reference
         id: docs-build
-        if: steps.built.outputs.cache-hit != 'true'
         working-directory: docbuild
         # Leaves the job time to save the progress of a build that is cut off here.
         timeout-minutes: 240
@@ -221,9 +329,9 @@ jobs:
             .lake/packages/UnicodeBasic/.lake
             .lake/packages/BibtexQuery/.lake
             .lake/packages/MD4Lean/.lake
-          key: ${{ steps.keys.outputs.docs-same-pins }}partial-${{ github.run_id }}-${{ github.run_attempt }}
+          key: ${{ needs.site.outputs.docs-same-pins }}partial-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Save documentation build cache
-        if: steps.built.outputs.cache-hit != 'true' && steps.docs-cache.outputs.cache-hit != 'true' && github.ref == 'refs/heads/main'
+        if: steps.docs-cache.outputs.cache-hit != 'true' && github.ref == 'refs/heads/main'
         uses: actions/cache/save@v5
         with:
           path: |
@@ -233,29 +341,25 @@ jobs:
             .lake/packages/UnicodeBasic/.lake
             .lake/packages/BibtexQuery/.lake
             .lake/packages/MD4Lean/.lake
-          key: ${{ steps.keys.outputs.docs }}
+          key: ${{ needs.site.outputs.docs }}
       - name: Build and check the handbook and API links
         working-directory: website
         run: |
           npm ci
           npm ci --prefix ../.lake/packages/leanify
-          npm test
           npm run build
           npm run check
-      - name: Check that dependency pins are unchanged
-        run: git diff --exit-code -- lean-toolchain lakefile.toml lake-manifest.json docbuild/lean-toolchain docbuild/lakefile.toml docbuild/lake-manifest.json website/package-lock.json
-      - name: Configure GitHub Pages
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-        uses: actions/configure-pages@v5
-      - name: Upload the complete website
+      - name: Upload the website with its API reference
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v4
         with:
+          name: github-pages-api
           path: dist
 
-  deploy:
+  deploy-api:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    needs: build
+    # After `deploy`, so that the site with the new reference is published last.
+    needs: [api, deploy]
     runs-on: ubuntu-latest
     permissions:
       pages: write
@@ -267,3 +371,5 @@ jobs:
       - name: Publish on GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-api
