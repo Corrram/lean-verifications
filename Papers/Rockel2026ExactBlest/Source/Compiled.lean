@@ -14,4 +14,4 @@ and then `lake build`. -/
 set_option maxRecDepth 100000
 set_option maxHeartbeats 0
 
-#leanify_article Papers.Rockel2026ExactBlest.Source "article.tex" "fnv1a64:136b33beaea2d1e8" with Leanify.UnitSquare.withCore
+#leanify_article Papers.Rockel2026ExactBlest.Source "article.tex" "fnv1a64:9e2b2b3a74deed79" with Leanify.UnitSquare.withCore
