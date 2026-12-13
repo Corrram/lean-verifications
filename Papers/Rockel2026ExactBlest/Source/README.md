@@ -19,7 +19,7 @@ writes it with every certificate. In short:
 | Definitions | 51, each shown to be well defined |
 | Claims | 71: 67 proved through the formalization in the parent folder, 4 derived in the text from the claims they cite; none assumed, none unverified |
 | Axioms | `propext`, `Classical.choice`, `Quot.sound` (the standard axioms of Lean), nothing else |
-| Sentences | 79 of 465 are read; the others are prose and assert nothing that is checked |
+| Sentences | 79 of 461 are read; the others are prose and assert nothing that is checked |
 
 The statements of all lemmas, propositions, theorems and corollaries are read completely
 and certified:

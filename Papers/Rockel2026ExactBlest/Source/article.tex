@@ -37,8 +37,7 @@
 
 % ---------------------------------------------------------------------------
 % Revision markup (R1). Every change relative to the first submission is set
-% in magenta. Blocks that were only relocated carry a magenta note in the
-% margin instead. For the clean version, compile with
+% in magenta. For the clean version, compile with
 %   pdflatex "\def\cleanversion{}\input{exact-blest-regions-fss-R1}"
 % or replace \markedtrue by \markedfalse below.
 % ---------------------------------------------------------------------------
@@ -46,8 +45,6 @@
 \ifdefined\cleanversion\markedfalse\else\markedtrue\fi
 \newcommand{\rev}[1]{\ifmarked{\color{magenta}#1}\else#1\fi}
 \newcommand{\revon}{\ifmarked\color{magenta}\fi}
-\setlength{\marginparwidth}{21mm}
-\newcommand{\moved}[1]{\ifmarked\marginpar{\raggedright\scriptsize\color{magenta}#1}\fi}
 
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{lemma}[theorem]{Lemma}
@@ -165,7 +162,6 @@ which emphasizes the leading ranks of both variables.
 It is invariant under transposition but, as observed in \cite[Sec.~4]{genest2003blest}, still violates the reflection axiom of a measure of concordance.
 Genest and Plante also derived the limiting distribution of the empirical version of $\nu$ and, through asymptotic efficiency calculations and simulations, assessed it and its symmetric variants as tests of independence.
 
-\moved{Paragraph moved up (Referee~1, comment~3)}%
 Universal inequalities between rank correlations go back a long way.
 Daniels \cite{daniels1950rank} derived inequalities between Spearman's rho and Kendall's tau, and Durbin and Stuart \cite{durbin1951inversions} sharpened this comparison through the inversions in the two rankings, yet the exact region of these two coefficients was found only much later, by Schreyer, Paulin and Trutschnig \cite{schreyer2017exact}, who showed that the classical Durbin--Stuart bound is sharp only at a countable set of points.
 A useful inequality, even between familiar coefficients, need not describe the complete range of attainable pairs.
@@ -194,7 +190,6 @@ More generally, for every given value of Spearman's rho or of the symmetrized co
 \item The second region translates into the exact region of all pairs of values that Blest's coefficient takes before and after the two variables are interchanged, see Corollary~\ref{cor:nu-transpose}.
 \end{enumerate}}
 
-\moved{Shortened and revised (Referee~2, Sec.~4, first item)}%
 The second bound is not a consequence of the first: since $\rho(C^\top)=\rho(C)$ by \eqref{eq:rho-def}, applying the first inequality to $C$ and to $C^\top$ only gives $|\nu(C)-\nu(C^\top)|\le\frac12$.
 That the sharp constant is $\frac{27}{64}<\frac12$ means that $\nu(C)-\rho(C)$ and $\nu(C^\top)-\rho(C)$ cannot be extreme in opposite directions at the same time.
 \rev{The constant $\frac{27}{64}$ by itself does not require the complete $(\eta,\nu)$-region: it is the value of a single supporting-line problem, see Remark~\ref{rem:single-line}.
@@ -377,7 +372,6 @@ Lemma~\ref{lem:coupling} translates the setting: prescribing $\rho(C)$ prescribe
 The supporting lines of the region thereby turn into rearrangement problems, which Lemma~\ref{lem:rearrangement} solves, equality cases included.
 This yields the upper extremizers directly, survival reflection via Lemma~\ref{lem:symmetries} then produces the lower ones, and maximizing the distance between boundary and diagonal gives the sharp deviation $\frac14$.
 
-\moved{Definition of $\Phi$ and theorem moved here from Section~1 (Referee~2)}%
 \rev{The boundary of the region is described by the function} $\Phi:[-1,1]\to[-1,1]$ \rev{given} by
 \begin{equation}
   \label{eq:Phi-def}
@@ -582,7 +576,6 @@ We now turn to question~\ref{q:transpose}, which concerns the directional inform
 At a fixed value of $\eta$, the length of the fibre equals the largest possible asymmetry $|\nu(C)-\nu(C^\top)|$, and two extremal families are needed to attain it: for $\eta\in[-\frac34,1]$, the upper extremizer is supported on a graph over the first coordinate, whereas for $\eta\in(-1,-\frac34)$ its conditional law given the first coordinate carries two atoms on part of the range.
 Section~\ref{sec:eta-families} constructs both families and computes their coefficients, Section~\ref{sec:eta-dual} certifies their optimality and uniqueness through explicit transport potentials, and Section~\ref{sec:eta-proof} derives the region, the sharp asymmetry bound, and the exact region of the pair $(\nu(C),\nu(C^\top))$.
 
-\moved{Definition of $\Upsilon$, theorem and the two following paragraphs moved here from Section~1 (Referee~2)}%
 \rev{The boundary of the region is described by the function} $\Upsilon:[-1,1]\to[0,\frac{27}{128}]$ \rev{given} by $\Upsilon(-1)\coloneqq0$,
 \begin{equation}
   \label{eq:Upsilon-def}
@@ -1239,13 +1232,9 @@ In terms of this measure, Blest's coefficient is thus closer to Spearman's rho, 
 \normalcolor
 \section*{\texorpdfstring{\rev{Formal verification}}{Formal verification}}
 
-\rev{As a check that is independent of the proofs printed here, the mathematical statements of this article have been machine-checked in the proof assistant Lean~4.
-The statements were not transcribed into Lean by hand: the tool Leanify (\url{https://github.com/Corrram/leanify}) reads the \LaTeX{} source of this article, states its definitions and claims in Lean as they are printed, and Lean's kernel then checks a proof of each of them.
-In this way, the 51 definitions of the article are shown to be well defined and the 71 claims that Leanify reads are proved, with no assumption beyond the three standard axioms of Lean.
-These claims comprise the statements of Lemmas~\ref{lem:coupling}, \ref{lem:symmetries} and~\ref{lem:rearrangement}, Theorem~\ref{thm:rho-nu}, Lemma~\ref{lem:rho-nu-values}, Corollary~\ref{cor:nu-rho}, Lemmas~\ref{lem:eta-nu-values} and~\ref{lem:dual-certificate}, Propositions~\ref{prop:dual-A} and~\ref{prop:dual-B}, Theorem~\ref{thm:eta-nu}, and Corollaries~\ref{cor:asymmetry} and~\ref{cor:nu-transpose}, in each case including the set equalities, the sharp constants, and the equality and uniqueness statements, as well as the by-product in Remark~\ref{rem:randomization}~(b).
-What is certified are the statements: with few exceptions, the printed proofs are not checked sentence by sentence, and the Lean proofs, which start from the definitions \eqref{eq:nu-def}--\eqref{eq:eta-def} in terms of the copula, do not always follow them.
-Not covered are the comparison with extreme-value copulas in Remark~\ref{rem:evc}, Remark~\ref{rem:single-line}, the exchange argument in Remark~\ref{rem:randomization}~(a), and the areas in Section~\ref{sec:similarity}.
-The checked source, a report that lists for every result which of its sentences are read and how its claims are verified, the Lean files, and instructions for reproducing the check are available in the folder \texttt{Papers/Rockel2026ExactBlest/Source} of the repository \url{https://github.com/Corrram/lean-verifications}.
+\rev{The mathematical statements of this article have been machine-checked in the proof assistant Lean~4: the tool Leanify reads the \LaTeX{} source of this article, states its definitions and claims in Lean as they are printed, and Lean's kernel checks a proof of each of them.
+This covers the statements of all lemmas, propositions, theorems and corollaries and the by-product in Remark~\ref{rem:randomization}~(b), but neither the printed proofs sentence by sentence nor Remarks~\ref{rem:evc} and~\ref{rem:single-line}, Remark~\ref{rem:randomization}~(a) and Section~\ref{sec:similarity}.
+An interactive version of the article with the Lean statement and proof of every result is available at \url{https://corrram.github.io/lean-verifications/leanify/exact-blest-regions/}, and the underlying repository is archived at \url{https://doi.org/10.5281/zenodo.25166216}.
 The proofs in this article are complete and do not rely on this check.}
 
 \section*{CRediT authorship contribution statement}
