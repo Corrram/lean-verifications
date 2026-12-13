@@ -90,7 +90,7 @@ Numerical evidence across a wide variety of copula families led \cite{ansari2023
     \xi(C)\leq\tau(C)
 \)
 also holds for stochastically increasing copulas.
-Our main result confirms this conjecture and shows that the bound is sharp, in the sense that equality holds at every value in \([0,1]\):
+Our main result confirms this conjecture:
 
 \begin{theorem}[SI implies \(\xi\leq\tau\)]
 \label{thm:main}
@@ -98,9 +98,9 @@ Every stochastically increasing bivariate copula \(C\) satisfies
 \[ 
     \xi(C)\leq \tau(C).
 \]
-For every \(x\in[0,1]\) there is a stochastically increasing bivariate copula \(C\) with \(\xi(C)=\tau(C)=x\).
+This bound is sharp, that is, for every \(x\in[0,1]\) there is a stochastically increasing bivariate copula \(C\) with \(\xi(C)=\tau(C)=x\).
 Similarly, every stochastically decreasing bivariate copula \(C\) satisfies \(\xi(C)\leq -\tau(C)\).
-For every \(x\in[0,1]\) there is a stochastically decreasing bivariate copula \(C\) with \(\xi(C)=-\tau(C)=x\).
+Again the bound is sharp, that is, for every \(x\in[0,1]\) there is a stochastically decreasing bivariate copula \(C\) with \(\xi(C)=-\tau(C)=x\).
 \end{theorem}
 
 The proof is based on a sharp two-sample stochastic-order inequality which is
@@ -275,12 +275,12 @@ For probability measures \(\mu,\nu\) on \([0,1]\), write
 where \(F_\mu,F_\nu\) are the corresponding distribution functions.
 The stochastic-increasing condition used below is the copula-kernel formulation of positive regression dependence, see \cite{lehmann1966dependence}.
 For the copula-theoretic formulations of SI, LTD, and RTI used here, we follow \cite[Ch.~5]{nelsen2006introduction}.
-A copula \(C\) is \emph{stochastically increasing} (\emph{SI}) precisely when its Markov kernel can be chosen such that, for every \(v\in(0,1)\), the map
+A copula \(C\) is \emph{stochastically increasing} (\emph{SI}) if its Markov kernel can be chosen such that, for every \(v\in(0,1)\), the map
 \begin{equation}\label{eq:si_definition}
     t\mapsto K_C(t,[0,v])
 \end{equation}
 is non-increasing.
-Similarly, \(C\) is \emph{stochastically decreasing} (\emph{SD}) precisely when its Markov kernel can be chosen such that, for every \(v\in(0,1)\), the map
+Similarly, \(C\) is called \emph{stochastically decreasing} (\emph{SD}) if its Markov kernel can be chosen such that, for every \(v\in(0,1)\), the map
 \(
     t\mapsto K_C(t,[0,v])
 \)
@@ -289,13 +289,13 @@ Throughout, whenever \(C\) is SI or SD, we fix such a monotone
 version of \(K_C\).
 
 We also use the following classical tail-monotonicity notions.
-\(C\) is \emph{left-tail decreasing} (\emph{LTD}) precisely when, for every \(v\in(0,1)\),
+The copula \(C\) is \emph{left-tail decreasing} (\emph{LTD}) if, for every \(v\in(0,1)\),
 \begin{equation}\label{eq:ltd_definition}
     u\longmapsto \frac{C(u,v)}{u},
     \qquad u\in(0,1],
 \end{equation}
 is non-increasing.
-Further, \(C\) is \emph{right-tail increasing} (\emph{RTI}) precisely when, for every
+Further, \(C\) is \emph{right-tail increasing} (\emph{RTI}) if, for every
 \(v\in(0,1)\),
 \begin{equation}\label{eq:rti_definition}
     u\longmapsto \frac{v-C(u,v)}{1-u},
@@ -304,11 +304,11 @@ Further, \(C\) is \emph{right-tail increasing} (\emph{RTI}) precisely when, for 
 is non-increasing, cf.~\cite[Thm.~5.2.5]{nelsen2006introduction}.
 It is classical that a stochastically increasing copula is necessarily both LTD and RTI, see \cite[Thm.~5.2.12]{nelsen2006introduction}, so the assumption in Theorem~\ref{thm:main} is stronger than the assumption in Theorem~\ref{thm:ltd-rti-xi-rho}.
 Similarly to \eqref{eq:ltd_definition} and \eqref{eq:rti_definition}, one may also define the opposite tail monotonicity conditions.
-\(C\) is \emph{left-tail increasing} (\emph{LTI}) precisely when, for every \(v\in(0,1)\),
+\(C\) is \emph{left-tail increasing} (\emph{LTI}) if, for every \(v\in(0,1)\),
 \(
     u\mapsto \frac{C(u,v)}{u},
 \)
-is non-decreasing for \(u\in(0,1]\), and \(C\) is \emph{right-tail decreasing} (\emph{RTD}) precisely when, for every
+is non-decreasing for \(u\in(0,1]\), and \(C\) is \emph{right-tail decreasing} (\emph{RTD}) if, for every
 \(v\in(0,1)\),
 \(
     u\mapsto \frac{v-C(u,v)}{1-u},
@@ -405,15 +405,26 @@ Thus Theorem~\ref{thm:pairwise} provides the pointwise estimate whose integrated
 \label{thm:pairwise}
 Let \(F,G\colon[0,1]\to\R\) be continuous with \(F(0)=G(0)=0\) and \(F(1)=G(1)=1\).
 Suppose that \(F\) and \(G\) are nondecreasing.
-Suppose that \(F\) is strictly increasing.
-Suppose that
+Suppose further that \(F\) is strictly increasing.
+Suppose moreover that
 \[
     F(y)\geq G(y)
     \qquad
     \text{for all }y\in[0,1].
 \]
-Let \(H\) be a distribution function on \([0,1]^2\) with \(H(x,z)=F(x)G(z)\) for all \(x,z\in[0,1]\).
+Let \(X\sim F\) and \(Z\sim G\) be independent, that is, let \(H\) be a distribution function on \([0,1]^2\) with \(H(x,z)=F(x)G(z)\) for all \(x,z\in[0,1]\).
 Then
+\[
+    \Prob(X>Z)
+    \leq
+    \frac32
+    \left\{
+        \int_0^1 F(y)(1-F(y))\de G(y)
+        +
+        \int_0^1 G(y)(1-G(y))\de F(y)
+    \right\},
+\]
+that is,
 \begin{equation}
 \label{eq:pairwise-bound}
     P_H(U_1>V_1)
@@ -427,18 +438,7 @@ Then
 \end{equation}
 \end{theorem}
 
-In Theorem~\ref{thm:pairwise}, \(F\) and \(G\) are continuous distribution functions on \([0,1]\), and the pair \(X\coloneqq U_1\), \(Z\coloneqq V_1\) with joint distribution function \(H\) consists of independent random variables \(X\sim F\) and \(Z\sim G\).
-In this notation, \eqref{eq:pairwise-bound} reads
-\[
-    \Prob(X>Z)
-    \leq
-    \frac32
-    \left\{
-        \int_0^1 F(y)(1-F(y))\de G(y)
-        +
-        \int_0^1 G(y)(1-G(y))\de F(y)
-    \right\}.
-\]
+In Theorem~\ref{thm:pairwise}, \(F\) and \(G\) are continuous distribution functions on \([0,1]\), and \(P_H\) and \(\E_H\) refer to a pair \((U_1,V_1)\) with joint distribution function \(H\), so that \eqref{eq:pairwise-bound} restates the bound for \(X=U_1\) and \(Z=V_1\).
 
 The bound is independent of the copula setting.
 If \(F\geq G\), then \(X\sim F\) is stochastically no larger than \(Z\sim G\), and the event \(\{X>Z\}\) is the pairwise order violation of this stochastic ordering.
@@ -838,14 +838,14 @@ The family is illustrated in Figure~\ref{fig:ordinal-sums}.
 \label{prop:ordinal-sum}
 Let \(a,b\colon\mathbb{N}\to\R\) be functions with \(0\leq a_j\leq b_j\leq1\) for all \(j\).
 Suppose that \(\sum_{j=0}^\infty(b_j-a_j)\) converges.
-Suppose that \(\sum_{j=0}^\infty(b_j-a_j)=1\).
-Suppose that \(b_j\leq a_k\) or \(b_k\leq a_j\) for all \(j,k\in\mathbb{N}\) with \(j\neq k\).
+Suppose further that \(\sum_{j=0}^\infty(b_j-a_j)=1\).
+Suppose moreover that \(b_j\leq a_k\) or \(b_k\leq a_j\) for all \(j,k\in\mathbb{N}\) with \(j\neq k\).
 Let \(C\colon[0,1]^2\to\R\) be a function with
 \[
     C(u,v)=\sum_{j=0}^\infty
     \begin{cases}
-        \dfrac{\min\{\max\{u-a(j),0\},b(j)-a(j)\}\,\min\{\max\{v-a(j),0\},b(j)-a(j)\}}{b(j)-a(j)}, & a(j)<b(j),\\
-                0, & a(j)=b(j)
+        \dfrac{\min\{\max\{u-a_j,0\},b_j-a_j\}\,\min\{\max\{v-a_j,0\},b_j-a_j\}}{b_j-a_j}, & a_j<b_j,\\
+        0, & a_j=b_j
     \end{cases}
 \]
 for all \(u,v\in[0,1]\).
@@ -1202,7 +1202,7 @@ Hence, for every \(y\),
 are non-increasing.
 Thus \(C_{\mathrm{I}}\) is left-tail decreasing and right-tail increasing.
 Since \(M\) is symmetric, the same is true with \(U\) and \(V\) interchanged.
-\(C_{\mathrm{I}}\) is not SI.
+Note that \(C_{\mathrm{I}}\) is not SI.
 Indeed,
 \(
     H_2(1/2)=\frac13
@@ -1220,9 +1220,7 @@ Let
 \)
 be the associated \(4\times4\) checkerboard matrix.
 We apply the explicit checkerboard formulas from \cite[Prop.~3.3]{rockel2025measures} with \(m=n=4\).
-Hence \(\xi(C_{\mathrm{I}})=\frac{23}{36}\).
-Hence \(\tau(C_{\mathrm{I}})=\frac{7}{12}\).
-Hence \(\rho(C_{\mathrm{I}})=\frac{13}{16}\).
+Hence \(\xi(C_{\mathrm{I}})=\frac{23}{36}\), \(\tau(C_{\mathrm{I}})=\frac{7}{12}\) and \(\rho(C_{\mathrm{I}})=\frac{13}{16}\).
 Consequently,
 \(
     \xi(C_{\mathrm{I}})-\tau(C_{\mathrm{I}})
@@ -1311,9 +1309,9 @@ In the proofs, \(G(u)\) denotes the antiderivative \(\int_0^u g(t)\de t\) of \(g
 \label{lem:xi-rho-section-estimate}
 Let \(v\in(0,1)\), and let \(g\colon[0,1]\to\R\) be a bounded Borel measurable function with \(\int_0^1 g(u)\de u=0\).
 Suppose that \(\lambda(\{u\in[0,1]:-v\leq g(u)\leq 1-v\})=1\).
-Suppose that \(\lambda(\{u\in[0,1]:\int_0^u g(t)\de t\geq0\})=1\).
-Suppose that \(\lambda(\{u\in[0,1]:ug(u)\leq\int_0^u g(t)\de t\})=1\).
-Suppose that \(\lambda(\{u\in[0,1]:-(1-u)g(u)\leq\int_0^u g(t)\de t\})=1\).
+Suppose further that \(\lambda(\{u\in[0,1]:\int_0^u g(t)\de t\geq0\})=1\).
+Suppose moreover that \(\lambda(\{u\in[0,1]:ug(u)\leq\int_0^u g(t)\de t\})=1\).
+Suppose in addition that \(\lambda(\{u\in[0,1]:-(1-u)g(u)\leq\int_0^u g(t)\de t\})=1\).
 Then
     \begin{align}
     \label{eq:one-dimensional-QP-deficit}
@@ -1391,9 +1389,9 @@ Then
 \label{lem:xi-rho-equality-section}
 Let \(v\in(0,1)\), and let \(g\colon[0,1]\to\R\) be a bounded Borel measurable function with \(\int_0^1 g(u)\de u=0\).
 Suppose that \(\lambda(\{u\in[0,1]:-v\leq g(u)\leq 1-v\})=1\).
-Suppose that \(\lambda(\{u\in[0,1]:\int_0^u g(t)\de t\geq0\})=1\).
-Suppose that \(\lambda(\{u\in[0,1]:ug(u)\leq\int_0^u g(t)\de t\})=1\).
-Suppose that \(\lambda(\{u\in[0,1]:-(1-u)g(u)\leq\int_0^u g(t)\de t\})=1\).
+Suppose further that \(\lambda(\{u\in[0,1]:\int_0^u g(t)\de t\geq0\})=1\).
+Suppose moreover that \(\lambda(\{u\in[0,1]:ug(u)\leq\int_0^u g(t)\de t\})=1\).
+Suppose in addition that \(\lambda(\{u\in[0,1]:-(1-u)g(u)\leq\int_0^u g(t)\de t\})=1\).
 If \(Q(g) = 2B(g)\), then \(\lambda(\{u\in[0,1]:g(u)=0\})=1\) or \(\lambda(\{u\in[0,1]:g(u)=\mathbf 1_{\{u\leq v\}}-v\})=1\).
 \end{lemma}
 
@@ -1822,7 +1820,7 @@ Hence, for every \(y\),
 \]
 Thus, the left-tail averages are non-increasing.
 Hence \(C_{\mathrm{III}}\) is LTD.
-\(C_{\mathrm{III}}\) is not RTI.
+Note that \(C_{\mathrm{III}}\) is not RTI.
 Indeed, at \(y=1/2\) one has
 \[
     (H_1(1/2),H_2(1/2),H_3(1/2),H_4(1/2))
@@ -1930,7 +1928,7 @@ Consequently, for every \(y\),
 \)
 is non-increasing.
 Hence \(C_{\mathrm{IV}}\) is RTI.
-\(C_{\mathrm{IV}}\) is not LTD.
+Note that \(C_{\mathrm{IV}}\) is not LTD.
 Taking \(y=1/2\), the left-tail averages
 satisfy
 \[

@@ -1,5 +1,5 @@
 diff --git a/article.tex b/article.tex
-index 1dd3c29..0cd0596 100644
+index 1dd3c29..38687ce 100644
 --- a/article.tex
 +++ b/article.tex
 @@ -5,6 +5,7 @@
@@ -19,12 +19,7 @@ index 1dd3c29..0cd0596 100644
  For stochastically increasing copulas, as defined in \eqref{eq:si_definition} below, it is known that
  \begin{equation}\label{eq:known-inequalities}
  \tau(C)\leq\rho(C) \quad \text{and} \quad \xi(C)\leq\rho(C).
-@@ -89,16 +90,17 @@ Numerical evidence across a wide variety of copula families led \cite{ansari2023
-     \xi(C)\leq\tau(C)
- \)
- also holds for stochastically increasing copulas.
--Our main result confirms this conjecture:
-+Our main result confirms this conjecture and shows that the bound is sharp, in the sense that equality holds at every value in \([0,1]\):
+@@ -93,12 +94,13 @@ Our main result confirms this conjecture:
  
  \begin{theorem}[SI implies \(\xi\leq\tau\)]
  \label{thm:main}
@@ -35,9 +30,9 @@ index 1dd3c29..0cd0596 100644
      \xi(C)\leq \tau(C).
  \]
 -Similarly, if \(C\) is stochastically decreasing, then \(\xi(C)\leq -\tau(C)\), and both inequalities are sharp.
-+For every \(x\in[0,1]\) there is a stochastically increasing bivariate copula \(C\) with \(\xi(C)=\tau(C)=x\).
++This bound is sharp, that is, for every \(x\in[0,1]\) there is a stochastically increasing bivariate copula \(C\) with \(\xi(C)=\tau(C)=x\).
 +Similarly, every stochastically decreasing bivariate copula \(C\) satisfies \(\xi(C)\leq -\tau(C)\).
-+For every \(x\in[0,1]\) there is a stochastically decreasing bivariate copula \(C\) with \(\xi(C)=-\tau(C)=x\).
++Again the bound is sharp, that is, for every \(x\in[0,1]\) there is a stochastically decreasing bivariate copula \(C\) with \(\xi(C)=-\tau(C)=x\).
  \end{theorem}
  
  The proof is based on a sharp two-sample stochastic-order inequality which is
@@ -57,52 +52,25 @@ index 1dd3c29..0cd0596 100644
  \(
      \xi(C)\leq -\rho(C),
  \)
-@@ -273,12 +275,12 @@ For probability measures \(\mu,\nu\) on \([0,1]\), write
+@@ -273,7 +275,7 @@ For probability measures \(\mu,\nu\) on \([0,1]\), write
  where \(F_\mu,F_\nu\) are the corresponding distribution functions.
  The stochastic-increasing condition used below is the copula-kernel formulation of positive regression dependence, see \cite{lehmann1966dependence}.
  For the copula-theoretic formulations of SI, LTD, and RTI used here, we follow \cite[Ch.~5]{nelsen2006introduction}.
 -We call a copula \(C\) \emph{stochastically increasing} (\emph{SI}) if its Markov kernel can be chosen such that, for every \(v\in(0,1)\), the map
-+A copula \(C\) is \emph{stochastically increasing} (\emph{SI}) precisely when its Markov kernel can be chosen such that, for every \(v\in(0,1)\), the map
++A copula \(C\) is \emph{stochastically increasing} (\emph{SI}) if its Markov kernel can be chosen such that, for every \(v\in(0,1)\), the map
  \begin{equation}\label{eq:si_definition}
      t\mapsto K_C(t,[0,v])
  \end{equation}
- is non-increasing.
--Similarly, \(C\) is called \emph{stochastically decreasing} (\emph{SD}) if its Markov kernel can be chosen such that, for every \(v\in(0,1)\), the map
-+Similarly, \(C\) is \emph{stochastically decreasing} (\emph{SD}) precisely when its Markov kernel can be chosen such that, for every \(v\in(0,1)\), the map
- \(
-     t\mapsto K_C(t,[0,v])
- \)
-@@ -287,13 +289,13 @@ Throughout, whenever \(C\) is SI or SD, we fix such a monotone
+@@ -287,7 +289,7 @@ Throughout, whenever \(C\) is SI or SD, we fix such a monotone
  version of \(K_C\).
  
  We also use the following classical tail-monotonicity notions.
 -\(C\) is \emph{left-tail decreasing} (\emph{LTD}) if, for every \(v\in(0,1)\),
-+\(C\) is \emph{left-tail decreasing} (\emph{LTD}) precisely when, for every \(v\in(0,1)\),
++The copula \(C\) is \emph{left-tail decreasing} (\emph{LTD}) if, for every \(v\in(0,1)\),
  \begin{equation}\label{eq:ltd_definition}
      u\longmapsto \frac{C(u,v)}{u},
      \qquad u\in(0,1],
- \end{equation}
- is non-increasing.
--Further, \(C\) is \emph{right-tail increasing} (\emph{RTI}) if, for every
-+Further, \(C\) is \emph{right-tail increasing} (\emph{RTI}) precisely when, for every
- \(v\in(0,1)\),
- \begin{equation}\label{eq:rti_definition}
-     u\longmapsto \frac{v-C(u,v)}{1-u},
-@@ -302,11 +304,11 @@ Further, \(C\) is \emph{right-tail increasing} (\emph{RTI}) if, for every
- is non-increasing, cf.~\cite[Thm.~5.2.5]{nelsen2006introduction}.
- It is classical that a stochastically increasing copula is necessarily both LTD and RTI, see \cite[Thm.~5.2.12]{nelsen2006introduction}, so the assumption in Theorem~\ref{thm:main} is stronger than the assumption in Theorem~\ref{thm:ltd-rti-xi-rho}.
- Similarly to \eqref{eq:ltd_definition} and \eqref{eq:rti_definition}, one may also define the opposite tail monotonicity conditions.
--\(C\) is \emph{left-tail increasing} (\emph{LTI}) if, for every \(v\in(0,1)\),
-+\(C\) is \emph{left-tail increasing} (\emph{LTI}) precisely when, for every \(v\in(0,1)\),
- \(
-     u\mapsto \frac{C(u,v)}{u},
- \)
--is non-decreasing for \(u\in(0,1]\), and \(C\) is \emph{right-tail decreasing} (\emph{RTD}) if, for every
-+is non-decreasing for \(u\in(0,1]\), and \(C\) is \emph{right-tail decreasing} (\emph{RTD}) precisely when, for every
- \(v\in(0,1)\),
- \(
-     u\mapsto \frac{v-C(u,v)}{1-u},
-@@ -401,24 +403,33 @@ Thus Theorem~\ref{thm:pairwise} provides the pointwise estimate whose integrated
+@@ -401,24 +403,18 @@ Thus Theorem~\ref{thm:pairwise} provides the pointwise estimate whose integrated
  
  \begin{theorem}[Sharp order-violation bound under stochastic order]
  \label{thm:pairwise}
@@ -117,18 +85,31 @@ index 1dd3c29..0cd0596 100644
 -let \(F\) be strictly increasing, and assume
 +Let \(F,G\colon[0,1]\to\R\) be continuous with \(F(0)=G(0)=0\) and \(F(1)=G(1)=1\).
 +Suppose that \(F\) and \(G\) are nondecreasing.
-+Suppose that \(F\) is strictly increasing.
-+Suppose that
++Suppose further that \(F\) is strictly increasing.
++Suppose moreover that
  \[
      F(y)\geq G(y)
      \qquad
      \text{for all }y\in[0,1].
  \]
 -Let \(X\sim F\) and \(Z\sim G\) be independent.
-+Let \(H\) be a distribution function on \([0,1]^2\) with \(H(x,z)=F(x)G(z)\) for all \(x,z\in[0,1]\).
++Let \(X\sim F\) and \(Z\sim G\) be independent, that is, let \(H\) be a distribution function on \([0,1]^2\) with \(H(x,z)=F(x)G(z)\) for all \(x,z\in[0,1]\).
  Then
- \begin{equation}
- \label{eq:pairwise-bound}
+-\begin{equation}
+-\label{eq:pairwise-bound}
++\[
+     \Prob(X>Z)
+     \leq
+     \frac32
+@@ -426,10 +422,24 @@ Then
+         \int_0^1 F(y)(1-F(y))\de G(y)
+         +
+         \int_0^1 G(y)(1-G(y))\de F(y)
++    \right\},
++\]
++that is,
++\begin{equation}
++\label{eq:pairwise-bound}
 +    P_H(U_1>V_1)
 +    \leq
 +    \frac32
@@ -136,26 +117,15 @@ index 1dd3c29..0cd0596 100644
 +        \E_H\bigl[F(V_1)(1-F(V_1))\bigr]
 +        +
 +        \E_H\bigl[G(U_1)(1-G(U_1))\bigr]
-+    \right\}.
-+\end{equation}
-+\end{theorem}
-+
-+In Theorem~\ref{thm:pairwise}, \(F\) and \(G\) are continuous distribution functions on \([0,1]\), and the pair \(X\coloneqq U_1\), \(Z\coloneqq V_1\) with joint distribution function \(H\) consists of independent random variables \(X\sim F\) and \(Z\sim G\).
-+In this notation, \eqref{eq:pairwise-bound} reads
-+\[
-     \Prob(X>Z)
-     \leq
-     \frac32
-@@ -427,8 +438,7 @@ Then
-         +
-         \int_0^1 G(y)(1-G(y))\de F(y)
      \right\}.
--\end{equation}
--\end{theorem}
-+\]
+ \end{equation}
+ \end{theorem}
  
++In Theorem~\ref{thm:pairwise}, \(F\) and \(G\) are continuous distribution functions on \([0,1]\), and \(P_H\) and \(\E_H\) refer to a pair \((U_1,V_1)\) with joint distribution function \(H\), so that \eqref{eq:pairwise-bound} restates the bound for \(X=U_1\) and \(Z=V_1\).
++
  The bound is independent of the copula setting.
  If \(F\geq G\), then \(X\sim F\) is stochastically no larger than \(Z\sim G\), and the event \(\{X>Z\}\) is the pairwise order violation of this stochastic ordering.
+ Thus \eqref{eq:pairwise-bound} gives a distribution-free control of a natural misranking probability under stochastic dominance, in terms of the symmetrized cross-rank variance functional
 @@ -456,11 +466,7 @@ For the proof, we first isolate a simple deterministic inequality for monotone m
  
  \begin{lemma}
@@ -224,15 +194,15 @@ index 1dd3c29..0cd0596 100644
 -Then \(C\) is SI and
 +Let \(a,b\colon\mathbb{N}\to\R\) be functions with \(0\leq a_j\leq b_j\leq1\) for all \(j\).
 +Suppose that \(\sum_{j=0}^\infty(b_j-a_j)\) converges.
-+Suppose that \(\sum_{j=0}^\infty(b_j-a_j)=1\).
-+Suppose that \(b_j\leq a_k\) or \(b_k\leq a_j\) for all \(j,k\in\mathbb{N}\) with \(j\neq k\).
++Suppose further that \(\sum_{j=0}^\infty(b_j-a_j)=1\).
++Suppose moreover that \(b_j\leq a_k\) or \(b_k\leq a_j\) for all \(j,k\in\mathbb{N}\) with \(j\neq k\).
 +Let \(C\colon[0,1]^2\to\R\) be a function with
  \[
 -    \xi(C)=\tau(C)=1-\sum_{j\in J}p_j^2.
 +    C(u,v)=\sum_{j=0}^\infty
 +    \begin{cases}
-+        \dfrac{\min\{\max\{u-a(j),0\},b(j)-a(j)\}\,\min\{\max\{v-a(j),0\},b(j)-a(j)\}}{b(j)-a(j)}, & a(j)<b(j),\\
-+                0, & a(j)=b(j)
++        \dfrac{\min\{\max\{u-a_j,0\},b_j-a_j\}\,\min\{\max\{v-a_j,0\},b_j-a_j\}}{b_j-a_j}, & a_j<b_j,\\
++        0, & a_j=b_j
 +    \end{cases}
 +\]
 +for all \(u,v\in[0,1]\).
@@ -306,11 +276,11 @@ index 1dd3c29..0cd0596 100644
 +Thus \(C_{\mathrm{I}}\) is left-tail decreasing and right-tail increasing.
  Since \(M\) is symmetric, the same is true with \(U\) and \(V\) interchanged.
 -However, \(C\) is not SI.
-+\(C_{\mathrm{I}}\) is not SI.
++Note that \(C_{\mathrm{I}}\) is not SI.
  Indeed,
  \(
      H_2(1/2)=\frac13
-@@ -1201,21 +1219,13 @@ Let
+@@ -1201,21 +1219,11 @@ Let
      \Delta=(p_{ij})_{i,j=1}^4=\frac14 M
  \)
  be the associated \(4\times4\) checkerboard matrix.
@@ -327,9 +297,7 @@ index 1dd3c29..0cd0596 100644
 -    \frac{7}{12}.
 -\)
 +We apply the explicit checkerboard formulas from \cite[Prop.~3.3]{rockel2025measures} with \(m=n=4\).
-+Hence \(\xi(C_{\mathrm{I}})=\frac{23}{36}\).
-+Hence \(\tau(C_{\mathrm{I}})=\frac{7}{12}\).
-+Hence \(\rho(C_{\mathrm{I}})=\frac{13}{16}\).
++Hence \(\xi(C_{\mathrm{I}})=\frac{23}{36}\), \(\tau(C_{\mathrm{I}})=\frac{7}{12}\) and \(\rho(C_{\mathrm{I}})=\frac{13}{16}\).
  Consequently,
  \(
 -    \xi(C)-\tau(C)
@@ -337,7 +305,7 @@ index 1dd3c29..0cd0596 100644
      =
      \frac1{18}>0.
  \)
-@@ -1229,7 +1239,7 @@ In general, stochastic increasingness of \(C\) does not imply that
+@@ -1229,7 +1237,7 @@ In general, stochastic increasingness of \(C\) does not imply that
  \(
      \xi(C^\top)\leq \tau(C).
  \)
@@ -346,7 +314,7 @@ index 1dd3c29..0cd0596 100644
  \(
      I_i=\left[\frac{i-1}{4},\frac{i}{4}\right]
  \)
-@@ -1248,8 +1258,13 @@ with cell probabilities \(p_{ij}=m_{ij}/4\), where
+@@ -1248,8 +1256,13 @@ with cell probabilities \(p_{ij}=m_{ij}/4\), where
          0&1/2&0&1/2
      \end{pmatrix}.
  \]
@@ -362,7 +330,7 @@ index 1dd3c29..0cd0596 100644
  For \(u\in I_1\cup I_2\), the conditional law is
  \(
      A\coloneqq \frac12\,\mathrm{Unif}(I_1)+\frac12\,\mathrm{Unif}(I_3),
-@@ -1266,23 +1281,13 @@ for
+@@ -1266,23 +1279,13 @@ for
  \(
  0\leq y\leq1.
  \)
@@ -391,7 +359,7 @@ index 1dd3c29..0cd0596 100644
  \)
  Thus, the Kendall bound in Theorem~\ref{thm:main} holds for the same direction in which the copula is stochastically increasing, but not necessarily for the reversed Chatterjee coefficient.
  \end{example}
-@@ -1292,45 +1297,41 @@ Thus, the Kendall bound in Theorem~\ref{thm:main} holds for the same direction i
+@@ -1292,45 +1295,41 @@ Thus, the Kendall bound in Theorem~\ref{thm:main} holds for the same direction i
  
  In this section, we prove Theorem~\ref{thm:ltd-rti-xi-rho}.
  For the equality case, we first establish two auxiliary one-dimensional lemmas that characterize the extremal behavior in the estimates underlying Theorem~\ref{thm:ltd-rti-xi-rho}.
@@ -423,9 +391,9 @@ index 1dd3c29..0cd0596 100644
 -    Then
 +Let \(v\in(0,1)\), and let \(g\colon[0,1]\to\R\) be a bounded Borel measurable function with \(\int_0^1 g(u)\de u=0\).
 +Suppose that \(\lambda(\{u\in[0,1]:-v\leq g(u)\leq 1-v\})=1\).
-+Suppose that \(\lambda(\{u\in[0,1]:\int_0^u g(t)\de t\geq0\})=1\).
-+Suppose that \(\lambda(\{u\in[0,1]:ug(u)\leq\int_0^u g(t)\de t\})=1\).
-+Suppose that \(\lambda(\{u\in[0,1]:-(1-u)g(u)\leq\int_0^u g(t)\de t\})=1\).
++Suppose further that \(\lambda(\{u\in[0,1]:\int_0^u g(t)\de t\geq0\})=1\).
++Suppose moreover that \(\lambda(\{u\in[0,1]:ug(u)\leq\int_0^u g(t)\de t\})=1\).
++Suppose in addition that \(\lambda(\{u\in[0,1]:-(1-u)g(u)\leq\int_0^u g(t)\de t\})=1\).
 +Then
      \begin{align}
      \label{eq:one-dimensional-QP-deficit}
@@ -453,7 +421,7 @@ index 1dd3c29..0cd0596 100644
  \end{lemma}
  
  \begin{proof}
-@@ -1388,28 +1389,12 @@ where \(g_+(u)\coloneqq \max\{g(u),0\}\) and similarly \(g_-(u)\coloneqq -\min\{
+@@ -1388,28 +1387,12 @@ where \(g_+(u)\coloneqq \max\{g(u),0\}\) and similarly \(g_-(u)\coloneqq -\min\{
  
  \begin{lemma}%[Equality case in the one-dimensional bound]
  \label{lem:xi-rho-equality-section}
@@ -481,14 +449,14 @@ index 1dd3c29..0cd0596 100644
 -\]
 +Let \(v\in(0,1)\), and let \(g\colon[0,1]\to\R\) be a bounded Borel measurable function with \(\int_0^1 g(u)\de u=0\).
 +Suppose that \(\lambda(\{u\in[0,1]:-v\leq g(u)\leq 1-v\})=1\).
-+Suppose that \(\lambda(\{u\in[0,1]:\int_0^u g(t)\de t\geq0\})=1\).
-+Suppose that \(\lambda(\{u\in[0,1]:ug(u)\leq\int_0^u g(t)\de t\})=1\).
-+Suppose that \(\lambda(\{u\in[0,1]:-(1-u)g(u)\leq\int_0^u g(t)\de t\})=1\).
++Suppose further that \(\lambda(\{u\in[0,1]:\int_0^u g(t)\de t\geq0\})=1\).
++Suppose moreover that \(\lambda(\{u\in[0,1]:ug(u)\leq\int_0^u g(t)\de t\})=1\).
++Suppose in addition that \(\lambda(\{u\in[0,1]:-(1-u)g(u)\leq\int_0^u g(t)\de t\})=1\).
 +If \(Q(g) = 2B(g)\), then \(\lambda(\{u\in[0,1]:g(u)=0\})=1\) or \(\lambda(\{u\in[0,1]:g(u)=\mathbf 1_{\{u\leq v\}}-v\})=1\).
  \end{lemma}
  
  Lemma~\ref{lem:xi-rho-equality-section} will be applied for the equality case sectionwise in the second coordinate, with
-@@ -1556,7 +1541,7 @@ This is the second alternative, and the proof is complete.
+@@ -1556,7 +1539,7 @@ This is the second alternative, and the proof is complete.
  \end{proof}
  
  \begin{proof}[Proof of Theorem~\ref{thm:ltd-rti-xi-rho}]
@@ -497,7 +465,7 @@ index 1dd3c29..0cd0596 100644
  We use the kernel version \(h_v(u)=K_C(u,[0,v])\) from \eqref{eq:h-definitions}.
  For fixed \(v\), the identity
  \[
-@@ -1733,7 +1718,7 @@ that, for every \(v\in E\), the identity \(h_v(u)=v\) holds for
+@@ -1733,7 +1716,7 @@ that, for every \(v\in E\), the identity \(h_v(u)=v\) holds for
  \]
  Since \(E\) has full measure in \((0,1)\), it is dense in \([0,1]\). For
  fixed \(u\), both maps \(v\mapsto C(u,v)\) and \(v\mapsto uv\) are continuous,
@@ -506,7 +474,7 @@ index 1dd3c29..0cd0596 100644
  
  If \(V_\Pi\) is null, then
  \(h_v(u)=\mathbf 1_{\{u\leq v\}}\) for \(\lambda^2\)-a.e.~\((u,v)\).
-@@ -1748,10 +1733,10 @@ Hence, for every \(v\in E\) and every \(u\in[0,1]\),
+@@ -1748,10 +1731,10 @@ Hence, for every \(v\in E\) and every \(u\in[0,1]\),
      \min\{u,v\}.
  \]
  Again \(E\) is dense, and continuity in \(v\) extends the identity to every
@@ -519,7 +487,7 @@ index 1dd3c29..0cd0596 100644
  Let \(C^\sigma\) be the copula of \((U,1-V)\), where \((U,V)\sim C\), that is, \(C^\sigma(u,v)=u-C(u,1-v)\).
  If \(C\) is LTI and RTD, then \(C^\sigma\) is LTD and RTI: both \(C^\sigma(u,v)/u=1-C(u,1-v)/u\) and \((v-C^\sigma(u,v))/(1-u)=1-((1-v)-C(u,1-v))/(1-u)\) are non-increasing in \(u\).
  Applying the first part to \(C^\sigma\) gives
-@@ -1776,7 +1761,7 @@ We conclude the paper with examples illustrating that both tail conditions in Th
+@@ -1776,7 +1759,7 @@ We conclude the paper with examples illustrating that both tail conditions in Th
  \begin{example}[LTD alone does not imply \(\xi\leq\rho\)]
  \label{rem:ltd-alone-not-sufficient}
  The RTI assumption in Theorem~\ref{thm:ltd-rti-xi-rho} cannot be omitted.
@@ -528,7 +496,7 @@ index 1dd3c29..0cd0596 100644
  \(
      I_i=\left[\frac{i-1}{4},\frac{i}{4}\right]
  \)
-@@ -1795,6 +1780,10 @@ with cell probabilities \(p_{ij}=m_{ij}/4\), where
+@@ -1795,6 +1778,10 @@ with cell probabilities \(p_{ij}=m_{ij}/4\), where
          1/4&1/4&1/4&1/4
      \end{pmatrix}.
  \]
@@ -539,7 +507,7 @@ index 1dd3c29..0cd0596 100644
  Since \(M\) is doubly stochastic, this defines a copula.
  Its density is shown in the third panel of Figure~\ref{fig:checkerboards}.
  For \(u\in I_i\), write
-@@ -1831,8 +1820,9 @@ Hence, for every \(y\),
+@@ -1831,8 +1818,9 @@ Hence, for every \(y\),
      \qquad
      H_4(y)=\frac{H_1(y)+H_2(y)+H_3(y)}{3}.
  \]
@@ -547,11 +515,11 @@ index 1dd3c29..0cd0596 100644
 -However, \(C\) is not RTI.
 +Thus, the left-tail averages are non-increasing.
 +Hence \(C_{\mathrm{III}}\) is LTD.
-+\(C_{\mathrm{III}}\) is not RTI.
++Note that \(C_{\mathrm{III}}\) is not RTI.
  Indeed, at \(y=1/2\) one has
  \[
      (H_1(1/2),H_2(1/2),H_3(1/2),H_4(1/2))
-@@ -1844,17 +1834,11 @@ Consider the associated \(4\times4\) checkerboard matrix
+@@ -1844,17 +1832,11 @@ Consider the associated \(4\times4\) checkerboard matrix
  \(
      \Delta=(p_{ij})_{i,j=1}^4=\frac14 M.
  \)
@@ -572,7 +540,7 @@ index 1dd3c29..0cd0596 100644
      =
      \frac1{16}>0.
  \)
-@@ -1864,7 +1848,7 @@ Thus LTD alone is not sufficient for \(\xi(C)\leq\rho(C)\).
+@@ -1864,7 +1846,7 @@ Thus LTD alone is not sufficient for \(\xi(C)\leq\rho(C)\).
  \begin{example}[RTI alone does not imply \(\xi\leq\rho\)]
  \label{rem:rti-alone-not-sufficient}
  The LTD assumption in Theorem~\ref{thm:ltd-rti-xi-rho} cannot be omitted.
@@ -581,7 +549,7 @@ index 1dd3c29..0cd0596 100644
  \[
      M
      =
-@@ -1875,11 +1859,15 @@ Let \(C\) be the checkerboard copula with matrix
+@@ -1875,11 +1857,15 @@ Let \(C\) be the checkerboard copula with matrix
          0&0&1/2&1/2
      \end{pmatrix}.
  \]
@@ -598,7 +566,7 @@ index 1dd3c29..0cd0596 100644
  As before, a version of the conditional kernel is constant on each vertical strip.
  For \(u\in I_i\), write
  \[
-@@ -1912,8 +1900,7 @@ For a step function with equal-width steps, RTI is equivalent to the condition t
+@@ -1912,8 +1898,7 @@ For a step function with equal-width steps, RTI is equivalent to the condition t
      \qquad m=1,2,3.
  \]
  These inequalities are immediate from the preceding formulas.
@@ -608,7 +576,7 @@ index 1dd3c29..0cd0596 100644
  \[
      a_1(y)=y
      =
-@@ -1925,7 +1912,7 @@ Indeed, if
+@@ -1925,7 +1910,7 @@ Indeed, if
      \qquad
      a_3(y)=2y\geq0=a_4(y).
  \]
@@ -617,7 +585,7 @@ index 1dd3c29..0cd0596 100644
  \[
      a_1(y)=y
      =
-@@ -1941,8 +1928,9 @@ Consequently, for every \(y\),
+@@ -1941,8 +1926,9 @@ Consequently, for every \(y\),
  \(
      u\longmapsto \Prob(V\leq y\mid U>u)
  \)
@@ -625,11 +593,11 @@ index 1dd3c29..0cd0596 100644
 -However, \(C\) is not LTD.
 +is non-increasing.
 +Hence \(C_{\mathrm{IV}}\) is RTI.
-+\(C_{\mathrm{IV}}\) is not LTD.
++Note that \(C_{\mathrm{IV}}\) is not LTD.
  Taking \(y=1/2\), the left-tail averages
  satisfy
  \[
-@@ -1966,20 +1954,11 @@ Thus the map
+@@ -1966,20 +1952,11 @@ Thus the map
      =
      \Prob(V\leq1/2\mid U\leq u)
  \)
@@ -655,7 +623,7 @@ index 1dd3c29..0cd0596 100644
  \end{example}
  
  \begin{example}[The Spearman bound is directional]
-@@ -1991,7 +1970,7 @@ In general, LTD and RTI do \emph{not} imply
+@@ -1991,7 +1968,7 @@ In general, LTD and RTI do \emph{not} imply
      \xi(C^\top)\leq\rho(C).
  \)
  
@@ -664,7 +632,7 @@ index 1dd3c29..0cd0596 100644
  \(
      I_i=\left[\frac{i-1}{4},\frac{i}{4}\right]
  \)
-@@ -2007,30 +1986,60 @@ with cell probabilities \(p_{ij}=m_{ij}/4\), where
+@@ -2007,30 +1984,60 @@ with cell probabilities \(p_{ij}=m_{ij}/4\), where
          1/2&0&1/2&0\\
          1/2&0&1/2&0\\
          0&1/2&0&1/2\\
