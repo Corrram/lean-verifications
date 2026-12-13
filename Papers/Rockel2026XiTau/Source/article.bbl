@@ -1,0 +1,140 @@
+\begin{thebibliography}{23}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Ansari and Fuchs(2026)]{ansari2026continuity}
+Jonathan Ansari and Sebastian Fuchs.
+\newblock On continuity of {Chatterjee}'s rank correlation and related
+  dependence measures.
+\newblock \emph{Bernoulli}, 2026.
+\newblock Accepted for publication.
+
+\bibitem[Ansari and Rockel(2024)]{ansari2023dependence}
+Jonathan Ansari and Marcus Rockel.
+\newblock Dependence properties of bivariate copula families.
+\newblock \emph{Depend. Model.}, 12:\penalty0 36, 2024.
+
+\bibitem[Ansari and Rockel(2026)]{ansari2026exact}
+Jonathan Ansari and Marcus Rockel.
+\newblock The exact region and an inequality between {Chatterjee}'s and
+  {Spearman}'s rank correlations.
+\newblock \emph{J. Multivariate Anal.}, 214:\penalty0 19, 2026.
+\newblock Id/No 105630.
+
+\bibitem[Billingsley(2012)]{billingsley2012probability}
+Patrick Billingsley.
+\newblock \emph{Probability and measure. {Anniversary} edition.}
+\newblock Hoboken, NJ: John Wiley \& Sons, 2012.
+
+\bibitem[Bogachev(2007)]{bogachev2007measure}
+Vladimir Bogachev.
+\newblock \emph{Measure theory. {Vol}. {I} and {II}}.
+\newblock Berlin: Springer, 2007.
+
+\bibitem[Cap{\'e}ra{\`a} and Genest(1993)]{caperaa1993spearmans}
+Philippe Cap{\'e}ra{\`a} and Christian Genest.
+\newblock Spearman's {{\(\rho\)}} is larger than {Kendall}'s {{\(\tau\)}} for
+  positively dependent random variables.
+\newblock \emph{J. Nonparametr. Stat.}, 2\penalty0 (2):\penalty0 183--194,
+  1993.
+
+\bibitem[Chatterjee(2021)]{chatterjee2020}
+Sourav Chatterjee.
+\newblock A new coefficient of correlation.
+\newblock \emph{J. Am. Statist. Assoc.}, 116\penalty0 (536):\penalty0
+  2009--2022, 2021.
+
+\bibitem[Darsow et~al.(1992)Darsow, Nguyen, and Olsen]{darsow1992copulas}
+William~F. Darsow, Bao Nguyen, and Elwood~T. Olsen.
+\newblock Copulas and {Markov} processes.
+\newblock \emph{Illinois J. Math.}, 36\penalty0 (4):\penalty0 600--642, 1992.
+
+\bibitem[Dette et~al.(2013)Dette, Siburg, and Stoimenov]{dette2013copula}
+Holger Dette, Karl~F. Siburg, and Pavel~A. Stoimenov.
+\newblock A copula-based non-parametric measure of regression dependence.
+\newblock \emph{Scand. J. Stat.}, 40\penalty0 (1):\penalty0 21--41, 2013.
+
+\bibitem[{Durante} and {Sempi}(2016)]{durante2016principles}
+Fabrizio {Durante} and Carlo {Sempi}.
+\newblock \emph{{Principles of Copula Theory}}.
+\newblock Boca Raton, FL: CRC Press, 2016.
+
+\bibitem[Fuchs and Tschimpke(2023)]{fuchs2023total}
+Sebastian Fuchs and Marco Tschimpke.
+\newblock Total positivity of copulas from a {Markov} kernel perspective.
+\newblock \emph{J. Math. Anal. Appl.}, 518\penalty0 (1):\penalty0 21, 2023.
+\newblock Id/No 126629.
+
+\bibitem[Fuchs and Tschimpke(2024)]{fuchs2024novel}
+Sebastian Fuchs and Marco Tschimpke.
+\newblock A novel positive dependence property and its impact on a popular
+  class of concordance measures.
+\newblock \emph{J. Multivariate Anal.}, 200:\penalty0 21, 2024.
+\newblock ISSN 0047-259X.
+\newblock \doi{10.1016/j.jmva.2023.105259}.
+\newblock Id/No 105259.
+
+\bibitem[Kallenberg(2021)]{kallenberg2021foundations}
+Olav Kallenberg.
+\newblock \emph{Foundations of modern probability. {In} 2 volumes}, volume~99
+  of \emph{Probab. Theory Stoch. Model.}
+\newblock Cham: Springer, 3rd revised and expanded edition edition, 2021.
+\newblock ISBN 978-3-030-61870-4; 978-3-030-61873-5; 978-3-030-61871-1.
+
+\bibitem[Kendall(1938)]{kendall1938new}
+M.~G. Kendall.
+\newblock A new measure of rank correlation.
+\newblock \emph{Biometrika}, 30:\penalty0 81--93, 1938.
+
+\bibitem[Lehmann(1966)]{lehmann1966dependence}
+E.~L. Lehmann.
+\newblock Some concepts of dependence.
+\newblock \emph{Ann. Math. Stat.}, 37:\penalty0 1137--1153, 1966.
+
+\bibitem[Meyer(2013)]{meyer2013bivariate}
+Christian Meyer.
+\newblock The bivariate normal copula.
+\newblock \emph{Commun. Stat., Theory Methods}, 42\penalty0 (13):\penalty0
+  2402--2422, 2013.
+
+\bibitem[{Nelsen}(2006)]{nelsen2006introduction}
+Roger~B. {Nelsen}.
+\newblock \emph{{An Introduction to Copulas. 2nd ed.}}
+\newblock New York, NY: Springer, 2006.
+
+\bibitem[Rockel(2025)]{rockel2025measures}
+Marcus Rockel.
+\newblock Measures of association for approximating copulas.
+\newblock \emph{arXiv preprint arXiv:2505.08045}, 2025.
+
+\bibitem[Scarsini(1984)]{scarsini1984measures}
+Marco Scarsini.
+\newblock On measures of concordance.
+\newblock \emph{Stochastica}, 8:\penalty0 201--218, 1984.
+
+\bibitem[Shaked and Shantikumar(2007)]{shaked2007stochastic}
+Moshe Shaked and J.~George Shantikumar.
+\newblock \emph{Stochastic orders}.
+\newblock Springer Ser. Stat. New York, NY: Springer, 2007.
+\newblock ISBN 0-387-32915-3.
+
+\bibitem[Siburg and Strothmann(2021)]{siburg2021stochastic}
+Karl~Friedrich Siburg and Christopher Strothmann.
+\newblock Stochastic monotonicity and the {Markov} product for copulas.
+\newblock \emph{J. Math. Anal. Appl.}, 503\penalty0 (2):\penalty0 14, 2021.
+
+\bibitem[Spearman(1904)]{spearman1904proof}
+Charles Spearman.
+\newblock The proof and measurement of association between two things.
+\newblock \emph{The American Journal of Psychology}, 15\penalty0 (1):\penalty0
+  72--101, 1904.
+
+\bibitem[Ziegler(1995)]{ziegler1995polytopes}
+G{\"u}nter~M. Ziegler.
+\newblock \emph{Lectures on polytopes}, volume 152 of \emph{Grad. Texts Math.}
+\newblock Berlin: Springer-Verlag, 1995.
+
+\end{thebibliography}

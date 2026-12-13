@@ -1,0 +1,7 @@
+{
+  "id": "xi-tau-bounds",
+  "title": "Kendall and Spearman bounds for Chatterjee's rank correlation under positive dependence, compiled from its source",
+  "sourceURL": "https://github.com/Corrram/lean-verifications/tree/main/Papers/Rockel2026XiTau/Source",
+  "sourceDate": "2026-12-13",
+  "note": "Preprint, with the wording edits listed in article-edits.diff."
+}
