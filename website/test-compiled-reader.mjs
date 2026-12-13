@@ -91,11 +91,10 @@ test('the pages of an article are Leanify’s, at the addresses of this site', a
   // the two pages beside it go by the title of the article
   const guide = fs.readFileSync(path.join(folder, 'verify/index.html'), 'utf8');
   assert(guide.includes('<title>The note · Source files and verification · Leanify</title>'));
-  for (const file of ['<a href="/s/leanify/p/article.tex">article.tex</a>', '<a href="/s/leanify/p/lean/">The Lean version</a>', '<a href="/s/leanify/p/article.leanify.md">article.leanify.md</a>',
-    '<a href="/s/companions/p/">The original article with its companion</a>'])
+  for (const file of ['<a href="/s/leanify/p/article.tex">article.tex</a>', '<a href="/s/leanify/p/lean/">Lean version</a>', '<a href="/s/leanify/p/article.leanify.md">article.leanify.md</a>',
+    '<a href="/s/companions/p/">the original article with its companion</a>'])
     assert(guide.includes(file), file);
-  for (const line of ['git clone https://github.com/Corrram/lean-verifications.git', `git checkout ${'a'.repeat(40)}`, 'lake build Papers.P.Source.Certified',
-    'git hash-object Papers/P/Source/article.tex', 'from the formalization in <code>Papers/P</code>'])
+  for (const line of ['git clone https://github.com/Corrram/lean-verifications.git', `git checkout ${'a'.repeat(40)}`, 'lake build Papers.P.Source.Certified', 'sha256sum Papers/P/Source/article.leanify.json'])
     assert(guide.includes(line), line);
   assert(fs.readFileSync(path.join(folder, 'lean/index.html'), 'utf8').includes('<title>The note · Lean version · Leanify</title>'));
 

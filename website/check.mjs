@@ -87,8 +87,10 @@ for (const article of metadata.leanifyArticles) {
   assert(page.includes(`href="${base}${article.route}verify/"`), `Leanify article ${article.id}: no link to the files and the reader's guide`);
   for (const file of ['lean/', 'lean/article.lean', 'article.tex', 'article.leanify.md', 'article.leanify.json'])
     assert(guide.includes(`href="${base}${article.route}${file}"`), `Leanify article ${article.id}: ${file} is not in the list of the files`);
-  // the guide gives the commands of this article, at the commit that is published
-  assert(guide.includes(`lake build ${report.namespace}.Certified`) && guide.includes(report.sourceHash) && guide.includes(`git checkout ${metadata.commit}`), `Leanify article ${article.id}: the reader's guide does not name its certificate`);
+  // the guide gives the commands of this article, for the archive of its Lake project
+  const archive = report.namespace.split('.').filter(part => part !== 'Source').pop();
+  assert(fs.statSync(path.join(directory, archive + '.zip')).size > 1000 && guide.includes(`href="${base}${article.route}${archive}.zip"`) && guide.includes(`unzip ${archive}.zip`), `Leanify article ${article.id}: no archive of its files`);
+  assert(guide.includes(`lake build ${report.namespace}.Certified`) && guide.includes(report.sourceHash) && guide.includes(`/tree/${metadata.commit}`), `Leanify article ${article.id}: the reader's guide does not name its certificate`);
   // the reader's files, each linked with the digest of its contents (a new page never runs with old ones)
   for (const asset of ['assets/leanify/standalone.css', 'assets/leanify/reader.css', 'assets/leanify/reader.js', article.route + 'proofs.js'])
     assert(page.includes(`"${base}${asset}?v=`) && fs.existsSync(path.join(out, asset)), `Leanify article ${article.id}: ${asset} missing`);

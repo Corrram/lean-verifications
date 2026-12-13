@@ -93,13 +93,15 @@ The reader shows, for every result, how Lean states it and how Lean proves it:
   before the claims that depend on them. The claims of a result are numbered
   within it (`Claim 1 of 3`), beside their number in the certificate.
 
-`/leanify/<id>/verify/` is the page **Source files and verification**: the files of the
-article, and the reader's guide, the commands that
-have Lean build the article's certificate again on the reader's machine (clone at the
-published commit, `lake exe cache get`, `lake build Papers.<PaperId>.Source.Certified`),
-the summary that the build has to print, how to see that the files are those of the
-site, and what the certificate does not cover. Its commands and numbers are filled in
-from the article's report.
+`/leanify/<id>/verify/` is the page **Source files and verification**. It offers one
+archive, `/leanify/<id>/<PaperId>.zip`: the article, its Lean files, every file of this
+repository that they import, and the lakefile, manifest and toolchain, so that it is a
+Lake project of its own and nothing else of the repository is needed. The page then has
+three steps: build it (`lake exe cache get`, `lake build Papers.<PaperId>.Source.Certified`),
+check that every proof compiles (the line that the build prints), and check that the
+statements are Leanify's reading of the text (the build translates the article again;
+the SHA-256 of the report it writes is that of the report the pages are made from).
+Its commands and numbers are filled in from the article's report.
 
 `/leanify/<id>/lean/` is the **Lean version** of the article: one Lean text with every
 definition and every claim that Leanify reads, as Lean states it, in the order of the
