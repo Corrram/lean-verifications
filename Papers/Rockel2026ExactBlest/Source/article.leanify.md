@@ -1,13 +1,13 @@
 # Leanify report: article.tex
 
-Written by Leanify 0.10.0 for the article with pin `fnv1a64:a95be583b9eeceed`, each time the article is compiled or certified. Do not edit.
+Written by Leanify 0.10.0 for the article with pin `fnv1a64:19819c85c8a5029d`, each time the article is compiled or certified. Do not edit.
 
 ## Summary
 
 - **Claims:** 71 read from the article: 4 derived in the text from the claims they cite, 67 justified by companion proofs, 0 quoted from the literature and assumed, 0 refuted, 0 not verified.
 - **Definitions:** 51, of which 51 are shown to be well defined.
 - **Axioms of the certificate:** `propext`, `Classical.choice`, `Quot.sound` (the standard axioms of Lean). Nothing else is assumed.
-- **Sentences:** 79 of 461 are read. Of the 243 sentences of results and proofs, 191 are not read; the other sentences that are not read are running text.
+- **Sentences:** 79 of 460 are read. Of the 243 sentences of results and proofs, 191 are not read; the other sentences that are not read are running text.
 
 ## Results
 
@@ -23,12 +23,12 @@ Written by Leanify 0.10.0 for the article with pin `fnv1a64:a95be583b9eeceed`, e
 | theorem `thm:eta-nu` | 600 | 2 of 2 | 2 | 2 companion proof | 3 of 26 | none |
 | lemma `lem:eta-nu-values` | 705 | 4 of 4 | 6 | 6 companion proof | 1 of 6 | 2 companion proof |
 | lemma `lem:dual-certificate` | 743 | 8 of 8 | 7 | 7 companion proof | 0 of 2 | none |
-| proposition `prop:dual-A` | 792 | 3 of 3 | 3 | 3 companion proof | 2 of 25 | none |
-| proposition `prop:dual-B` | 890 | 2 of 2 | 2 | 2 companion proof | 2 of 23 | none |
-| corollary `cor:asymmetry` | 1016 | 2 of 2 | 5 | 5 companion proof | 0 of 7 | none |
-| remark `rem:single-line` | 1044 | 0 of 5 | 0 | none | no proof |  |
-| corollary `cor:nu-transpose` | 1076 | 5 of 5 | 8 | 8 companion proof | 1 of 17 | none |
-| remark `rem:randomization` | 1135 | 1 of 29 | 1 | 1 companion proof | no proof |  |
+| proposition `prop:dual-A` | 795 | 3 of 3 | 3 | 3 companion proof | 2 of 25 | none |
+| proposition `prop:dual-B` | 893 | 2 of 2 | 2 | 2 companion proof | 2 of 23 | none |
+| corollary `cor:asymmetry` | 1019 | 2 of 2 | 5 | 5 companion proof | 0 of 7 | none |
+| remark `rem:single-line` | 1047 | 0 of 5 | 0 | none | no proof |  |
+| corollary `cor:nu-transpose` | 1079 | 5 of 5 | 8 | 8 companion proof | 1 of 17 | none |
+| remark `rem:randomization` | 1138 | 1 of 29 | 1 | 1 companion proof | no proof |  |
 
 ## Claims in the running text
 
@@ -44,11 +44,11 @@ Written by Leanify 0.10.0 for the article with pin `fnv1a64:a95be583b9eeceed`, e
 - proof of corollary `cor:nu-rho`: 5 of 7 sentences, between lines 517 and 521
 - remark `rem:evc`: 22 of 22 sentences, between lines 531 and 568
 - proof of lemma `lem:eta-nu-values`: 5 of 6 sentences, between lines 720 and 730
-- proof of lemma `lem:dual-certificate`: 2 of 2 sentences, between lines 762 and 763
-- proof of proposition `prop:dual-A`: 23 of 25 sentences, between lines 803 and 855
-- proof of proposition `prop:dual-B`: 21 of 23 sentences, between lines 900 and 957
-- proof of theorem `thm:eta-nu`: 23 of 26 sentences, between lines 964 and 1011
-- proof of corollary `cor:asymmetry`: 7 of 7 sentences, between lines 1026 and 1038
-- remark `rem:single-line`: 5 of 5 sentences, between lines 1044 and 1051
-- proof of corollary `cor:nu-transpose`: 16 of 17 sentences, between lines 1100 and 1126
-- remark `rem:randomization`: 28 of 29 sentences, between lines 1135 and 1174
+- proof of lemma `lem:dual-certificate`: 2 of 2 sentences, between lines 765 and 766
+- proof of proposition `prop:dual-A`: 23 of 25 sentences, between lines 806 and 858
+- proof of proposition `prop:dual-B`: 21 of 23 sentences, between lines 903 and 960
+- proof of theorem `thm:eta-nu`: 23 of 26 sentences, between lines 967 and 1014
+- proof of corollary `cor:asymmetry`: 7 of 7 sentences, between lines 1029 and 1041
+- remark `rem:single-line`: 5 of 5 sentences, between lines 1047 and 1054
+- proof of corollary `cor:nu-transpose`: 16 of 17 sentences, between lines 1103 and 1129
+- remark `rem:randomization`: 28 of 29 sentences, between lines 1138 and 1177
