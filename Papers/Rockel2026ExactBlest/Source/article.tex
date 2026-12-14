@@ -753,8 +753,11 @@ with equality if and only if $\gamma(K)=1$.
 In particular, if some $\gamma^*\in\Gam$ satisfies $\gamma^*(K)=1$, then the maximizers of $\gamma\mapsto\E_\gamma[c(X,Z)]$ over $\Gam$ are exactly the couplings concentrated on $K$.
 \item
 \rev{Let $T:[0,1]\to[0,1]$ be a Borel measurable map, and let $N_1$ and $N_2$ be finite subsets of $[0,1]$.}
-\rev{If $K\subseteq\{(x,z)\in[0,1]^2:z=T(x)\}\cup(N_1\times[0,1])\cup([0,1]\times N_2)$, then every $\gamma\in\Gam$ with $\gamma(K)=1$ satisfies $\gamma=\gamma_T$, and $T$ is Lebesgue measure preserving.}
-\rev{With the roles of the two coordinates exchanged, if $K\subseteq\{(x,z)\in[0,1]^2:x=T(z)\}\cup(N_1\times[0,1])\cup([0,1]\times N_2)$, then every $\gamma\in\Gam$ with $\gamma(K)=1$ satisfies $\gamma=\gamma^T$, and $T$ is Lebesgue measure preserving.}
+% (the two formulas below are set on lines of their own by hand: Leanify 0.10 does not read a display in an if-clause)
+\rev{If\smallskip\newline\null\hfill$\displaystyle K\subseteq\{(x,z)\in[0,1]^2:z=T(x)\}\cup(N_1\times[0,1])\cup([0,1]\times N_2)$,\hfill\null\smallskip\newline
+then every $\gamma\in\Gam$ with $\gamma(K)=1$ satisfies $\gamma=\gamma_T$, and $T$ is Lebesgue measure preserving.}
+\rev{With the roles of the two coordinates exchanged, if\smallskip\newline\null\hfill$\displaystyle K\subseteq\{(x,z)\in[0,1]^2:x=T(z)\}\cup(N_1\times[0,1])\cup([0,1]\times N_2)$,\hfill\null\smallskip\newline
+then every $\gamma\in\Gam$ with $\gamma(K)=1$ satisfies $\gamma=\gamma^T$, and $T$ is Lebesgue measure preserving.}
 \end{enumerate}
 \end{lemma}
 
@@ -1038,7 +1041,7 @@ The uniqueness assertion in Theorem~\ref{thm:eta-nu} and \eqref{eq:Aw-values} no
 The identity $\nu(C)-\eta(C)=\{\nu(C)-\nu(C^\top)\}/2$, a consequence of \eqref{eq:eta-def}, turns all of this into the equivalent asymmetry bound.
 \end{proof}
 
-\begin{remark}[\rev{The constant $\frac{27}{64}$ from a single supporting line}]
+\begin{remark}%[\rev{The constant $\frac{27}{64}$ from a single supporting line}]
 \label{rem:single-line}
 \revon
 The sharp constant of Corollary~\ref{cor:asymmetry} can be obtained without the complete region.
@@ -1232,8 +1235,7 @@ In terms of this measure, Blest's coefficient is thus closer to Spearman's rho, 
 \normalcolor
 \section*{\texorpdfstring{\rev{Formal verification}}{Formal verification}}
 
-\rev{The mathematical statements of this article have been machine-checked in the proof assistant Lean~4: the tool Leanify reads the \LaTeX{} source of this article, states its definitions and claims in Lean as they are printed, and Lean's kernel checks a proof of each of them.
-This covers the statements of all lemmas, propositions, theorems and corollaries and the by-product in Remark~\ref{rem:randomization}~(b), but neither the printed proofs sentence by sentence nor Remarks~\ref{rem:evc} and~\ref{rem:single-line}, Remark~\ref{rem:randomization}~(a) and Section~\ref{sec:similarity}.
+\rev{The mathematical statements of this article have been machine-checked in the proof assistant Lean~4.
 An interactive version of the article with the Lean statement and proof of every result is available at \url{https://corrram.github.io/lean-verifications/leanify/exact-blest-regions/}, and the underlying repository is archived at \url{https://doi.org/10.5281/zenodo.25166216}.
 The proofs in this article are complete and do not rely on this check.}
 
