@@ -40,10 +40,10 @@ The certificate (`Certified.lean`) and `article.leanify.json` give the following
 
 | Sentences | compiled | not compiled | prose | total |
 | --- | ---: | ---: | ---: | ---: |
-| text | 4 | 3 | 149 | 156 |
-| results | 75 | 1 | 57 | 133 |
+| text | 4 | 3 | 148 | 155 |
+| results | 73 | 1 | 57 | 131 |
 | proofs | 8 | 19 | 195 | 222 |
-| all | 87 | 23 | 401 | 511 |
+| all | 85 | 23 | 400 | 508 |
 
 * **Definitions.** 26 definitions, each with a proof that it is well defined.
 * **Claims.** 43 claims (40 in statements of results, 3 proof steps, none in the
@@ -58,9 +58,9 @@ The certificate (`Certified.lean`) and `article.leanify.json` give the following
   Gaussian smoothing of the printed proof.
 * **Not compiled.** 23 sentences use a construction the grammar does not read yet. They
   assert nothing checked. They are at line 244 (text: `t`), 342–343 (text: the conditional
-  laws and a product measure), 1872 (example: `I`), and in proofs at lines 597, 890, 926,
-  946, 1062, 1083, 1085, 1086, 1373, 1423, 1438, 1457, 1462, 1469, 1552, 1585, 1595, 1599
-  and 1740 (`ℙ`, the standard normal distribution function, `A_±`, `E_±`, and the
+  laws and a product measure), 1870 (example: `I`), and in proofs at lines 597, 890, 926,
+  946, 1062, 1083, 1085, 1086, 1371, 1421, 1436, 1455, 1460, 1467, 1550, 1583, 1593, 1597
+  and 1738 (`ℙ`, the standard normal distribution function, `A_±`, `E_±`, and the
   integrals `h_v` of a copula, which the vocabulary reads as its conditional
   distribution function).
 * **Axioms.** `propext`, `Classical.choice`, `Quot.sound`.
@@ -68,21 +68,24 @@ The certificate (`Certified.lean`) and `article.leanify.json` give the following
 ## Edits relative to the preprint
 
 `article-edits.diff` is the exact diff. Each edit makes the text say precisely what it
-means, and none changes the mathematics:
+means, and none changes the mathematics. The edits keep the wording of the preprint where
+Leanify reads it, and otherwise add the form that is read after the natural one
+("…, that is, …"):
 
 * Theorems 1.1 and 1.2 quantify over the copula in each sentence ("Every stochastically
   increasing bivariate copula C satisfies …").
-* Sharpness in Theorem 1.1 is stated as what it means: "For every `x ∈ [0,1]` there is a
-  stochastically increasing bivariate copula `C` with `ξ(C)=τ(C)=x`", and likewise with
-  an SD copula and `ξ(C)=-τ(C)=x`. The sentence before the theorem says that the bound
-  is sharp in this sense. The proof (`../Sharpness.lean`) uses the ordinal sums of
+* Sharpness in Theorem 1.1 is stated with what it means: "This bound is sharp, that is,
+  for every `x ∈ [0,1]` there is a stochastically increasing bivariate copula `C` with
+  `ξ(C)=τ(C)=x`", and likewise with an SD copula and `ξ(C)=-τ(C)=x`. The proof (`../Sharpness.lean`) uses the ordinal sums of
   Proposition 4.3 with geometric blocks of lengths `(1-q)qⁿ`, `q = x/(2-x)`, `M` for
   `x = 1`, and their reflections in the second coordinate.
-* The dependence notions of Section 2 are stated with "precisely when", and an appendix,
-  *The notions in formal terms*, defines `𝒞`, `λ`, `Π`, `M`, `W`, `h_C`, SI, SD, LTD, RTI,
+* An appendix, *The notions in formal terms*, defines `𝒞`, `λ`, `Π`, `M`, `W`, `h_C`, SI, SD, LTD, RTI,
   LTI, RTD, `ρ`, `τ` and `ξ`.
-* Theorem 3.1 takes its hypotheses in separate "Suppose that" sentences. It names the
-  joint distribution function `H(x,z)=F(x)G(z)`.
+* Theorem 3.1 takes its hypotheses in separate sentences ("Suppose that …", "Suppose
+  further that …", "Suppose moreover that …"). It keeps the independent `X ∼ F`, `Z ∼ G` and
+  the bound for `ℙ(X>Z)` of the preprint, and restates each after "that is" in the form that
+  is read: the joint distribution function `H(x,z)=F(x)G(z)`, and the bound with `P_H` and
+  `E_H`.
 * Definition 4.1 quantifies its items over `t ∈ T` and asks for continuity on `[0,1]`.
 * Proposition 4.3 takes the sequences `a,b : ℕ → ℝ` and the copula `C` (given by its
   formula) as hypotheses. It also states that `∑(b_j-a_j)` converges, which "`=1`"
