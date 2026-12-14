@@ -17,6 +17,9 @@ concurrency:
 
 jobs:
   build:
+    # A branch of this repository is built once, by its push. The pull_request event is
+    # for forks, whose pushes do not run here.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1

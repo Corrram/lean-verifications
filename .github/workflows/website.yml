@@ -228,7 +228,11 @@ jobs:
 
   api:
     needs: site
-    if: needs.site.outputs.api-current != 'true'
+    # Not on a pull request: doc-gen4 takes from half an hour to more than an hour and a
+    # half there, and a pull request publishes nothing. `site` has already checked the
+    # handbook against the last reference (`--stale-api`); the links into the new
+    # reference are checked on main, after the merge.
+    if: needs.site.outputs.api-current != 'true' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     # Without its cache the API reference alone takes hours; see the build step.
     timeout-minutes: 300
@@ -246,8 +250,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Restore the Lake build of the site job
-        # An exact hit on main. A pull request saves no cache, so it rebuilds
-        # what changed from the latest cache of main.
+        # An exact hit on main, where the site job has just saved it.
         uses: actions/cache/restore@v5
         with:
           path: .lake
