@@ -1,0 +1,1546 @@
+{
+ "macros": {
+  "\\CC": "\\mathcal{C}",
+  "\\RR": "\\mathcal{R}",
+  "\\de": "\\,\\mathrm{d}",
+  "\\Var": "\\operatorname{Var}",
+  "\\corr": "\\operatorname{corr}",
+  "\\E": "\\mathbb{E}",
+  "\\R": "\\mathbb{R}",
+  "\\T": "\\top",
+  "\\rN": "\\rho_{\\mathrm N}",
+  "\\cA": "\\mathcal{A}",
+  "\\cL": "\\mathcal{L}",
+  "\\cH": "\\mathcal{H}",
+  "\\dS": "\\Delta_{\\mathrm S}",
+  "\\ara": "\\mathfrak{a}",
+  "\\con": "\\mathfrak{c}",
+  "\\rup": "\\rho_{\\uparrow}",
+  "\\xip": "\\xi_{+}",
+  "\\PhiN": "\\Phi_{\\mathrm N}"
+ },
+ "coefficients": [
+  {
+   "key": "beta",
+   "tex": "\\beta",
+   "name": "Blomqvist's beta",
+   "definition": "\\beta(C)=4C\\bigl(\\tfrac12,\\tfrac12\\bigr)-1",
+   "one": "$C(\\frac12,\\frac12)=\\frac12$",
+   "zero": false
+  },
+  {
+   "key": "rho",
+   "tex": "\\rho",
+   "name": "Spearman's rho",
+   "definition": "\\rho(C)=12\\int_0^1\\!\\!\\int_0^1C(u,v)\\de u\\de v-3",
+   "one": "$C=M$",
+   "zero": false
+  },
+  {
+   "key": "tau",
+   "tex": "\\tau",
+   "name": "Kendall's tau",
+   "definition": "\\tau(C)=4\\int_{[0,1]^2}C(u,v)\\de C(u,v)-1",
+   "one": "$C=M$",
+   "zero": false
+  },
+  {
+   "key": "phi",
+   "tex": "\\phi",
+   "name": "Spearman's footrule",
+   "definition": "\\phi(C)=6\\int_0^1C(t,t)\\de t-2",
+   "one": "$C=M$",
+   "zero": false
+  },
+  {
+   "key": "gamma",
+   "tex": "\\gamma",
+   "name": "Gini's gamma",
+   "definition": "\\gamma(C)=4\\int_0^1\\bigl(C(t,t)+C(t,1-t)\\bigr)\\de t-2",
+   "one": "$C=M$",
+   "zero": false
+  },
+  {
+   "key": "nu",
+   "tex": "\\nu",
+   "name": "Blest's coefficient",
+   "definition": "\\nu(C)=24\\int_0^1\\!\\!\\int_0^1(1-u)C(u,v)\\de u\\de v-2",
+   "one": "$C=M$",
+   "zero": false
+  },
+  {
+   "key": "eta",
+   "tex": "\\eta",
+   "name": "symmetrized Blest coefficient",
+   "definition": "\\eta(C)=\\tfrac12\\bigl(\\nu(C)+\\nu(C^\\T)\\bigr)",
+   "one": "$C=M$",
+   "zero": false
+  },
+  {
+   "key": "rhoN",
+   "tex": "\\rN",
+   "name": "normal-scores correlation",
+   "definition": "\\rN(C)=\\int_{[0,1]^2}\\PhiN^{-1}(u)\\,\\PhiN^{-1}(v)\\de C(u,v)",
+   "one": "$C=M$",
+   "zero": false
+  },
+  {
+   "key": "arach",
+   "tex": "\\ara",
+   "name": "arachnitude",
+   "definition": "\\ara(C)=180\\int_0^1\\!\\!\\int_0^1(1-2u)(1-2v)C(u,v)\\de u\\de v-5",
+   "one": "$|2U-1|=|2V-1|$",
+   "zero": false
+  },
+  {
+   "key": "con",
+   "tex": "\\con",
+   "name": "rank convexity",
+   "definition": "\\con(C)=4\\bigl(\\rho(C)-\\nu(C)\\bigr)",
+   "one": "$V=|2U-1|$",
+   "zero": false
+  },
+  {
+   "key": "xi",
+   "tex": "\\xi",
+   "name": "Chatterjee's rank correlation",
+   "definition": "\\xi(C)=6\\int_0^1\\!\\!\\int_0^1\\bigl(h_C(u,v)-v\\bigr)^2\\de u\\de v",
+   "one": "$V$ is a function of $U$",
+   "zero": true
+  },
+  {
+   "key": "omega",
+   "tex": "\\omega",
+   "name": "Siburg–Stoimenov measure",
+   "definition": "\\omega(C)=\\sqrt{\\tfrac12\\bigl(\\xi(C)+\\xi(C^\\T)\\bigr)}",
+   "one": "$V$ is an invertible function of $U$",
+   "zero": true
+  },
+  {
+   "key": "zeta",
+   "tex": "\\zeta_1",
+   "name": "Trutschnig's coefficient",
+   "definition": "\\zeta_1(C)=3\\int_0^1\\!\\!\\int_0^1|h_C(u,v)-v|\\de u\\de v",
+   "one": "$V$ is a function of $U$",
+   "zero": true
+  },
+  {
+   "key": "A",
+   "tex": "\\cA",
+   "name": "integrated $R^2$",
+   "definition": "\\cA(C)=\\int_0^1\\!\\!\\int_0^1\\frac{(h_C(u,v)-v)^2}{v(1-v)}\\de u\\de v",
+   "one": "$V$ is a function of $U$",
+   "zero": true
+  },
+  {
+   "key": "chi",
+   "tex": "\\chi",
+   "name": "copula correlation ratio",
+   "definition": "\\chi(C)=12\\int_0^1\\Bigl(\\int_0^1\\bigl(h_C(u,v)-v\\bigr)\\de v\\Bigr)^2\\de u",
+   "one": "$V$ is a function of $U$",
+   "zero": false
+  },
+  {
+   "key": "sigma",
+   "tex": "\\sigma",
+   "name": "Schweizer–Wolff sigma",
+   "definition": "\\sigma(C)=12\\int_0^1\\!\\!\\int_0^1|C(u,v)-uv|\\de u\\de v",
+   "one": "$C=M$ or $C=W$",
+   "zero": true
+  },
+  {
+   "key": "kappa",
+   "tex": "\\kappa",
+   "name": "uniform distance to independence",
+   "definition": "\\kappa(C)=4\\max_{(u,v)\\in[0,1]^2}|C(u,v)-uv|",
+   "one": "$C(\\frac12,\\frac12)\\in\\{0,\\frac12\\}$",
+   "zero": true
+  },
+  {
+   "key": "R",
+   "tex": "R",
+   "name": "maximal correlation",
+   "definition": "R(C)=\\sup\\Bigl\\{\\int_{[0,1]^2}f(u)g(v)\\de C(u,v):f,g\\in\\mathcal F\\Bigr\\}",
+   "one": "see the remark after \\eqref{eq:maximal-correlation}",
+   "zero": true
+  },
+  {
+   "key": "L",
+   "tex": "\\cL",
+   "name": "Linfoot's informational correlation",
+   "definition": "\\cL(C)=\\sqrt{1-E(C)^2}",
+   "one": "the mutual information is infinite",
+   "zero": true
+  },
+  {
+   "key": "H",
+   "tex": "\\cH",
+   "name": "Hellinger correlation",
+   "definition": "\\cH(C)= G(B(C))",
+   "one": "$C$ is singular",
+   "zero": true
+  },
+  {
+   "key": "S",
+   "tex": "\\dS",
+   "name": "Silvey's coefficient",
+   "definition": "\\dS(C)=\\sup\\Bigl\\{\\int_{[0,1]^2}g(u,v)\\de C(u,v)-\\int_0^1\\!\\!\\int_0^1g(u,v)\\de u\\de v:g\\in\\mathcal G,\\ 0\\le g\\le1\\Bigr\\}",
+   "one": "$C$ is singular",
+   "zero": true
+  },
+  {
+   "key": "rhoup",
+   "tex": "\\rup",
+   "name": "rearranged Spearman coefficient",
+   "definition": "\\rup(C)=3\\int_0^1\\!\\!\\int_0^1\\!\\!\\int_0^1|h_C(s,v)-h_C(t,v)|\\de s\\de t\\de v",
+   "one": "$V$ is a function of $U$",
+   "zero": true
+  },
+  {
+   "key": "xiplus",
+   "tex": "\\xip",
+   "name": "monotone part of $\\xi$",
+   "definition": "\\xip(C)=\\xi(\\widehat C)",
+   "one": "$C=M$",
+   "zero": false
+  }
+ ],
+ "helpers": {
+  "E(C)": "E(C) =\\inf\\Bigl\\{\\exp\\Bigl(-\\int_{[0,1]^2}g(u,v)\\de C(u,v)\\Bigr)\\int_0^1\\!\\!\\int_0^1e^{g(u,v)}\\de u\\de v:g\\in\\mathcal G\\Bigr\\}",
+  "B(C)": "B(C) =\\inf\\Bigl\\{\\frac12\\int_{[0,1]^2}e^{-g(u,v)}\\de C(u,v)+\\frac12\\int_0^1\\!\\!\\int_0^1e^{g(u,v)}\\de u\\de v:g\\in\\mathcal G\\Bigr\\}",
+  "\\widehat C(u,v)": "\\widehat C(u,v)=\\inf\\Bigl\\{bu+\\max_{s\\in[0,1]}\\bigl(C(s,v)-bs\\bigr):b\\in\\R\\Bigr\\}"
+ },
+ "functions": [
+  {
+   "symbol": "G",
+   "tex": "G(b)=\\begin{cases}\\dfrac2{b^2}\\sqrt{b^4+\\sqrt{4-3b^4}-2}&\\text{if }b>0,\\\\1&\\text{if }b=0\\end{cases}",
+   "domain": "$b\\in[0,1]$"
+  },
+  {
+   "symbol": "N",
+   "tex": "N(r)=\\begin{cases}2r+1-\\frac34(1+r)^{4/3}&\\text{if }r\\le0,\\\\1-\\frac34(1-r)^{4/3}&\\text{if }r>0\\end{cases}",
+   "domain": "$r\\in[-1,1]$"
+  },
+  {
+   "symbol": "x_1",
+   "tex": "x_1(b)=\\begin{cases}\\frac12b^2-\\frac15b^3&\\text{if }b\\le1,\\\\1-\\frac1b+\\frac3{10b^2}&\\text{if }b>1\\end{cases}",
+   "domain": "$b\\in[0,\\infty)$"
+  },
+  {
+   "symbol": "y_1",
+   "tex": "y_1(b)=\\begin{cases}b-\\frac3{10}b^2&\\text{if }b\\le1,\\\\1-\\frac1{2b^2}+\\frac1{5b^3}&\\text{if }b>1\\end{cases}",
+   "domain": "$b\\in[0,\\infty)$"
+  },
+  {
+   "symbol": "x_2",
+   "tex": "x_2(b)=\\begin{cases}\\frac8{105}b^2(7-3b)&\\text{if }b\\le1,\\\\[2pt] \\frac8{15}b^2-\\frac8{35}b^3+\\frac{183-38b-88b^2+48b^3}{210}\\sqrt{1-\\frac1b}-\\frac{\\log(\\sqrt b+\\sqrt{b-1})}{2b}&\\text{if }b>1\\end{cases}",
+   "domain": "$b\\in(0,\\infty)$"
+  },
+  {
+   "symbol": "y_2",
+   "tex": "y_2(b)=\\begin{cases}\\frac4{105}b(28-9b)&\\text{if }b\\le1,\\\\[2pt] \\frac{16}{15}b-\\frac{12}{35}b^2+\\Bigl(\\frac{29}{140b}+\\frac{125-188b+72b^2}{210}\\Bigr)\\sqrt{1-\\frac1b}-\\frac{\\log(\\sqrt b+\\sqrt{b-1})}{4b^2}&\\text{if }b>1\\end{cases}",
+   "domain": "$b\\in(0,\\infty)$"
+  },
+  {
+   "symbol": "\\ell",
+   "tex": "\\ell(x)=\\begin{cases}x\\log x&\\text{if }x>0,\\\\0&\\text{if }x=0\\end{cases}",
+   "domain": "$x\\in[0,\\infty)$"
+  },
+  {
+   "symbol": "J",
+   "tex": "J(b)=\\frac12\\ell(1+b)+\\frac12\\ell(1-b)",
+   "domain": "$b\\in[0,1]$"
+  },
+  {
+   "symbol": "K",
+   "tex": "K(b)=\\frac{1+b}2\\,\\ell(1+b)-\\frac{1-b}2\\,\\ell(1-b)-b",
+   "domain": "$b\\in[0,1]$"
+  },
+  {
+   "symbol": "\\Lambda",
+   "tex": "\\Lambda(q)=\\log\\frac{1+\\sqrt{1-q}}{\\sqrt q}",
+   "domain": "$q\\in(0,1]$"
+  },
+  {
+   "symbol": "F_\\rho",
+   "tex": "F_\\rho(q) =1-\\bigl(1-\\tfrac52q\\bigr)\\sqrt{1-q}-\\tfrac32q^2\\Lambda(q)",
+   "domain": "$q\\in(0,1]$"
+  },
+  {
+   "symbol": "F_\\tau",
+   "tex": "F_\\tau(q) =1-\\bigl(1-\\tfrac32q\\bigr)\\sqrt{1-q}-\\tfrac12q^2\\Lambda(q)",
+   "domain": "$q\\in(0,1]$"
+  },
+  {
+   "symbol": "F_\\gamma",
+   "tex": "F_\\gamma(q) = q+\\tfrac23\\bigl(1-(1-q)^{3/2}-q^{3/2}\\bigr)",
+   "domain": "$q\\in(0,1]$"
+  },
+  {
+   "symbol": "L_0",
+   "tex": "L_0(q) =\\tfrac12\\bigl(1-\\sqrt{1-q}-3(1-q)+(1-q)^{3/2}\\bigr)",
+   "domain": "$q\\in[0,1]$"
+  },
+  {
+   "symbol": "L_\\nu",
+   "tex": "L_\\nu(q)=\\begin{cases}\\frac{3+2\\sqrt2}4q^2-1&\\text{if }q\\le12\\sqrt2-16,\\\\L_0(q)&\\text{if }q>12\\sqrt2-16\\end{cases}",
+   "domain": "$q\\in[0,1]$"
+  },
+  {
+   "symbol": "L_\\eta",
+   "tex": "L_\\eta(q)=\\begin{cases}\\frac q{32}\\bigl(9+\\sqrt{9-8q}\\bigr)\\sqrt{18+8q-6\\sqrt{9-8q}}-1&\\text{if }q\\le\\frac12(3\\sqrt5-5),\\\\L_0(q)&\\text{if }q>\\frac12(3\\sqrt5-5)\\end{cases}",
+   "domain": "$q\\in[0,1]$"
+  },
+  {
+   "symbol": "L_\\gamma",
+   "tex": "L_\\gamma(q) =2\\sqrt q+\\tfrac12q-2",
+   "domain": "$q\\in[0,1]$"
+  },
+  {
+   "symbol": "L_\\phi",
+   "tex": "L_\\phi(q) =3\\sqrt q-\\tfrac34q-2",
+   "domain": "$q\\in[0,1]$"
+  },
+  {
+   "symbol": "A_+",
+   "tex": "A_+(q) =1-\\tfrac1{32}\\bigl(15-40(1-q)+57(1-q)^2\\bigr)\\sqrt{1-q}+\\tfrac{15}{32}q^3\\Lambda(q)",
+   "domain": "$q\\in(0,1]$"
+  },
+  {
+   "symbol": "A_-",
+   "tex": "A_-(q) =-\\tfrac78-\\tfrac1{32}\\bigl(105-190(1-q)+57(1-q)^2\\bigr)\\sqrt{1-q}+\\tfrac{15}{32}q^2(6+q)\\Lambda(q)",
+   "domain": "$q\\in(0,1]$"
+  },
+  {
+   "symbol": "F_{\\con}",
+   "tex": "F_{\\con}(q)=\\begin{cases}F_\\rho(2q)&\\text{if }q\\le\\frac12,\\\\[2pt] 1-\\frac{27}{512}\\bigl(1+\\sqrt{1+16q}\\bigr)\\bigl(\\sqrt{1+16q}-3\\bigr)^3&\\text{if }\\frac12<q\\le\\frac{15}{16},\\\\[2pt] 1-\\frac12\\bigl(1+\\sqrt{1-q}\\bigr)\\bigl(1-\\sqrt{1-q}\\bigr)^3&\\text{if }q>\\frac{15}{16}\\end{cases}",
+   "domain": "$q\\in(0,1]$"
+  },
+  {
+   "symbol": "P",
+   "tex": "P(z)=\\begin{cases}-z&\\text{if }z\\le\\frac14,\\\\-\\frac12+(\\frac34-z)^2&\\text{if }\\frac14<z\\le\\frac34,\\\\-\\frac12&\\text{if }z>\\frac34\\end{cases}",
+   "domain": "$z\\in[0,1]$"
+  },
+  {
+   "symbol": "k",
+   "tex": "k(s) =\\sqrt{1-s^2}",
+   "domain": "$s\\in(0,1)$"
+  },
+  {
+   "symbol": "\\lambda_1",
+   "tex": "\\lambda_1(s) =\\tfrac34\\log\\frac{1+s}{k(s)}",
+   "domain": "$s\\in(0,1)$"
+  },
+  {
+   "symbol": "\\lambda_2",
+   "tex": "\\lambda_2(s) =\\tfrac34\\log\\frac{s(1+s)}{k(s)(1-k(s))}",
+   "domain": "$s\\in(0,1)$"
+  },
+  {
+   "symbol": "x_3",
+   "tex": "x_3(s) =\\tfrac12-\\tfrac34s+\\tfrac74s^3-\\tfrac32s^5+\\bigl(\\tfrac12-\\tfrac54s^2+\\tfrac32s^4\\bigr)k(s)+\\lambda_1(s)-s^4(3-2s^2)\\lambda_2(s)",
+   "domain": "$s\\in(0,1)$"
+  },
+  {
+   "symbol": "y_3",
+   "tex": "y_3(s) =1-\\tfrac34s-\\tfrac14s^3+\\tfrac94s^5-\\tfrac94s^7-\\bigl(\\tfrac32s^4-\\tfrac94s^6\\bigr)k(s)+\\lambda_1(s)-s^6(4-3s^2)\\lambda_2(s)",
+   "domain": "$s\\in(0,1)$"
+  },
+  {
+   "symbol": "x_4",
+   "tex": "x_4(t)=\\begin{cases}\\frac32t^2-\\frac45t^3&\\text{if }t\\le1,\\\\1-\\frac3{10t^2}&\\text{if }t>1\\end{cases}",
+   "domain": "$t\\in[0,\\infty)$"
+  },
+  {
+   "symbol": "y_4",
+   "tex": "y_4(t)=\\begin{cases}\\frac32t-\\frac35t^2&\\text{if }t\\le1,\\\\1-\\frac1{10t^3}&\\text{if }t>1\\end{cases}",
+   "domain": "$t\\in[0,\\infty)$"
+  },
+  {
+   "symbol": "Q",
+   "tex": "Q(t)=\\tfrac43-2\\sqrt{1-t}+\\tfrac23(1-t)^{3/2}",
+   "domain": "$t\\in[0,1]$"
+  },
+  {
+   "symbol": "x_5",
+   "tex": "x_5(w)=\\begin{cases}1+4w^6-12w^2\\sqrt{1-w^2}\\,Q(w^2)&\\text{if }w<\\frac1{\\sqrt2},\\\\ 6-8w+3w^2-\\frac1{2w^2}&\\text{if }\\frac1{\\sqrt2}\\le w\\le1,\\\\ \\frac1{2w}&\\text{if }w>1\\end{cases}",
+   "domain": "$w\\in(0,\\infty)$"
+  },
+  {
+   "symbol": "y_5",
+   "tex": "y_5(w)=\\begin{cases}1+\\frac{2Q(w^2)}{w^2\\sqrt{1-w^2}}+2\\log(1-w^2)&\\text{if }w<\\frac1{\\sqrt2},\\\\ \\frac{16}{3w}-5-\\frac1{6w^4}+4\\log w&\\text{if }\\frac1{\\sqrt2}\\le w\\le1,\\\\ \\frac1{6w^2}&\\text{if }w>1\\end{cases}",
+   "domain": "$w\\in(0,\\infty)$"
+  },
+  {
+   "symbol": "\\theta",
+   "tex": "\\theta(z)=4\\sin^2\\bigl(\\tfrac13\\arcsin\\sqrt z\\bigr)",
+   "domain": "$z\\in(0,1]$"
+  },
+  {
+   "symbol": "H",
+   "tex": "H(z)=\\theta(z)\\bigl(1-\\log\\theta(z)\\bigr)",
+   "domain": "$z\\in(0,1]$"
+  },
+  {
+   "symbol": "X",
+   "tex": "X(n)=\\begin{cases}\\frac{15}{16}n^2&\\text{if }|n|\\le\\frac45,\\\\1-\\frac25\\bigl(5(1-|n|)\\bigr)^{3/4}&\\text{if }|n|>\\frac45\\end{cases}",
+   "domain": "$n\\in[-1,1]$"
+  },
+  {
+   "symbol": "x_7",
+   "tex": "x_7(t) =-\\tfrac54-\\tfrac{27}4t-\\tfrac{57}8t^2+\\tfrac34(2+3t)(2+9t)\\frac{\\sin\\frac12}{\\sin\\frac12+\\cos\\frac12}",
+   "domain": "$t\\in[0,\\frac13(\\cot\\frac12-1)]$"
+  },
+  {
+   "symbol": "y_7",
+   "tex": "y_7(t) = t^2\\Bigl(\\tfrac{27}4+\\tfrac{19}2t-9(2+3t)\\frac{\\sin\\frac12}{\\sin\\frac12+\\cos\\frac12}\\Bigr)",
+   "domain": "$t\\in[0,\\frac13(\\cot\\frac12-1)]$"
+  },
+  {
+   "symbol": "\\mu",
+   "tex": "\\mu(\\psi) =\\frac{\\cos\\psi-\\sin\\psi}{2(1+\\psi)\\sin\\psi}",
+   "domain": "$\\psi\\in(0,\\frac12]$"
+  },
+  {
+   "symbol": "x_8",
+   "tex": "x_8(\\psi) =\\tfrac74+6\\mu(\\psi)-3\\psi\\mu(\\psi)-3\\psi(2+\\psi)\\mu(\\psi)^2-\\tfrac34\\Bigl(\\frac\\psi{\\sin^2\\psi}+\\frac{\\cos\\psi}{\\sin\\psi}\\Bigr)",
+   "domain": "$\\psi\\in(0,\\frac12]$"
+  },
+  {
+   "symbol": "y_8",
+   "tex": "y_8(\\psi) =\\mu(\\psi)^2\\Bigl(3\\psi^2+4\\psi^3\\mu(\\psi)-6+\\frac{6\\psi\\cos\\psi}{\\sin\\psi}\\Bigr)",
+   "domain": "$\\psi\\in(0,\\frac12]$"
+  },
+  {
+   "symbol": "U_1",
+   "tex": "U_1 =\\bigl\\{(-\\tfrac12,x):\\ \\tfrac34\\le x\\le1\\bigr\\}\\cup\\bigl\\{(x_8(\\psi),x):\\ 0<\\psi\\le\\tfrac12,\\ y_8(\\psi)\\le x\\le1\\bigr\\}",
+   "domain": ""
+  },
+  {
+   "symbol": "U_2",
+   "tex": "U_2 =\\bigl\\{(x_7(t),x):\\ 0\\le t\\le\\tfrac13(\\cot\\tfrac12-1),\\ y_7(t)\\le x\\le1\\bigr\\}",
+   "domain": ""
+  },
+  {
+   "symbol": "U_3",
+   "tex": "U_3 =\\bigl\\{(p,x):\\ x_7(0)\\le p\\le\\tfrac14,\\ 0\\le x\\le1\\bigr\\}",
+   "domain": ""
+  },
+  {
+   "symbol": "U_4",
+   "tex": "U_4 =\\bigl\\{(1-3t^2,x):\\ 0\\le t\\le\\tfrac12,\\ (1-2t)^2(1+4t)\\le x\\le1\\bigr\\}",
+   "domain": ""
+  },
+  {
+   "symbol": "\\delta",
+   "tex": "\\delta(w)=1-2w^2+2w^2(1-w^2)\\log\\frac{1-w^2}{w^2}",
+   "domain": "$w\\in(0,1)$"
+  },
+  {
+   "symbol": "x_6",
+   "tex": "x_6(w)=\\begin{cases}1+4w^6-16w^2\\sqrt{1-w^2}\\,Q(w^2)-4w^6(1-w^2)\\delta(w)&\\text{if }w<\\frac1{\\sqrt2},\\\\ 6-\\frac{32}3w+6w^2-\\frac23w^4-\\frac1{3w^2}&\\text{if }\\frac1{\\sqrt2}\\le w\\le1,\\\\ \\frac1{3w}&\\text{if }w>1\\end{cases}",
+   "domain": "$w\\in(0,\\infty)$"
+  },
+  {
+   "symbol": "y_6",
+   "tex": "y_6(w)=\\begin{cases}1+\\frac{4Q(w^2)}{3w^2\\sqrt{1-w^2}}+2\\log(1-w^2)-\\frac23w^2\\delta(w)&\\text{if }w<\\frac1{\\sqrt2},\\\\ \\frac{32}{9w}-3-\\frac49w^2-\\frac1{18w^4}+4\\log w&\\text{if }\\frac1{\\sqrt2}\\le w\\le1,\\\\ \\frac1{18w^2}&\\text{if }w>1\\end{cases}",
+   "domain": "$w\\in(0,\\infty)$"
+  },
+  {
+   "symbol": "x_9",
+   "tex": "x_9(t) =\\frac t2\\Bigl(1-\\Bigl(\\frac{\\cosh t}{\\sinh t}-\\frac1t\\Bigr)^2\\Bigr)",
+   "domain": "$t\\in(0,\\infty)$"
+  },
+  {
+   "symbol": "y_9",
+   "tex": "y_9(t) =\\log\\frac t{\\sinh t}+\\frac{t\\cosh t}{\\sinh t}-\\frac{t^2}{\\sinh^2t}",
+   "domain": "$t\\in(0,\\infty)$"
+  },
+  {
+   "symbol": "S_\\rho",
+   "tex": "S_\\rho(d) =6d-8d^{3/2}+3d^2",
+   "domain": "$d\\in[0,1]$"
+  },
+  {
+   "symbol": "S_\\phi",
+   "tex": "S_\\phi(d)=\\begin{cases}(2d)^{3/2}-3d&\\text{if }d\\le\\frac12,\\\\-\\frac12&\\text{if }d>\\frac12\\end{cases}",
+   "domain": "$d\\in[0,1]$"
+  },
+  {
+   "symbol": "S_\\gamma",
+   "tex": "S_\\gamma(d)=\\begin{cases}4d-\\frac{4\\sqrt6}3d^{3/2}&\\text{if }d\\le\\frac38,\\\\ 1-\\frac29\\bigl(2-\\sqrt{6d-2}\\bigr)^2+\\frac2{27}\\bigl(2-\\sqrt{6d-2}\\bigr)^3&\\text{if }d>\\frac38\\end{cases}",
+   "domain": "$d\\in[0,1]$"
+  },
+  {
+   "symbol": "S_{\\mathrm N}",
+   "tex": "S_{\\mathrm N}(d)= d+\\sqrt{\\tfrac2\\pi}\\,z(d)\\,e^{-z(d)^2/2}",
+   "domain": "$d\\in(0,1]$"
+  },
+  {
+   "symbol": "A_1",
+   "tex": "A_1(b)=\\tfrac14-60b^3+150b^4-96b^5",
+   "domain": "$b\\in[0,\\frac12]$"
+  },
+  {
+   "symbol": "A_2",
+   "tex": "A_2(b)=\\tfrac14+60b^3(1-b)-96\\bigl(b^3(1-b)\\bigr)^{5/4}",
+   "domain": "$b\\in[0,\\frac12]$"
+  },
+  {
+   "symbol": "z",
+   "tex": "z(d)=\\PhiN^{-1}(1-\\frac d2)",
+   "domain": "$d\\in(0,1]$"
+  }
+ ],
+ "theorems": [
+  {
+   "number": "4.1",
+   "name": "Maximal correlation",
+   "rows": [
+    {
+     "pairs": [
+      "beta-R",
+      "rho-R",
+      "gamma-R",
+      "rhoN-R"
+     ],
+     "tex": "\\RR_{\\beta,R}=\\RR_{\\rho,R}=\\RR_{\\gamma,R}=\\RR_{\\rN,R} =\\bigl\\{(m,r):\\ |m|\\le r\\le1\\bigr\\}",
+     "uses": []
+    },
+    {
+     "pairs": [
+      "tau-R"
+     ],
+     "tex": "\\RR_{\\tau,R} =\\bigl\\{(t,r):\\ 0\\le r\\le1,\\ |t|\\le\\tfrac13r(2+r)\\bigr\\}",
+     "uses": []
+    },
+    {
+     "pairs": [
+      "chi-R",
+      "xiplus-R"
+     ],
+     "tex": "\\RR_{\\chi,R}=\\RR_{\\xip,R} =\\bigl\\{(x,r):\\ 0\\le r\\le1,\\ 0\\le x\\le r^2\\bigr\\}",
+     "uses": []
+    },
+    {
+     "pairs": [
+      "xi-R",
+      "A-R"
+     ],
+     "tex": "\\RR_{\\xi,R}=\\RR_{\\cA,R} =\\{(0,0)\\}\\cup\\bigl\\{(x,r):\\ 0<r\\le1,\\ 0<x\\le r^2\\bigr\\}",
+     "uses": []
+    },
+    {
+     "pairs": [
+      "omega-R",
+      "kappa-R"
+     ],
+     "tex": "\\RR_{\\omega,R}=\\RR_{\\kappa,R} =\\{(0,0)\\}\\cup\\bigl\\{(x,r):\\ 0<x\\le r\\le1\\bigr\\}",
+     "uses": []
+    },
+    {
+     "pairs": [
+      "L-R",
+      "H-R",
+      "S-R"
+     ],
+     "tex": "\\RR_{\\cL,R}=\\RR_{\\cH,R}=\\RR_{\\dS,R} =\\{(0,0)\\}\\cup\\bigl\\{(x,r):\\ 0<x\\le1,\\ 0<r\\le1\\bigr\\}",
+     "uses": []
+    }
+   ]
+  },
+  {
+   "number": "4.2",
+   "name": "Blomqvist's beta",
+   "rows": [
+    {
+     "pairs": [
+      "beta-nu"
+     ],
+     "tex": "\\RR_{\\beta,\\nu} =\\bigl\\{(b,n):\\ -1\\le b\\le1,\\ -1+\\tfrac3{16}(1+b)^3\\le n\\le1-\\tfrac3{16}(1-b)^3\\bigr\\}",
+     "uses": []
+    },
+    {
+     "pairs": [
+      "beta-zeta",
+      "beta-rhoup"
+     ],
+     "tex": "\\RR_{\\beta,\\zeta_1}=\\RR_{\\beta,\\rup} =\\bigl\\{(b,z):\\ -1\\le b\\le1,\\ \\tfrac34b^2\\le z\\le1\\bigr\\}",
+     "uses": []
+    },
+    {
+     "pairs": [
+      "beta-chi"
+     ],
+     "tex": "\\RR_{\\beta,\\chi} =\\bigl\\{(b,x):\\ -1\\le b\\le1,\\ \\tfrac3{16}\\bigl(\\max\\{(1+|b|)^2-2,0\\}\\bigr)^2\\le x\\le1\\bigr\\}",
+     "uses": []
+    },
+    {
+     "pairs": [
+      "beta-xiplus"
+     ],
+     "tex": "\\RR_{\\beta,\\xip} =\\bigl\\{(b,x):\\ -1\\le b\\le1,\\ \\tfrac12\\max\\{b,0\\}^3\\le x\\le1-\\tfrac34(1-\\log2)(1-b)^2\\bigr\\}",
+     "uses": []
+    },
+    {
+     "pairs": [
+      "beta-A"
+     ],
+     "tex": "\\RR_{\\beta,\\cA} =\\bigl\\{(b,a):\\ -1\\le b\\le1,\\ K(|b|)\\le a\\le1\\bigr\\}",
+     "uses": [
+      "\\ell",
+      "K"
+     ]
+    },
+    {
+     "pairs": [
+      "beta-L"
+     ],
+     "tex": "\\RR_{\\beta,\\cL} =\\bigl\\{(b,x):\\ -1\\le b\\le1,\\ \\sqrt{1-e^{-2J(|b|)}}\\le x\\le1\\bigr\\}",
+     "uses": [
+      "\\ell",
+      "J"
+     ]
+    },
+    {
+     "pairs": [
+      "beta-H"
+     ],
+     "tex": "\\RR_{\\beta,\\cH} =\\bigl\\{(b,x):\\ -1\\le b\\le1,\\ G\\bigl(\\tfrac12\\bigl(\\sqrt{1+b}+\\sqrt{1-b}\\bigr)\\bigr)\\le x\\le1\\bigr\\}",
+     "uses": [
+      "G"
+     ]
+    },
+    {
+     "pairs": [
+      "beta-S"
+     ],
+     "tex": "\\RR_{\\beta,\\dS} =\\bigl\\{(b,x):\\ -1\\le b\\le1,\\ \\tfrac12|b|\\le x\\le1\\bigr\\}",
+     "uses": []
+    },
+    {
+     "pairs": [
+      "beta-arach"
+     ],
+     "tex": "\\RR_{\\beta,\\ara} =\\bigl\\{(b,a):\\ -1\\le b\\le1,\\ -\\tfrac78\\le a\\le1\\bigr\\}",
+     "uses": []
+    },
+    {
+     "pairs": [
+      "beta-con"
+     ],
+     "tex": "\\RR_{\\beta,\\con} =\\bigl\\{(b,c):\\ -1\\le b\\le1,\\ |c|\\le1-\\tfrac12|b|^3\\bigr\\}",
+     "uses": []
+    }
+   ]
+  },
+  {
+   "number": "4.3",
+   "name": "Uniform distance and concordance",
+   "rows": [
+    {
+     "pairs": [
+      "kappa-beta"
+     ],
+     "tex": "\\RR_{\\kappa,\\beta} =\\bigl\\{(q,b):\\ 0\\le q\\le1,\\ 1-2\\sqrt{1-q}\\le|b|\\le q\\bigr\\}",
+     "uses": []
+    },
+    {
+     "pairs": [
+      "kappa-rho"
+     ],
+     "tex": "\\RR_{\\kappa,\\rho} =\\{(0,0)\\}\\cup\\bigl\\{(q,r):\\ 0<q\\le1,\\ \\tfrac32q^{3/2}-1\\le|r|\\le F_\\rho(q)\\bigr\\}",
+     "uses": [
+      "\\Lambda",
+      "F_\\rho"
+     ]
+    },
+    {
+     "pairs": [
+      "kappa-tau"
+     ],
+     "tex": "\\RR_{\\kappa,\\tau} =\\{(0,0)\\}\\cup\\bigl\\{(q,t):\\ 0<q\\le1,\\ |t|\\le F_\\tau(q)\\bigr\\}",
+     "uses": [
+      "\\Lambda",
+      "F_\\tau"
+     ]
+    },
+    {
+     "pairs": [
+      "kappa-nu"
+     ],
+     "tex": "\\RR_{\\kappa,\\nu} =\\{(0,0)\\}\\cup\\bigl\\{(q,n):\\ 0<q\\le1,\\ L_\\nu(q)\\le|n|\\le F_\\rho(q)\\bigr\\}",
+     "uses": [
+      "\\Lambda",
+      "F_\\rho",
+      "L_0",
+      "L_\\nu"
+     ]
+    },
+    {
+     "pairs": [
+      "kappa-eta"
+     ],
+     "tex": "\\RR_{\\kappa,\\eta} =\\{(0,0)\\}\\cup\\bigl\\{(q,e):\\ 0<q\\le1,\\ |e|\\le F_\\rho(q),\\ e\\notin\\bigl(1-\\tfrac32q^2,L_\\eta(q)\\bigr)\\bigr\\}",
+     "uses": [
+      "\\Lambda",
+      "F_\\rho",
+      "L_0",
+      "L_\\eta"
+     ]
+    },
+    {
+     "pairs": [
+      "kappa-gamma"
+     ],
+     "tex": "\\RR_{\\kappa,\\gamma} =\\{(0,0)\\}\\cup\\bigl\\{(q,g):\\ 0<q\\le1,\\ L_\\gamma(q)\\le|g|\\le F_\\gamma(q)\\bigr\\}",
+     "uses": [
+      "F_\\gamma",
+      "L_\\gamma"
+     ]
+    },
+    {
+     "pairs": [
+      "kappa-phi"
+     ],
+     "tex": "\\RR_{\\kappa,\\phi} =\\bigl\\{(q,p):\\ 0\\le q\\le1,\\ q^{3/2}-\\tfrac32q\\le p\\le1-(1-q)^{3/2},\\ p\\notin\\bigl(1-\\tfrac32q,L_\\phi(q)\\bigr)\\bigr\\}",
+     "uses": [
+      "L_\\phi"
+     ]
+    }
+   ]
+  },
+  {
+   "number": "4.4",
+   "name": "Uniform distance and dependence",
+   "rows": [
+    {
+     "pairs": [
+      "kappa-xi"
+     ],
+     "tex": "\\RR_{\\kappa,\\xi} =\\{(0,0)\\}\\cup\\bigl\\{(q,x):\\ 0<q\\le1,\\ \\tfrac12q^3\\le x\\le1\\bigr\\}",
+     "uses": []
+    },
+    {
+     "pairs": [
+      "kappa-zeta",
+      "kappa-rhoup"
+     ],
+     "tex": "\\RR_{\\kappa,\\zeta_1}=\\RR_{\\kappa,\\rup} =\\{(0,0)\\}\\cup\\bigl\\{(q,z):\\ 0<q\\le1,\\ \\tfrac34q^2\\le z\\le1\\bigr\\}",
+     "uses": []
+    },
+    {
+     "pairs": [
+      "kappa-chi"
+     ],
+     "tex": "\\RR_{\\kappa,\\chi} =\\{(0,0)\\}\\cup\\bigl\\{(q,x):\\ 0<q\\le1,\\ 3\\max\\{q-\\tfrac12,0\\}^2\\le x\\le1\\bigr\\}",
+     "uses": []
+    },
+    {
+     "pairs": [
+      "kappa-xiplus"
+     ],
+     "tex": "\\RR_{\\kappa,\\xip} =\\bigl\\{(q,x):\\ 0\\le q\\le1,\\ 0\\le x\\le1-(1-q)^{3/2},\\ x\\notin\\bigl(1-3(1-\\log2)q,\\tfrac12q^3\\bigr)\\bigr\\}",
+     "uses": []
+    },
+    {
+     "pairs": [
+      "kappa-A"
+     ],
+     "tex": "\\RR_{\\kappa,\\cA} =\\{(0,0)\\}\\cup\\bigl\\{(q,a):\\ 0<q\\le1,\\ K(q)\\le a\\le1\\bigr\\}",
+     "uses": [
+      "\\ell",
+      "K"
+     ]
+    },
+    {
+     "pairs": [
+      "kappa-L"
+     ],
+     "tex": "\\RR_{\\kappa,\\cL} =\\{(0,0)\\}\\cup\\bigl\\{(q,x):\\ 0<q\\le1,\\ \\sqrt{1-e^{-2J(q)}}\\le x\\le1\\bigr\\}",
+     "uses": [
+      "\\ell",
+      "J"
+     ]
+    },
+    {
+     "pairs": [
+      "kappa-H"
+     ],
+     "tex": "\\RR_{\\kappa,\\cH} =\\{(0,0)\\}\\cup\\bigl\\{(q,x):\\ 0<q\\le1,\\ G\\bigl(\\tfrac12\\bigl(\\sqrt{1+q}+\\sqrt{1-q}\\bigr)\\bigr)\\le x\\le1\\bigr\\}",
+     "uses": [
+      "G"
+     ]
+    },
+    {
+     "pairs": [
+      "kappa-S"
+     ],
+     "tex": "\\RR_{\\kappa,\\dS} =\\{(0,0)\\}\\cup\\bigl\\{(q,x):\\ 0<q\\le1,\\ \\tfrac12q\\le x\\le1\\bigr\\}",
+     "uses": []
+    }
+   ]
+  },
+  {
+   "number": "4.5",
+   "name": "Uniform distance, arachnitude, and rank convexity",
+   "rows": [
+    {
+     "pairs": [
+      "kappa-arach"
+     ],
+     "tex": "\\RR_{\\kappa,\\ara} =\\{(0,0)\\}\\cup\\bigl\\{(q,a):\\ 0<q\\le1,\\ A_-(\\min\\{1,4q\\})\\le a\\le A_+(\\min\\{1,4q\\})\\bigr\\}",
+     "uses": [
+      "\\Lambda",
+      "A_+",
+      "A_-"
+     ]
+    },
+    {
+     "pairs": [
+      "kappa-con"
+     ],
+     "tex": "\\RR_{\\kappa,\\con} =\\{(0,0)\\}\\cup\\bigl\\{(q,c):\\ 0<q\\le1,\\ |c|\\le F_{\\con}(q)\\bigr\\}",
+     "uses": [
+      "\\Lambda",
+      "F_\\rho",
+      "F_{\\con}"
+     ]
+    }
+   ]
+  },
+  {
+   "number": "4.6",
+   "name": "Trutschnig's coefficient and concordance",
+   "rows": [
+    {
+     "pairs": [
+      "zeta-rho"
+     ],
+     "tex": "\\RR_{\\zeta_1,\\rho} =\\bigl\\{(z,r):\\ 0\\le z\\le1,\\ |r|\\le2z-z^2\\bigr\\}",
+     "uses": []
+    },
+    {
+     "pairs": [
+      "zeta-sigma"
+     ],
+     "tex": "\\RR_{\\zeta_1,\\sigma} =\\{(0,0)\\}\\cup\\bigl\\{(z,y):\\ 0<z\\le1,\\ 0<y\\le2z-z^2\\bigr\\}",
+     "uses": []
+    },
+    {
+     "pairs": [
+      "zeta-phi"
+     ],
+     "tex": "\\RR_{\\zeta_1,\\phi} =\\bigl\\{(z,p):\\ 0\\le z\\le1,\\ P(z)\\le p\\le z\\bigr\\}",
+     "uses": [
+      "P"
+     ]
+    },
+    {
+     "pairs": [
+      "zeta-gamma"
+     ],
+     "tex": "\\RR_{\\zeta_1,\\gamma} =\\bigl\\{(z,g):\\ 0\\le z\\le1,\\ |g|\\le\\tfrac23(z-P(z))\\bigr\\}",
+     "uses": [
+      "P"
+     ]
+    },
+    {
+     "pairs": [
+      "zeta-xiplus"
+     ],
+     "tex": "\\RR_{\\zeta_1,\\xip} =\\bigl\\{(z,x):\\ 0\\le x\\le z\\le1\\bigr\\}",
+     "uses": []
+    }
+   ]
+  },
+  {
+   "number": "4.7",
+   "name": "Trutschnig's coefficient, Blest's coefficient, and rank convexity",
+   "rows": [
+    {
+     "pairs": [
+      "zeta-nu",
+      "zeta-con"
+     ],
+     "tex": "\\RR_{\\zeta_1,\\nu}=\\RR_{\\zeta_1,\\con}=\\{(0,0)\\}\\cup\\bigl\\{(x_3(s),n):\\ 0<s<1,\\ |n|\\le y_3(s)\\bigr\\}\\cup\\bigl\\{(1,n):\\ |n|\\le1\\bigr\\}",
+     "uses": [
+      "k",
+      "\\lambda_1",
+      "\\lambda_2",
+      "x_3",
+      "y_3"
+     ]
+    }
+   ]
+  },
+  {
+   "number": "4.8",
+   "name": "Trutschnig's and Chatterjee's coefficients",
+   "rows": [
+    {
+     "pairs": [
+      "xi-zeta"
+     ],
+     "tex": "\\RR_{\\xi,\\zeta_1} =\\{(1,1)\\}\\cup\\bigl\\{(x_4(t),z):\\ 0\\le t,\\ x_4(t)\\le z\\le y_4(t)\\bigr\\}",
+     "uses": [
+      "x_4",
+      "y_4"
+     ]
+    },
+    {
+     "pairs": [
+      "zeta-omega"
+     ],
+     "tex": "\\RR_{\\zeta_1,\\omega} =\\{(0,0)\\}\\cup\\{(y_4(t),w):\\,0<t,\\,0<w,\\,x_4(t)<2w^2<1+y_4(t)\\}\\cup\\{(1,w):\\,\\tfrac1{\\sqrt2}<w\\le1\\}",
+     "uses": [
+      "x_4",
+      "y_4"
+     ]
+    }
+   ]
+  },
+  {
+   "number": "4.9",
+   "name": "Trutschnig's coefficient and integrated $R^2$",
+   "rows": [
+    {
+     "pairs": [
+      "zeta-A"
+     ],
+     "tex": "\\RR_{\\zeta_1,\\cA}=\\{(0,0),(1,1)\\}\\cup\\bigl\\{(x_5(w),a):\\ 0<w,\\ y_5(w)\\le a\\le H(x_5(w))\\bigr\\}",
+     "uses": [
+      "Q",
+      "x_5",
+      "y_5",
+      "\\theta",
+      "H"
+     ]
+    }
+   ]
+  },
+  {
+   "number": "4.10",
+   "name": "Chatterjee's rank correlation",
+   "rows": [
+    {
+     "pairs": [
+      "xi-omega"
+     ],
+     "tex": "\\RR_{\\xi,\\omega} =\\{(0,0)\\}\\cup\\bigl\\{(x,w):\\ 0<x\\le1,\\ w>0,\\ \\tfrac12x<w^2\\le\\tfrac12(1+x)\\bigr\\}",
+     "uses": []
+    },
+    {
+     "pairs": [
+      "xi-sigma"
+     ],
+     "tex": "\\RR_{\\xi,\\sigma} =\\{(0,0)\\}\\cup\\bigl\\{(x_1(b),y):\\ 0<b,\\ 0<y\\le y_1(b)\\bigr\\}\\cup\\bigl\\{(1,y):\\ 0<y\\le1\\bigr\\}",
+     "uses": [
+      "x_1",
+      "y_1"
+     ]
+    },
+    {
+     "pairs": [
+      "xi-xiplus"
+     ],
+     "tex": "\\RR_{\\xi,\\xip} =\\bigl\\{(x,y):\\ 0\\le y\\le x\\le1\\bigr\\}",
+     "uses": []
+    },
+    {
+     "pairs": [
+      "xi-con"
+     ],
+     "tex": "\\RR_{\\xi,\\con} =\\{(0,0)\\}\\cup\\bigl\\{(x_2(b),c):\\ 0<b,\\ |c|\\le y_2(b)\\bigr\\}\\cup\\bigl\\{(1,c):\\ |c|\\le1\\bigr\\}",
+     "uses": [
+      "x_2",
+      "y_2"
+     ]
+    }
+   ]
+  },
+  {
+   "number": "4.11",
+   "name": "Copula correlation ratio",
+   "rows": [
+    {
+     "pairs": [
+      "rho-chi"
+     ],
+     "tex": "\\RR_{\\rho,\\chi} =\\bigl\\{(r,x):\\ -1\\le r\\le1,\\ r^2\\le x\\le1\\bigr\\}",
+     "uses": []
+    },
+    {
+     "pairs": [
+      "nu-chi",
+      "con-chi"
+     ],
+     "tex": "\\RR_{\\nu,\\chi}=\\RR_{\\con,\\chi} =\\bigl\\{(n,x):\\ -1\\le n\\le1,\\ X(n)\\le x\\le1\\bigr\\}",
+     "uses": [
+      "X"
+     ]
+    },
+    {
+     "pairs": [
+      "arach-chi"
+     ],
+     "tex": "\\RR_{\\ara,\\chi} =\\bigl\\{(a,x):\\ -\\tfrac78\\le a\\le1,\\ 0\\le x\\le1\\bigr\\}",
+     "uses": []
+    },
+    {
+     "pairs": [
+      "phi-chi"
+     ],
+     "tex": "\\RR_{\\phi,\\chi} =U_1\\cup U_2\\cup U_3\\cup U_4",
+     "uses": [
+      "x_7",
+      "y_7",
+      "\\mu",
+      "x_8",
+      "y_8",
+      "U_1",
+      "U_2",
+      "U_3",
+      "U_4"
+     ]
+    }
+   ]
+  },
+  {
+   "number": "4.12",
+   "name": "Integrated $R^2$",
+   "rows": [
+    {
+     "pairs": [
+      "sigma-A"
+     ],
+     "tex": "\\RR_{\\sigma,\\cA} =\\{(0,0),(1,1)\\}\\cup\\bigl\\{(x_6(w),a):\\ 0<w,\\ y_6(w)\\le a\\le1\\bigr\\}",
+     "uses": [
+      "Q",
+      "\\delta",
+      "x_6",
+      "y_6"
+     ]
+    },
+    {
+     "pairs": [
+      "rho-A"
+     ],
+     "tex": "\\RR_{\\rho,\\cA} =\\bigl\\{(0,a):\\ 0\\le a\\le1\\bigr\\}\\cup\\bigl\\{(r,a):\\ (|r|,a)\\in\\RR_{\\sigma,\\cA}\\bigr\\}",
+     "uses": [],
+     "in": "sigma-A"
+    }
+   ]
+  },
+  {
+   "number": "4.13",
+   "name": "Divergence coefficients",
+   "rows": [
+    {
+     "pairs": [
+      "S-H"
+     ],
+     "tex": "\\RR_{\\dS,\\cH} =\\bigl\\{(d,G(b)):\\ 0\\le d\\le1,\\ 1-d\\le b\\le\\sqrt{1-d^2}\\bigr\\}",
+     "uses": [
+      "G"
+     ]
+    },
+    {
+     "pairs": [
+      "H-L"
+     ],
+     "tex": "\\RR_{\\cH,\\cL} =\\{(0,0),(1,1)\\}\\cup\\bigl\\{(G(b),x):\\ 0<b<1,\\ \\sqrt{1-b^4}\\le x\\le1\\bigr\\}",
+     "uses": [
+      "G"
+     ]
+    },
+    {
+     "pairs": [
+      "S-L"
+     ],
+     "tex": "\\RR_{\\dS,\\cL} =\\{(0,0),(1,1)\\}\\cup\\bigl\\{(x_9(t),x):\\ 0<t,\\ \\sqrt{1-e^{-2y_9(t)}}\\le x\\le1\\bigr\\}",
+     "uses": [
+      "x_9",
+      "y_9"
+     ]
+    }
+   ]
+  },
+  {
+   "number": "4.14",
+   "name": "Silvey's coefficient and normal scores",
+   "rows": [
+    {
+     "pairs": [
+      "S-rho"
+     ],
+     "tex": "\\RR_{\\dS,\\rho} =\\bigl\\{(d,r):\\ 0\\le d\\le1,\\ |r|\\le S_\\rho(d)\\bigr\\}",
+     "uses": [
+      "S_\\rho"
+     ]
+    },
+    {
+     "pairs": [
+      "S-sigma",
+      "S-rhoup"
+     ],
+     "tex": "\\RR_{\\dS,\\sigma}=\\RR_{\\dS,\\rup} =\\{(0,0)\\}\\cup\\bigl\\{(d,y):\\ 0<d\\le1,\\ 0<y\\le S_\\rho(d)\\bigr\\}",
+     "uses": [
+      "S_\\rho"
+     ]
+    },
+    {
+     "pairs": [
+      "S-phi"
+     ],
+     "tex": "\\RR_{\\dS,\\phi} =\\bigl\\{(d,p):\\ 0\\le d\\le1,\\ S_\\phi(d)\\le p\\le3d-2d^{3/2}\\bigr\\}",
+     "uses": [
+      "S_\\phi"
+     ]
+    },
+    {
+     "pairs": [
+      "S-gamma"
+     ],
+     "tex": "\\RR_{\\dS,\\gamma} =\\bigl\\{(d,g):\\ 0\\le d\\le1,\\ |g|\\le S_\\gamma(d)\\bigr\\}",
+     "uses": [
+      "S_\\gamma"
+     ]
+    },
+    {
+     "pairs": [
+      "S-rhoN"
+     ],
+     "tex": "\\RR_{\\dS,\\rN} =\\{(0,0)\\}\\cup\\bigl\\{(d,r):\\ 0<d\\le1,\\ |r|\\le S_{\\mathrm N}(d)\\bigr\\}",
+     "uses": [
+      "S_{\\mathrm N}",
+      "z"
+     ]
+    },
+    {
+     "pairs": [
+      "rhoN-L"
+     ],
+     "tex": "\\RR_{\\rN,\\cL} =\\bigl\\{(r,x):\\ |r|\\le x\\le1\\bigr\\}",
+     "uses": []
+    }
+   ]
+  },
+  {
+   "number": "4.15",
+   "name": "Rearranged Spearman coefficient",
+   "rows": [
+    {
+     "pairs": [
+      "rho-rhoup",
+      "tau-rhoup"
+     ],
+     "tex": "\\RR_{\\rho,\\rup}=\\RR_{\\tau,\\rup} =\\bigl\\{(t,y):\\ |t|\\le y\\le1\\bigr\\}",
+     "uses": []
+    },
+    {
+     "pairs": [
+      "nu-rhoup",
+      "con-rhoup"
+     ],
+     "tex": "\\RR_{\\nu,\\rup}=\\RR_{\\con,\\rup} =\\bigl\\{(n,y):\\ 0\\le y\\le1,\\ |n|\\le1-(1-y)^{4/3}\\bigr\\}",
+     "uses": []
+    },
+    {
+     "pairs": [
+      "sigma-rhoup"
+     ],
+     "tex": "\\RR_{\\sigma,\\rup} =\\{(0,0)\\}\\cup\\bigl\\{(x,y):\\ 0<x\\le y\\le1\\bigr\\}",
+     "uses": []
+    }
+   ]
+  },
+  {
+   "number": "4.16",
+   "name": "Rank convexity",
+   "rows": [
+    {
+     "pairs": [
+      "rho-con"
+     ],
+     "tex": "\\RR_{\\rho,\\con} =\\bigl\\{(r,c):\\ |r|\\le1,\\ |c|\\le4(1-|r|)-3(1-|r|)^{4/3}\\bigr\\}",
+     "uses": []
+    },
+    {
+     "pairs": [
+      "nu-con"
+     ],
+     "tex": "\\RR_{\\nu,\\con} =\\bigl\\{(n,4(r-n)):\\ |r|\\le1,\\ 2r-N(r)\\le n\\le N(r)\\bigr\\}",
+     "uses": [
+      "N"
+     ]
+    },
+    {
+     "pairs": [
+      "con-arach"
+     ],
+     "tex": "\\RR_{\\con,\\ara} =\\bigl\\{(s(1-16b^3(1-b)),a):\\ s\\in\\{-1,1\\},\\ 0\\le b\\le\\tfrac12,\\ A_1(b)\\le a\\le A_2(b)\\bigr\\}",
+     "uses": [
+      "A_1",
+      "A_2"
+     ]
+    }
+   ]
+  }
+ ],
+ "known": [
+  {
+   "pair": "beta-rho",
+   "bounds": [
+    "$-1+\\frac3{16}(1+b)^3\\le r\\le1-\\frac3{16}(1-b)^3$"
+   ],
+   "references": [
+    "nelsen2001bounds",
+    "kokolbukovsek2019relation"
+   ]
+  },
+  {
+   "pair": "beta-eta",
+   "bounds": [
+    "$-1+\\frac3{16}(1+b)^3\\le r\\le1-\\frac3{16}(1-b)^3$"
+   ],
+   "references": [
+    "rockel2026eta"
+   ]
+  },
+  {
+   "pair": "beta-tau",
+   "bounds": [
+    "$-1+\\frac14(1+b)^2\\le t\\le1-\\frac14(1-b)^2$"
+   ],
+   "references": [
+    "kokolbukovsek2019relation"
+   ]
+  },
+  {
+   "pair": "beta-gamma",
+   "bounds": [
+    "$-1+\\frac38(1+b)^2\\le g\\le1-\\frac38(1-b)^2$"
+   ],
+   "references": [
+    "kokolbukovsek2021spearman"
+   ]
+  },
+  {
+   "pair": "beta-phi",
+   "bounds": [
+    "$-\\frac12+\\frac3{16}(1+b)^2\\le p\\le1-\\frac38(1-b)^2$"
+   ],
+   "references": [
+    "kokolbukovsek2021spearman"
+   ]
+  },
+  {
+   "pair": "beta-xi",
+   "bounds": [
+    "$\\frac12|b|^3\\le x\\le1$"
+   ],
+   "references": [
+    "orenday2026xibeta"
+   ]
+  },
+  {
+   "pair": "tau-rho",
+   "bounds": [
+    "$r_*(t)\\le r\\le-r_*(-t)$ with $r_*(-1)=-1$ and $r_*(S_n^2(w))=S_n^3(w)$, where",
+    "$S_n^j(w)=2(n-1)w^j+2(1-(n-1)w)^j-1$ for $n\\ge2$ and $\\frac1n\\le w\\le\\frac1{n-1}$"
+   ],
+   "references": [
+    "schreyer2017exact"
+   ]
+  },
+  {
+   "pair": "phi-tau",
+   "bounds": [
+    "$\\frac43p-\\frac13\\le t\\le\\frac23p+\\frac13$"
+   ],
+   "references": [
+    "kokolbukovsek2023exact"
+   ]
+  },
+  {
+   "pair": "gamma-tau",
+   "bounds": [
+    "$\\max\\{\\frac23g-\\frac13,2g-1\\}\\le t\\le\\min\\{\\frac23g+\\frac13,2g+1\\}$"
+   ],
+   "references": [
+    "kokolbukovsek2023exact"
+   ]
+  },
+  {
+   "pair": "phi-gamma",
+   "bounds": [
+    "$\\frac43p-\\frac13\\le g\\le\\min\\{\\frac43p+\\frac16,\\frac23p+\\frac13\\}$"
+   ],
+   "references": [
+    "kokolbukovsek2022exact"
+   ]
+  },
+  {
+   "pair": "phi-rho",
+   "bounds": [
+    "$\\frac{2\\sqrt3}9(1+2p)^{3/2}-1\\le r\\le1-6k(2m-k)-\\frac{4|m-k|^{3/2}}{\\sqrt{n(n+1)}}$",
+    "for $m=\\frac{1-p}3\\in(\\frac1{2n+2},\\frac1{2n}]$ and $k\\in\\{\\frac1{2n+2},\\frac1{2n}\\}$ closest to $m$; $r=1$ for $p=1$"
+   ],
+   "references": [
+    "kokolbukovsek2024exact",
+    "ansari2026rhofootrule"
+   ]
+  },
+  {
+   "pair": "gamma-rho",
+   "bounds": [
+    "$-r^*(-g)\\le r\\le r^*(g)$, where for $g\\le\\frac{173-16\\sqrt3}{363}$",
+    "$r^*(g)=\\frac1{500}\\bigl(144+420g+(9+65g)\\sqrt{6-10g}\\bigr)$; algebraic pieces for larger $g$"
+   ],
+   "references": [
+    "ansari2026rhogamma"
+   ]
+  },
+  {
+   "pair": "rho-nu",
+   "bounds": [
+    "$2r-N(r)\\le n\\le N(r)$"
+   ],
+   "references": [
+    "rockel2026rankweighting"
+   ]
+  },
+  {
+   "pair": "rho-eta",
+   "bounds": [
+    "$2r-1+\\frac{(1-r)^{4/3}}{2^{1/3}}\\le e\\le1-\\frac{(1-r)^{4/3}}{2^{1/3}}$"
+   ],
+   "references": [
+    "rockel2026eta"
+   ]
+  },
+  {
+   "pair": "eta-nu",
+   "bounds": [
+    "$|n-e|\\le1+e-2^{-1/3}(1+e)^{4/3}$ for $e\\ge-\\frac34$, and else",
+    "$|n-e|\\le\\frac{w^3(6w^2-15w+8)}{8(1-w)^2}$ for $e=-1+\\frac{w^3(2w^2-9w+8)}{8(1-w)^2}$, $0\\le w<\\frac12$"
+   ],
+   "references": [
+    "rockel2026rankweighting"
+   ]
+  },
+  {
+   "pair": "arach-rho",
+   "bounds": [
+    "$|r|\\le1-4w^3$ for $a=1-60w^3(1-w)^2$, $0\\le w\\le\\frac25$, and",
+    "two further arcs with parametrizations for $a<-\\frac{239}{625}$"
+   ],
+   "references": [
+    "anzilli2026exact"
+   ]
+  },
+  {
+   "pair": "xi-rho",
+   "bounds": [
+    "$|r|\\le y_1(b)$ for $x=x_1(b)$, $b\\ge0$, and $|r|\\le1$ for $x=1$"
+   ],
+   "references": [
+    "ansari2026exact"
+   ]
+  },
+  {
+   "pair": "xi-nu",
+   "bounds": [
+    "$|n|\\le y_2(b)$ for $x=x_2(b)$, $b>0$; $n=0$ for $x=0$; $|n|\\le1$ for $x=1$"
+   ],
+   "references": [
+    "rockel2026xiblest"
+   ]
+  },
+  {
+   "pair": "xi-eta",
+   "bounds": [
+    "two curves parametrized by rational functions, logarithms, and arctangents"
+   ],
+   "references": [
+    "rockel2026eta"
+   ]
+  },
+  {
+   "pair": "zeta-rhoup",
+   "bounds": [
+    "$z\\le y\\le2z-z^2$"
+   ],
+   "references": [
+    "siburg2026spectral"
+   ]
+  }
+ ],
+ "references": {
+  "ansari2026exact": {
+   "authors": [
+    "Jonathan Ansari",
+    "Marcus Rockel"
+   ],
+   "title": "The exact region and an inequality between Chatterjee's and Spearman's rank correlations",
+   "venue": "J. Multivariate Anal. 214",
+   "year": "2026",
+   "url": "https://doi.org/10.1016/j.jmva.2026.105630"
+  },
+  "ansari2026rhofootrule": {
+   "authors": [
+    "Jonathan Ansari",
+    "Marcus Rockel"
+   ],
+   "title": "The exact Spearman rho–footrule region via optimal transport with applications to finite rankings, mixability, and Chatterjee's rank correlation",
+   "venue": "arXiv:2608.20176",
+   "year": "2026",
+   "url": "https://arxiv.org/abs/2608.20176"
+  },
+  "ansari2026rhogamma": {
+   "authors": [
+    "Jonathan Ansari",
+    "Marcus Rockel",
+    "Stefanie Steinmaßl"
+   ],
+   "title": "The exact region determined by Spearman's rho and Gini's gamma",
+   "venue": "arXiv:2609.19890",
+   "year": "2026",
+   "url": "https://arxiv.org/abs/2609.19890"
+  },
+  "anzilli2026exact": {
+   "authors": [
+    "Luca Anzilli",
+    "Fabrizio Durante"
+   ],
+   "title": "The exact region of the Average Rectangular Volume and Spearman's rho, with an application to arachnitude",
+   "venue": "arXiv:2611.14645",
+   "year": "2026",
+   "url": "https://arxiv.org/abs/2611.14645"
+  },
+  "kokolbukovsek2019relation": {
+   "authors": [
+    "Damjana Kokol Bukovšek",
+    "Tomaž Košir",
+    "Blaž Mojškerc",
+    "Matjaž Omladič"
+   ],
+   "title": "Relation between Blomqvist's beta and other measures of concordance of copulas",
+   "venue": "arXiv:1911.03467",
+   "year": "2019",
+   "url": "https://arxiv.org/abs/1911.03467"
+  },
+  "kokolbukovsek2021spearman": {
+   "authors": [
+    "Damjana Kokol Bukovšek",
+    "Tomaž Košir",
+    "Blaž Mojškerc",
+    "Matjaž Omladič"
+   ],
+   "title": "Spearman's footrule and Gini's gamma: local bounds for bivariate copulas and the exact region with respect to Blomqvist's beta",
+   "venue": "J. Comput. Appl. Math. 390",
+   "year": "2021",
+   "url": "https://doi.org/10.1016/j.cam.2021.113385"
+  },
+  "kokolbukovsek2022exact": {
+   "authors": [
+    "Damjana Kokol Bukovšek",
+    "Blaž Mojškerc"
+   ],
+   "title": "On the exact region determined by Spearman's footrule and Gini's gamma",
+   "venue": "J. Comput. Appl. Math. 410",
+   "year": "2022",
+   "url": "https://doi.org/10.1016/j.cam.2022.114212"
+  },
+  "kokolbukovsek2023exact": {
+   "authors": [
+    "Damjana Kokol Bukovšek",
+    "Nik Stopar"
+   ],
+   "title": "On the exact regions determined by Kendall's tau and other concordance measures",
+   "venue": "Mediterr. J. Math. 20",
+   "year": "2023",
+   "url": "https://doi.org/10.1007/s00009-023-02350-0"
+  },
+  "kokolbukovsek2024exact": {
+   "authors": [
+    "Damjana Kokol Bukovšek",
+    "Nik Stopar"
+   ],
+   "title": "On the exact region determined by Spearman's rho and Spearman's footrule",
+   "venue": "J. Comput. Appl. Math. 437",
+   "year": "2024",
+   "url": "https://doi.org/10.1016/j.cam.2023.115463"
+  },
+  "nelsen2001bounds": {
+   "authors": [
+    "Roger B. Nelsen",
+    "José Juan Quesada-Molina",
+    "José Antonio Rodríguez-Lallena",
+    "Manuel Úbeda-Flores"
+   ],
+   "title": "Bounds on bivariate distribution functions with given margins and measures of association",
+   "venue": "Commun. Stat., Theory Methods 30",
+   "year": "2001",
+   "url": "https://doi.org/10.1081/STA-100104355"
+  },
+  "orenday2026xibeta": {
+   "authors": [
+    "Jacob Israel Orenday Lares",
+    "Marcus Rockel"
+   ],
+   "title": "The exact region between Chatterjee's ξ and Blomqvist's β",
+   "venue": "arXiv:2606.30033",
+   "year": "2026",
+   "url": "https://arxiv.org/abs/2606.30033"
+  },
+  "rockel2026eta": {
+   "authors": [
+    "Marcus Rockel"
+   ],
+   "title": "Exact regions for the symmetrized Blest coefficient",
+   "venue": "arXiv:2611.08026",
+   "year": "2026",
+   "url": "https://arxiv.org/abs/2611.08026"
+  },
+  "rockel2026rankweighting": {
+   "authors": [
+    "Marcus Rockel"
+   ],
+   "title": "Rank weighting and asymmetry in Blest's rank correlation: two exact regions",
+   "venue": "arXiv:2609.27634",
+   "year": "2026",
+   "url": "https://arxiv.org/abs/2609.27634"
+  },
+  "rockel2026xiblest": {
+   "authors": [
+    "Marcus Rockel"
+   ],
+   "title": "The exact region between Chatterjee's and Blest's rank correlations",
+   "venue": "Int. J. Approx. Reasoning 197",
+   "year": "2026",
+   "url": "https://doi.org/10.1016/j.ijar.2026.109744"
+  },
+  "schreyer2017exact": {
+   "authors": [
+    "Manuela Schreyer",
+    "Roland Paulin",
+    "Wolfgang Trutschnig"
+   ],
+   "title": "On the exact region determined by Kendall's τ and Spearman's ρ",
+   "venue": "J. R. Stat. Soc., Ser. B, Stat. Methodol. 79",
+   "year": "2017",
+   "url": "https://doi.org/10.1111/rssb.12181"
+  },
+  "siburg2026spectral": {
+   "authors": [
+    "Karl Friedrich Siburg"
+   ],
+   "title": "Dependence measures as spectral risk measures",
+   "venue": "arXiv:2611.20028",
+   "year": "2026",
+   "url": "https://arxiv.org/abs/2611.20028"
+  }
+ }
+}

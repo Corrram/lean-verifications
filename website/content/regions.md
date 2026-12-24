@@ -9,6 +9,10 @@ An inequality gives an outer constraint. An exact description additionally
 requires attainment: every point in the proposed set must come from an
 admissible copula. A boundary formula alone does not settle the interior.
 
+The [interactive atlas](site:exact-regions/) shows the exact regions of 102 pairs
+of rank correlation coefficients. There you can move along the boundary of a
+region and look at the copulas that attain it.
+
 ## The proof obligations
 
 An article’s region theorem typically separates into several tasks:

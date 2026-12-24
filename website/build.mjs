@@ -12,6 +12,7 @@ import { renderBlestReader } from './blest-reader.mjs';
 import { buildCompiledReader, copyReaderFiles } from './compiled-reader.mjs';
 import { readerFolder } from './reader-package.mjs';
 import { sourceLinkRewriter } from './source-links.mjs';
+import { renderExactRegions } from './exact-regions/page.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');
@@ -140,6 +141,7 @@ const nav = (active) => `<aside class="sidebar" id="navigation">
     <a class="nav-home ${active === '' ? 'active' : ''}" ${active === '' ? 'aria-current="page"' : ''} href="${url()}">Overview</a>
     <p class="nav-label">The handbook</p>
     ${chapters.map(([slug, title], i) => `<a class="${active === slug ? 'active' : ''}" ${active === slug ? 'aria-current="page"' : ''} href="${url(`handbook/${slug}/`)}"><span class="nav-number">0${i + 1}</span>${esc(title)}</a>`).join('')}
+    <a class="${active === 'exact-regions' ? 'active' : ''}" ${active === 'exact-regions' ? 'aria-current="page"' : ''} href="${url('exact-regions/')}"><span class="nav-number" aria-hidden="true">◆</span>Explore exact regions</a>
     <p class="nav-label">The formal library</p>
     <a class="${active === 'leanify' ? 'active' : ''}" href="${url('leanify/')}">Leanify-certified articles <span class="nav-count">${leanifyArticles.length}</span></a>
     <a class="${active === 'companions' ? 'active' : ''}" href="${url('companions/')}">Article companions</a>
@@ -208,6 +210,11 @@ chapters.forEach(([slug, title, description], i) => {
   page(`handbook/${slug}/`, title, `<article class="prose"><div class="eyebrow">The handbook / Chapter 0${i + 1}</div><h1>${esc(title)}</h1><p class="lead">${esc(description)}</p><div class="reading-note">Mathematical exposition. Article verification status is recorded separately in the coverage maps.</div>${content}<nav class="chapter-pagination" aria-label="Chapter navigation">${i ? `<a href="${url(`handbook/${chapters[i - 1][0]}/`)}">← ${esc(chapters[i - 1][1])}</a>` : `<a href="${url()}">← Overview</a>`}${i < chapters.length - 1 ? `<a href="${url(`handbook/${chapters[i + 1][0]}/`)}">${esc(chapters[i + 1][1])} →</a>` : `<a href="${url('papers/')}">Article supplements →</a>`}</nav></article>`, { active: slug, description, sourcePath: `website/content/${slug}.md` });
   searchIndex.push({ title, kind: 'Handbook', url: url(`handbook/${slug}/`), text: text.replace(/[#*`$]/g, ' ') });
 });
+
+// The interactive page of the exact regions; its scripts run in the browser as they are.
+const exactRegions = renderExactRegions(url);
+page('exact-regions/', exactRegions.title, exactRegions.body, { active: 'exact-regions', label: 'Exact regions', description: exactRegions.description, sourcePath: 'website/exact-regions/page.mjs' });
+searchIndex.push({ title: exactRegions.title, kind: 'Interactive page', url: url('exact-regions/'), text: exactRegions.text });
 
 page('papers/', 'Article supplements', `<div class="eyebrow">The collection</div><h1>Article supplements</h1><p class="lead">One stable home for each article’s definitions, proofs, bibliography, and verification map.</p><div class="catalog-controls"><label>Find an article<input id="paper-filter" type="search" placeholder="Title, author, arXiv ID, or DOI"></label><label>Publication<select id="publication-filter"><option value="all">All publications</option><option value="published">Journal articles</option><option value="preprint">Preprints</option></select></label></div><p class="result-count" id="paper-count" aria-live="polite">${papers.length} articles</p><div id="paper-list">${paperRows(papers)}</div><p id="paper-empty" hidden>No articles match these filters.</p>`, { active: 'papers', label: 'Articles', sourcePath: 'Papers/README.md' });
 
@@ -301,6 +308,10 @@ page('search/', 'Search the collection', `<div class="eyebrow">Handbook & formal
 page('404/', 'Page not found', `<div class="eyebrow">404</div><h1>This page could not be found.</h1><p class="lead">Return to the handbook or search for the article or declaration.</p><a class="button" href="${url()}">Open the handbook →</a>`, { label: 'Page not found' });
 fs.copyFileSync(path.join(out, '404/index.html'), path.join(out, '404.html'));
 fs.cpSync(path.join(here, 'assets'), path.join(out, 'assets'), { recursive: true });
+for (const file of ['app.js', 'worker.js', 'engine.js', 'families.js', 'regions.js', 'style.css']) {
+  fs.mkdirSync(path.join(out, 'assets/exact-regions'), { recursive: true });
+  fs.copyFileSync(path.join(here, 'exact-regions', file), path.join(out, 'assets/exact-regions', file));
+}
 await copyReaderFiles(root, out);
 fs.cpSync(path.join(here, 'node_modules/katex/dist'), path.join(out, 'assets/katex'), { recursive: true });
 fs.copyFileSync(path.join(here, 'node_modules/katex/LICENSE'), path.join(out, 'assets/katex/LICENSE'));

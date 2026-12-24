@@ -53,6 +53,32 @@ is at `companions/blest-spearman/`. This command checks pinned article inputs
 and renders saved proof exports; it does not rerun Lean. The full publication
 workflow below still performs proof and freshness checks.
 
+### Exact regions explorer
+
+The page `/exact-regions/` is built from `website/exact-regions/`. It needs no
+library in the browser, and all formulas are rendered at build time.
+
+- `data.json` holds the coefficients, theorems, known regions, and references.
+  It is written from the LaTeX source of the article by its script
+  `make_page_data.py`; do not edit it by hand.
+- `page.mjs` renders the frame of the explorer and the list of all formulas, which
+  also works without JavaScript. Its constant `ARTICLE` is the address of the
+  article; the page links to the article once it is set.
+- `regions.js` describes the boundaries of the regions and says which copula lies at a
+  boundary point, `families.js` contains the copulas, and `engine.js` computes their
+  coefficients, densities, and random points on a grid. This runs in `worker.js`,
+  away from the thread of the page.
+- `app.js` and `style.css` are the explorer itself. An address such as
+  `/exact-regions/#kappa-rho/1/0.5` opens a pair, a part of its boundary, and a
+  position there.
+
+`website/test-exact-regions.mjs` compares the boundaries with the pairs of
+`data.json` and checks numerically that the copulas have uniform margins, lie on
+the boundary, and respect all other regions. The numbers and pictures of the page
+are not part of the Lean proofs.
+
+### Requirements and commands
+
 Use Linux (as in CI), Python 3.11+, Node.js 22+, elan, and a system C compiler
 (`cc`, typically installed with `build-essential` on Ubuntu). The doc-gen4
 dependencies build C bindings for SQLite and Unicode. The project's Lean-only
